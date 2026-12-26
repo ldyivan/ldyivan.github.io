@@ -133,6 +133,35 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .social-links svg, .social-links img { width: 21px; height: 21px; }
 .social-links svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .taobao-banner { display: block; text-align: center; }
+.keeper-key { overflow:hidden; background:var(--paper) url('../sky/compass.svg') center / 80% no-repeat; }
+.keeper-key img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.keeper-drawer { position:fixed; inset:0 0 0 auto; margin:0; width:min(370px,93vw); height:100%; height:100dvh; max-width:none; max-height:none; padding:0 0 max(22px,env(safe-area-inset-bottom)); border:0; color:var(--ink); background:var(--paper); box-shadow:-16px 0 60px #09233f38; overscroll-behavior:contain; }
+.keeper-drawer[open] { animation:drawer-in .32s cubic-bezier(.22,1,.36,1); }
+.keeper-drawer::backdrop { background:#0d274c77; backdrop-filter:blur(4px); }
+html:has(.keeper-drawer[open]) { overflow:hidden; }
+@keyframes drawer-in { from { transform:translateX(100%); } }
+.keeper-slot .profile { border:none; border-radius:0; box-shadow:none; }
+.keeper-slot .profile-sky { height:155px; }
+.saved-posts { margin:24px; }
+.saved-posts h2 { font:800 21px var(--display); }
+.saved-posts p { font-size:13px; color:var(--muted); }
+.saved-list a { display:block; padding:14px 0; font-weight:600; border-bottom:1px dashed var(--line); }
+.saved-list a:hover { color:var(--accent); }
+.social-links a { background:var(--sea); transition:transform .24s,background .24s; }
+.social-links a:hover { transform:translateY(-3px); }
+[data-social=dnfshow] img { opacity:.78; }
+[data-theme=dark] [data-social=dnfshow] img { filter:invert(1); opacity:.95; }
+.star-dust { position:fixed; z-index:2147483647; width:12px; height:12px; pointer-events:none; background:currentColor; clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%); }
+@media(max-width:860px) {
+  body.has-drawer .log-side .profile { display:none; }
+  body.has-drawer .log-side:not(:has(.taobao-banner)) { display:none; }
+  .port-brand { flex:1; }
+  .port-tools { flex:none; }
+}
+@media(max-width:380px) {
+  .port-bar .port-tools { gap:4px; }
+  .port-brand img { display:none; }
+}
 .taobao-banner img { max-width: 100%; }
 .port-footer { padding: 25px 18px; background: var(--paper); color: var(--muted); border-top: 2px solid var(--border-color); text-align: center; font-size: 13px; line-height: 2; }
 .port-footer a:hover { color: var(--accent); text-decoration: underline; }

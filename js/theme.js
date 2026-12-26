@@ -1,78 +1,3 @@
-// 代码块复制功能
-function initCodeCopy() {
-  // console.log('初始化代码复制功能')
-  const highlights = document.querySelectorAll('.highlight')
-  
-  highlights.forEach(highlight => {
-    // 创建复制按钮
-    const copyButton = document.createElement('button')
-    copyButton.className = 'copy-button'
-    copyButton.textContent = '复制代码'
-    highlight.appendChild(copyButton)
-    
-    // 点击复制事件
-    copyButton.addEventListener('click', async () => {
-      // 获取代码内容 - 修复获取方式
-      const codeElement = highlight.querySelector('td.code pre') || highlight.querySelector('pre code') || highlight.querySelector('pre')
-      if (!codeElement) {
-        // console.error('未找到代码元素')
-        return
-      }
-      
-      // 获取纯文本内容，移除多余的行号
-      const code = codeElement.textContent || codeElement.innerText
-      
-      try {
-        // 尝试使用现代 Clipboard API
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(code)
-          showCopyResult(copyButton, true)
-        } else {
-          // 回退方案：创建临时textarea
-          const textArea = document.createElement('textarea')
-          textArea.value = code
-          textArea.style.position = 'fixed'
-          textArea.style.left = '0'
-          textArea.style.top = '0'
-          textArea.style.opacity = '0'
-          document.body.appendChild(textArea)
-          textArea.focus()
-          textArea.select()
-          
-          try {
-            const successful = document.execCommand('copy')
-            if (successful) {
-              showCopyResult(copyButton, true)
-            } else {
-              showCopyResult(copyButton, false)
-            }
-          } catch (err) {
-            console.error('复制失败:', err)
-            showCopyResult(copyButton, false)
-          }
-          
-          document.body.removeChild(textArea)
-        }
-      } catch (err) {
-        console.error('复制失败:', err)
-        showCopyResult(copyButton, false)
-      }
-    })
-  })
-}
-
-// 显示复制结果
-function showCopyResult(button, success) {
-  const originalText = button.textContent
-  button.textContent = success ? '已复制!' : '复制失败'
-  button.classList.toggle('copied', success)
-  
-  setTimeout(() => {
-    button.textContent = originalText
-    button.classList.remove('copied')
-  }, 2000)
-}
-
   // 初始化文章目录
   function initArticleToc() {
     const tocButton = document.querySelector('.toc-toggle')
@@ -137,12 +62,11 @@ function showCopyResult(button, success) {
     
     // 监听滚动事件，更新目录项的激活状态
     const updateActiveLink = () => {
-      const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4'))
-      const scrollPosition = window.scrollY + 100 // 添加偏移量以提前激活
+      const headings = articleBody.querySelectorAll('h1, h2, h3, h4')
       
       let currentHeading = null
       for (const heading of headings) {
-        if (heading.offsetTop <= scrollPosition) {
+        if (heading.getBoundingClientRect().top <= 100) {
           currentHeading = heading
         } else {
           break
@@ -211,28 +135,4 @@ if (document.getElementById('sky') && document.querySelector('.custom-icon')) {
   document.head.append(css)
 }
 
-const gallery = document.querySelector('[data-fancybox-src]')
-const photos = [...document.querySelectorAll('.article-content a[data-fancybox], .article-content a.fancybox')]
-if (gallery && photos.length) {
-  let ready
-  photos.forEach((photo, startIndex) => photo.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey) return
-    event.preventDefault()
-    if (!ready) ready = new Promise((resolve, reject) => {
-      const css = document.createElement('link')
-      css.rel = 'stylesheet'
-      css.href = gallery.dataset.css
-      const script = document.createElement('script')
-      script.src = gallery.dataset.fancyboxSrc
-      script.onload = resolve
-      script.onerror = reject
-      document.head.append(css, script)
-    })
-    ready.then(() => Fancybox.show(photos.map(a => ({src: a.href, caption: a.title})), {startIndex}))
-      .catch(() => { location.href = photo.href })
-  }))
-}
-if (articleBody) {
-  initArticleToc()
-  initCodeCopy()
-}
+if (articleBody) initArticleToc()

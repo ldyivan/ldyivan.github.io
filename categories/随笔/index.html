@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="/css/sprout.css">
 
   
+  
 
   <!-- RSS -->
   
@@ -214,6 +215,11 @@
 
     <div class="port-tools">
       
+        <button class="tool-key keeper-key" data-open-keeper aria-label="博主资料与收藏" aria-haspopup="dialog" hidden>
+          <img src="/img/logo.png" alt onerror="this.hidden=true">
+        </button>
+      
+      
         <button class="tool-key search-toggle" aria-label="搜索文章" aria-haspopup="dialog">
           <svg><use href="/sky/ui.svg#search"/></svg>
         </button>
@@ -324,7 +330,7 @@
       
       <div class="social-links">
         
-          <a href="https://github.com/ldyivan" aria-label="github" title="github" target="_blank" rel="external nofollow noopener noreferrer">
+          <a href="https://github.com/ldyivan" data-social="github" aria-label="github" title="github" target="_blank" rel="external nofollow noopener noreferrer">
             
 
   <svg aria-hidden="true"><use href="/sky/ui.svg#github"/></svg>
@@ -332,7 +338,7 @@
 
           </a>
         
-          <a href="https://app.hzv5.cn/cy/" aria-label="chengyu" title="chengyu" target="_blank" rel="external nofollow noopener noreferrer">
+          <a href="https://app.hzv5.cn/cy/" data-social="chengyu" aria-label="chengyu" title="chengyu" target="_blank" rel="external nofollow noopener noreferrer">
             
 
   <svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>
@@ -340,7 +346,7 @@
 
           </a>
         
-          <a href="https://www.hzv5.cn/dnfshow/" aria-label="dnfshow" title="dnfshow" target="_blank" rel="noopener">
+          <a href="https://www.hzv5.cn/dnfshow/" data-social="dnfshow" aria-label="dnfshow" title="dnfshow" target="_blank" rel="noopener">
             
 
   <img src="/img/dnf.png" loading="lazy" alt onerror="this.hidden=true">
@@ -348,7 +354,7 @@
 
           </a>
         
-          <a href="https://app.hzv5.cn/qqgj/" aria-label="qqguji" title="qqguji" target="_blank" rel="external nofollow noopener noreferrer">
+          <a href="https://app.hzv5.cn/qqgj/" data-social="qqguji" aria-label="qqguji" title="qqguji" target="_blank" rel="external nofollow noopener noreferrer">
             
 
   <svg aria-hidden="true"><use href="/sky/ui.svg#comment-dollar"/></svg>
@@ -356,7 +362,7 @@
 
           </a>
         
-          <a href="https://www.hzv5.cn/blogPic/" aria-label="blogPic" title="blogPic" target="_blank" rel="noopener">
+          <a href="https://www.hzv5.cn/blogPic/" data-social="blogPic" aria-label="blogPic" title="blogPic" target="_blank" rel="noopener">
             
 
   <svg aria-hidden="true"><use href="/sky/ui.svg#image"/></svg>
@@ -364,7 +370,7 @@
 
           </a>
         
-          <a href="https://www.hzv5.cn/android/" aria-label="android" title="android" target="_blank" rel="noopener">
+          <a href="https://www.hzv5.cn/android/" data-social="android" aria-label="android" title="android" target="_blank" rel="noopener">
             
 
   <svg aria-hidden="true"><use href="/sky/ui.svg#user-astronaut"/></svg>
@@ -372,7 +378,7 @@
 
           </a>
         
-          <a href="mailto:i@hzv5.cn" aria-label="email" title="email" target="_blank" rel="external nofollow noopener noreferrer">
+          <a href="mailto:i@hzv5.cn" data-social="email" aria-label="email" title="email" target="_blank" rel="external nofollow noopener noreferrer">
             
 
   <svg aria-hidden="true"><use href="/sky/ui.svg#envelope"/></svg>
@@ -380,7 +386,7 @@
 
           </a>
         
-          <a href="/atom.xml" aria-label="rss" title="rss" target="_blank" rel="noopener">
+          <a href="/atom.xml" data-social="rss" aria-label="rss" title="rss" target="_blank" rel="noopener">
             
 
   <svg aria-hidden="true"><use href="/sky/ui.svg#rss"/></svg>
@@ -455,6 +461,16 @@
 
   <script defer src="/js/theme.js"></script>
 <script defer src="/js/passport.js"></script>
+<script defer src="/js/travel.js"></script>
+<dialog class="keeper-drawer" aria-label="旅行背包">
+  <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  <div class="keeper-slot"></div>
+  <section class="saved-posts">
+    <h2>星标收藏</h2>
+    <div class="saved-list"></div>
+    <p>收藏保存在当前浏览器中。</p>
+  </section>
+</dialog>
 
 
   <dialog class="game-dialog" id="search-popup" aria-labelledby="search-title" data-path="/search.xml">
