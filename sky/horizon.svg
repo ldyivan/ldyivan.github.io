@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 580" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#3d99e0"/><stop offset=".39" stop-color="#88daef"/><stop offset=".75" stop-color="#fff6dc"/><stop offset="1" stop-color="#80ccdc"/>
+    </linearGradient>
+    <linearGradient id="peaks" x2="0" y2="1"><stop stop-color="#7ab8d1"/><stop offset=".64" stop-color="#86d2df"/><stop offset="1" stop-color="#dff9fa"/></linearGradient>
+    <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#efffff"/><stop offset=".8" stop-color="#c5ebf4"/><stop offset="1" stop-color="#9bd4e7"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#ffffee"/><stop offset=".18" stop-color="#fffdda" stop-opacity=".72"/><stop offset="1" stop-color="#fff0d7" stop-opacity="0"/></radialGradient>
+    <g id="cloud">
+      <path fill="#fffdf1" d="M0 156Q22 128 56 129Q55 92 95 93Q113 34 172 43Q196 -10 251 2Q273 3 301 39Q344 33 349 66Q391 45 410 94Q468 89 486 144Q511 141 560 167L0 187Z"/>
+      <path fill="url(#mist)" d="M17 169Q66 135 107 141Q98 102 150 102Q171 51 224 69Q243 3 293 38Q273 16 254 20Q291 6 311 53Q341 48 355 82Q393 62 397 115Q433 90 460 134Q494 112 503 156L574 173L323 192Z"/>
+      <path fill="#fffef2" d="M-42 178Q51 158 114 160Q120 127 166 128Q181 103 216 126Q241 100 284 111Q233 109 223 146Q182 123 178 155M308 95Q334 71 354 94Q332 82 308 95M277 156Q339 117 386 147Q340 135 317 152L385 157Z"/>
+      <path fill="#fafff8" d="M-5 163l131-7 55 6 131-5-85 12-196 8 21-7zm231 23 244-19 154 2-233 9z"/>
+    </g>
+    <g id="drift">
+      <path fill="#579cb8" d="M-75 0 -34 29 -24 27 2 63 12 41 17 47 29 24 55 19 79 -4Z"/>
+      <path fill="#3e82a3" d="M14 3 2 63 12 41 17 47 29 24 55 19 79 -4Z"/>
+      <path fill="#8addcc" d="M-76 1 Q-25 -19 79 -4 Q46 7 -76 1"/>
+      <path fill="#659eb5" d="M-9-6v-55l8-29 10 30v24h17v-18l5-21 8 22V-7M-61 -3l12-23 5 15 5-39 14 42 6-18 11 21M48-4l8-29 7 19 5-7 5 17"/>
+      <path d="M-30 3l2 165 5-164" fill="#ebffff"/>
+    </g>
+    <path id="bird" d="M-19 -3Q-7 -4 0 5Q6 -7 19 -10Q5 -3 1 10L-1 10Q-8 1 -19 -3Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v580H0z"/>
+  <circle fill="url(#sun)" cx="696" cy="128" r="510"/>
+  <g fill="#efffff" opacity=".77">
+    <path d="M267 188Q438 160 692 95L618 118Q779 80 849 56Q650 136 267 188M616 147Q793 99 910 66Q831 101 616 147M1329 166Q1440 148 1621 65L1612 89 1498 123 1562 108Z"/>
+    <path d="M1150 75 1230 56 1201 67 1412 4 1290 51Z"/>
+  </g>
+  <use xlink:href="#cloud" transform="translate(-106 39) scale(1.71)"/>
+  <use xlink:href="#cloud" transform="translate(873 165) scale(.72)"/>
+  <use xlink:href="#cloud" transform="translate(1130 51) scale(1.35)"/>
+  <use xlink:href="#cloud" transform="translate(298 199) scale(1.06)"/>
+  <path fill="#caedef" d="M0 383 153 260 281 298 367 242 437 328 614 263 650 294 699 266 779 182 825 252 839 247 885 299 933 245 1068 340 1179 271 1200 293 1299 201 1440 350 1600 273V580H0Z"/>
+  <path fill="url(#peaks)" d="M0 297 72 324 169 269 278 343 379 314 471 388 582 331 606 334 653 308 689 242 768 353 822 325 916 415 1068 320 1103 336 1163 279 1250 373 1339 311 1447 228 1501 301 1567 255 1600 283V580H0Z"/>
+  <path fill="#edffff" d="M637 326 689 242 750 327 701 282 700 296 686 279 676 302 678 288ZM1358 298 1447 228 1501 301 1450 254 1460 282 1437 257 1412 278 1428 259Z"/>
+  <use xlink:href="#drift" transform="translate(665 214) scale(.54)" opacity=".65"/>
+  <use xlink:href="#drift" transform="translate(1512 192) scale(.78)" opacity=".6"/>
+  <use xlink:href="#drift" transform="translate(148 133) scale(.76)" opacity=".55"/>
+  <path fill="#60b4c1" d="M0 329Q236 491 355 385L402 400 462 378 533 440 601 409 648 433 739 378 783 411 821 390 889 450 923 429 1043 469 1208 387 1281 423 1402 379 1460 396 1600 317V580H0Z"/>
+  <use xlink:href="#cloud" transform="translate(479 418) scale(.92)"/>
+  <use xlink:href="#cloud" transform="translate(802 440) scale(1.29)"/>
+  <use xlink:href="#cloud" transform="translate(1253 316) scale(1.32)"/>
+  <use xlink:href="#cloud" transform="translate(-140 315) scale(1.79)"/>
+  <g fill="#386e93"><use xlink:href="#bird" transform="translate(863 133) rotate(-9) scale(.69)"/><use xlink:href="#bird" transform="translate(792 161) scale(.47)"/><use xlink:href="#bird" transform="translate(833 171) rotate(12) scale(.34)"/><use xlink:href="#bird" transform="translate(1346 92) rotate(10) scale(.56)"/></g>
+</svg>

@@ -121,7 +121,7 @@ function showCopyResult(button, success) {
         if (targetElement) {
           // 计算目标位置，考虑固定导航栏的高度
           const offset = 80 // 根据实际导航栏高度调整
-          const targetPosition = targetElement.offsetTop - offset
+          const targetPosition = targetElement.getBoundingClientRect().top + window.scrollY - offset
           
           // 平滑滚动到目标位置
           window.scrollTo({
@@ -164,113 +164,75 @@ function showCopyResult(button, success) {
     toggleToc(false)
   }
 
-// 返回顶部功能
-function initBackToTop() {
-  const backToTop = document.querySelector('.back-to-top')
-  if (!backToTop) return
-
-  // 显示/隐藏返回顶部按钮
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 300) {
-      backToTop.classList.add('show')
-    } else {
-      backToTop.classList.remove('show')
-    }
-  })
-
-  // 点击返回顶部
-  backToTop.addEventListener('click', () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    })
-  })
+// 站点导航和阅读工具。脚本使用 defer，不依赖 window.load 或第三方资源。
+const menuButton = document.getElementById('menu-toggle')
+const menu = document.getElementById('site-menu')
+function toggleMenu(open) {
+  menuButton.setAttribute('aria-expanded', String(open))
+  menu.classList.toggle('open', open)
 }
-
-// 暗黑模式切换功能
-function initDarkMode() {
-  const darkModeToggle = document.querySelector('.dark-mode-toggle')
-  if (!darkModeToggle) return
-
-  darkModeToggle.addEventListener('click', () => {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    
-    // 预设背景色，避免闪烁
-    document.documentElement.style.backgroundColor = isDark ? '#ffffff' : '#1a1a1a';
-    
-    // 切换主题
-    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-    localStorage.setItem('theme', isDark ? 'light' : 'dark');
-  })
-}
-
-// 移动端菜单切换功能
-function initMobileMenu() {
-  const menuToggle = document.getElementById('menu-toggle')
-  const sidebar = document.querySelector('.sidebar')
-  const overlay = document.getElementById('overlay')
-  
-  if (!menuToggle || !sidebar || !overlay) return
-  
-  const toggleMenu = () => {
-    sidebar.classList.toggle('active')
-    overlay.style.display = sidebar.classList.contains('active') ? 'block' : 'none'
-    document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : ''
+menuButton.addEventListener('click', () => toggleMenu(!menu.classList.contains('open')))
+document.addEventListener('click', event => {
+  if (menu.classList.contains('open') && !menuButton.contains(event.target)) toggleMenu(false)
+})
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.classList.contains('open')) {
+    toggleMenu(false)
+    menuButton.focus()
   }
-  
-  menuToggle.addEventListener('click', toggleMenu)
-  overlay.addEventListener('click', toggleMenu)
-}
-
-// 文章阅读进度条
-function initReadingProgress() {
-  const progressBar = document.getElementById('reading-progress-bar')
-  if (!progressBar) return
-
-  function updateProgress() {
-    const article = document.querySelector('.article-inner')
-    if (!article) return
-
-    const windowHeight = window.innerHeight
-    const documentHeight = article.clientHeight
-    const scrolled = window.scrollY
-    const articleTop = article.offsetTop
-    const articleBottom = articleTop + documentHeight
-
-    // 计算阅读进度
-    if (scrolled < articleTop) {
-      progressBar.style.width = '0%'
-    } else if (scrolled > articleBottom - windowHeight) {
-      progressBar.style.width = '100%'
-    } else {
-      const progress = ((scrolled - articleTop) / (documentHeight - windowHeight)) * 100
-      progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`
-    }
-  }
-
-  // 监听滚动事件
-  window.addEventListener('scroll', updateProgress)
-  window.addEventListener('resize', updateProgress)
-  
-  // 初始化进度
-  updateProgress()
-}
-
-// 页面加载完成后初始化所有功能
-document.addEventListener('DOMContentLoaded', () => {
-  // console.log('页面加载完成，开始初始化功能')
-  initArticleToc()
-  initCodeCopy()
-  initBackToTop()
-  initDarkMode()
-  initMobileMenu()
-  initReadingProgress()
 })
 
-// 页面加载完成后启用过渡效果
-document.addEventListener('DOMContentLoaded', function() {
-  setTimeout(() => {
-    document.documentElement.style.setProperty('--transition-time', '0.3s');
-    document.body.style.transition = 'background-color 0.3s ease, color 0.3s ease';
-  }, 300);
-}); 
+document.querySelector('.dark-mode-toggle')?.addEventListener('click', () => {
+  const html = document.documentElement
+  html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark'
+  try { localStorage.setItem('theme', html.dataset.theme) } catch (_) {}
+})
+
+const topButton = document.querySelector('.back-to-top')
+const progressBar = document.getElementById('reading-progress-bar')
+const articleBody = document.querySelector('.article-content')
+function updateReading() {
+  if (topButton) topButton.hidden = scrollY < 300
+  if (!progressBar || !articleBody) return
+  const { top, height } = articleBody.getBoundingClientRect()
+  const fraction = (innerHeight - top) / height
+  progressBar.style.width = `${Math.min(1, Math.max(0, fraction)) * 100}%`
+}
+window.addEventListener('scroll', updateReading, { passive: true })
+window.addEventListener('resize', updateReading)
+updateReading()
+topButton?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }))
+
+// Only custom Font Awesome icons need the font on the map.
+if (document.getElementById('sky') && document.querySelector('.custom-icon')) {
+  const css = document.createElement('link')
+  css.rel = 'stylesheet'
+  css.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css'
+  document.head.append(css)
+}
+
+const gallery = document.querySelector('[data-fancybox-src]')
+const photos = [...document.querySelectorAll('.article-content a[data-fancybox], .article-content a.fancybox')]
+if (gallery && photos.length) {
+  let ready
+  photos.forEach((photo, startIndex) => photo.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return
+    event.preventDefault()
+    if (!ready) ready = new Promise((resolve, reject) => {
+      const css = document.createElement('link')
+      css.rel = 'stylesheet'
+      css.href = gallery.dataset.css
+      const script = document.createElement('script')
+      script.src = gallery.dataset.fancyboxSrc
+      script.onload = resolve
+      script.onerror = reject
+      document.head.append(css, script)
+    })
+    ready.then(() => Fancybox.show(photos.map(a => ({src: a.href, caption: a.title})), {startIndex}))
+      .catch(() => { location.href = photo.href })
+  }))
+}
+if (articleBody) {
+  initArticleToc()
+  initCodeCopy()
+}
