@@ -150,13 +150,14 @@ export function createScene(canvas) {
     void main(){uv=pos;gl_Position=vec4(pos,1.,1.);}`,`
     precision mediump float;
     varying mediump vec2 uv;
-    uniform vec2 lens;uniform vec4 view;uniform float night;
+    uniform vec2 lens;uniform vec4 view;uniform float night, sunset;
     void main(){
       vec2 t=uv/lens;
       vec3 ray=normalize(vec3(t.x,t.y*view.w-view.z,t.y*view.z+view.w));
       ray.xz=mat2(view.y,-view.x,view.x,view.y)*ray.xz;
       float h=smoothstep(-.06,.61,ray.y);
       vec3 col=mix(mix(vec3(.99,.966,.817),vec3(.18,.59,.934),sqrt(h)),mix(vec3(.715,.445,.639),vec3(.058,.088,.269),sqrt(h)),night);
+      col=mix(col,mix(vec3(1.,.59,.32),vec3(.36,.28,.64),smoothstep(0.,.66,ray.y)),sunset*.88);
       float sun=length(ray-normalize(vec3(-.54,.49,1.)));
       col+=vec3(.96,.812,.536)*(1.-smoothstep(.054,.058,sun)+.444*exp(-5.*sun));
       vec2 pixel=ray.xy*109.;
@@ -220,8 +221,35 @@ export function createScene(canvas) {
     return {x:w/2+((x-ex)*cy+(z-ez)*sy)*f/depth,y:h/2-((y-ey)*cp+ahead*sp)*f/depth,depth}
   }
   const {sin,cos}=Math
+  const weather = canvas.closest('.sky').dataset
+  function courier(outfit) {
+    draw(art.hero)
+    for (const slot of ['hat','wings','coat']) {
+      const items=art.wear[slot]
+      draw(items[outfit?.[slot]] || items.base)
+    }
+  }
   return {
     screen,
+    // The scene is paused while the shop is open. Render a portrait in a small
+    // viewport, copy it synchronously, then restore the town before compositing.
+    portrait(target,outfit,angle) {
+      const density=Math.min(2,devicePixelRatio,canvas.width/target.clientWidth,canvas.height/target.clientHeight)
+      const width=target.width=Math.max(1,Math.floor(target.clientWidth*density))
+      const height=target.height=Math.max(1,Math.floor(target.clientHeight*density))
+      gl.viewport(0,0,width,height)
+      gl.clearColor(.75,.89,.89,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+      gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(1)
+      gl.useProgram(scene.p);gl.bindBuffer(gl.ARRAY_BUFFER,mesh)
+      gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,false,16,12)
+      const u=scene.u,zoom=Math.min(height/2.4,width/2.95)*4.7
+      gl.uniform4f(u.view,0,1,0,1);gl.uniform2f(u.lens,2*zoom/width,2*zoom/height)
+      gl.uniform3f(u.eye,0,1,4.7);gl.uniform1f(u.time,0);gl.uniform1f(u.night,0)
+      gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,0,0,0,angle);gl.uniform4f(u.motion,0,0,0,0)
+      courier(outfit)
+      target.getContext('2d').drawImage(canvas,0,canvas.height-height,width,height,0,0,width,height)
+      gl.viewport(0,0,canvas.width,canvas.height)
+    },
     ground(x,y) {
       const u=(x-w/2)/f,v=(h/2-y)/f
       if(sp-v*cp<=.01) return null
@@ -234,16 +262,21 @@ export function createScene(canvas) {
       canvas.width=Math.round(w*density);canvas.height=Math.round(h*density)
       gl.viewport(0,0,canvas.width,canvas.height)
     },
-    render(player,collected,clock,burst,people=[]) {
+    render(player,collected,clock,burst,people=[],outfit) {
       const {x,z,y,yaw,pitch,facing,gait,stride,dash}=player
       time=clock;night=document.documentElement.dataset.theme==='dark'?1:0
+      if(weather.weather==='fireflies')night=1
+      if(weather.weather==='sunset')night=.48
+      if(weather.weather==='rain')night=Math.max(night,.28)
+      if(weather.weather==='snow')night=Math.max(night,.14)
       sy=sin(yaw);cy=cos(yaw);sp=sin(pitch);cp=cos(pitch)
       f=Math.min(h*.94,Math.max(h*.724,w*.69))*(1-.079*dash)
       const distance=(w<h ? 5.75 : 6.03)*cp
       ex=x-sy*distance;ez=z+cy*distance;ey=2.061+distance*sp/cp+y*.43
       gl.clear(gl.DEPTH_BUFFER_BIT)
       gl.disable(gl.DEPTH_TEST);gl.disableVertexAttribArray(1)
-      camera(sky);gl.bindBuffer(gl.ARRAY_BUFFER,triangle);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,0,3)
+      camera(sky);gl.uniform1f(sky.u.sunset,weather.weather==='sunset'?1:0)
+      gl.bindBuffer(gl.ARRAY_BUFFER,triangle);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,0,3)
       gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(1)
       camera(scene);gl.bindBuffer(gl.ARRAY_BUFFER,mesh)
       gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,false,16,12)
@@ -256,7 +289,7 @@ export function createScene(canvas) {
         if(forward<distance-.31 && Math.abs(right)<part.r*.81+.28) continue
         draw(part)
       }
-      gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,x,y+.045,z,facing);gl.uniform4f(u.motion,stride,gait,y,dash);draw(art.hero)
+      gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,x,y+.045,z,facing);gl.uniform4f(u.motion,stride,gait,y,dash);courier(outfit)
       for(const friend of people) {
         const dx=friend.x-ex,dz=friend.z-ez,forward=dx*sy-dz*cy,right=dx*cy+dz*sy
         friend.visible=forward>1 && !(forward<distance && Math.abs(right)<.64)

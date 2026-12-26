@@ -1,7 +1,4 @@
 (() => {
-  const article = document.querySelector('.article-content')
-  if (!article) return
-
   async function copy(text) {
     try {
       await navigator.clipboard.writeText(text)
@@ -12,7 +9,7 @@
       input.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
       input.value = text
       input.readOnly = true
-      document.body.append(input)
+      ;(focus?.closest('dialog') || document.body).append(input)
       input.select()
       try { return document.execCommand('copy') }
       catch (_) { return false }
@@ -20,7 +17,7 @@
     }
   }
 
-  function enhanceCode(block) {
+  function enhanceCode(block, observers) {
     const code = block.matches('pre') ? block : block.querySelector('td.code pre, pre:not(.gutter pre)')
     if (!code) return
     const box = document.createElement('div')
@@ -58,7 +55,11 @@
     block.tabIndex = 0
     const measure = () => { toggle.hidden = !box.classList.contains('expanded') && block.scrollHeight <= block.clientHeight + 1 }
     measure()
-    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(block)
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(measure)
+      observer.observe(block)
+      observers.push(observer)
+    }
   }
 
   const gallery = document.querySelector('[data-fancybox-src]')
@@ -92,15 +93,8 @@
     link.setAttribute('aria-label', `预览图片：${img.alt || img.title || '正文插图'}`)
     link.setAttribute('aria-haspopup','dialog')
   }
-  function enhance() {
-    for (const block of article.querySelectorAll('figure.highlight, pre')) {
-      if (!block.closest('.code-box') && !block.matches('figure.highlight pre')) enhanceCode(block)
-    }
-    if (gallery) article.querySelectorAll('img').forEach(enhancePhoto)
-  }
-  enhance()
-  window.addEventListener('hexo-blog-decrypt', enhance)
-  article.addEventListener('click', async event => {
+  async function preview(event) {
+    const article = event.currentTarget
     const link = event.target.closest('.preview-link')
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -120,9 +114,9 @@
           TOGGLE_FULLSCREEN:'切换全屏', DOWNLOAD:'下载', IMAGE_ERROR:'图片加载失败'}
       })
     } catch (_) { location.href = link.href }
-  })
+  }
 
-  const kit = document.querySelector('.reading-kit')
+  function fonts(article, kit) {
   if (!kit) return
   const key = `sprout:${document.body.dataset.root}:font`
   const steps = kit.querySelectorAll('.font-step')
@@ -140,4 +134,29 @@
   steps[1].onclick = () => setSize(size + 1)
   setSize(size)
   kit.hidden = false
+  }
+
+  function mount(container, showPhoto) {
+    const article = container.querySelector('.article-content')
+    if (!article) return
+    const observers = []
+    function enhance() {
+      for (const block of article.querySelectorAll('figure.highlight, pre')) {
+        if (!block.closest('.code-box') && !block.matches('figure.highlight pre')) enhanceCode(block, observers)
+      }
+      if (gallery || showPhoto) article.querySelectorAll('img').forEach(enhancePhoto)
+    }
+    const click = showPhoto || preview
+    enhance()
+    fonts(article, container.querySelector('.reading-kit'))
+    article.addEventListener('click', click)
+    if (container === document) window.addEventListener('hexo-blog-decrypt', enhance)
+    return () => {
+      article.removeEventListener('click', click)
+      window.removeEventListener('hexo-blog-decrypt', enhance)
+      observers.forEach(observer => observer.disconnect())
+    }
+  }
+  window.sproutReader = {mount}
+  if (document.currentScript) mount(document)
 })()

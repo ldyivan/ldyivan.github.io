@@ -76,7 +76,7 @@ export function shapes(face) {
     jewel(x,y,z+.04,.14)
   }
 
-  function courier(part) {
+  function courier(part, dressed=true) {
     const rig = part || (() => {})
     const hair = 0xfff1d6, strand = 0xf0bc99, skin = 0xffd1b3, dress = 0x197d87
     // Boots, short riding coat and its pleated petticoat.
@@ -89,23 +89,11 @@ export function shapes(face) {
       ball(timber,foot[0],foot[1],foot[2]+.06,.14,.119,.21)
       ball(ink,foot[0],foot[1]-.07,foot[2]+.06,.15,.067,.22)
       jewel(foot[0],foot[1]+.08,foot[2]+.139,.055)
-      rig(5)
-      wing(side*.66,-.809,.079,side)
       rig(side < 0 ? 3 : 4)
       const hand=[side*.83,-.66,.24]
-      rod(ivory,[side*.25,-.38,0],[side*.69,-.59,.15],.128,.185,10)
-      rod(night,[side*.61,-.56,.14],[side*.74,-.62,.18],.188,.195,10)
-      rod(gold,[side*.71,-.61,.18],[side*.742,-.622,.185],.199)
       ball(skin,...hand,.109,.099,.112)
     }
     rig(0)
-    loft(ivory,[[0,-1.19,0,.58,.49],[0,-.82,0,.32]],32,.1)
-    loft(dress,[[0,-1.115,0,.65,.53],[0,-.66,0,.29],[0,-.39,0,.34],[0,-.21,0,.21]],32,.11)
-    loft(gold,[[0,-1.13,0,.66,.54],[0,-1.08,0,.63,.52]],32,.11)
-    pillar(timber,0,-.79,0,.407,.12,.34,20)
-    jewel(0,-.74,.422,.084)
-    loft(night,[[0,-.56,0,.47,.42],[0,-.32,0,.34],[0,-.2,0,.2]],16)
-    jewel(0,-.49,.48,.17); jewel(0,-.49,.53,.12,mint)
     // Warm ivory hair and the face. Eyes are inlaid, not a screen-facing decal.
     ball(strand,0,.3,-.14,.835,.79,.72,24)
     ball(skin,0,.29,.075,.674,.63,.6,32)
@@ -146,6 +134,97 @@ export function shapes(face) {
       for (const k of [-1,1]) {
         box(gold,k*.26,-.691,-.637,.053,.508,.033)
         ball(gold,k*.26,-.81,-.663,.042)
+      }
+      jewel(0,-.716,-.68,.144)
+    }
+    for (const k of [-1,1]) rod(0x99464c,[0,-.073,.592],[k*.074,-.039,.603],.015,.009)
+    for (let i=-3; i<=3; i++) {
+      const x=i*.176, z=.69-.64*x*x
+      loft(i%2 ? hair : 0xffdbb6,[[x+.081,.414+Math.abs(i%2)*.119,z,0],[x,.655,z-.06,.159,.118],
+        [x*.83,.85,z-.174,.17],[x*.46,.991,.25,.17]],12)
+    }
+    // Keep standalone cover artwork dressed; the town draws swappable ranges.
+    if(dressed) {coat(rig); wings(rig); hat(rig,'base',!!part)}
+  }
+
+  function coat(rig,id='base') {
+    const berry=id==='berry', moon=id==='moon'
+    const dress=berry ? 0xdc375b : moon ? 0x6250c5 : 0x197d87
+    const trim=berry ? ivory : moon ? 0x8fefff : night
+    const hem=moon ? -1.57 : berry ? -1.31 : -1.115
+    const width=berry ? .81 : moon ? .74 : .65
+    for(const side of [-1,1]) {
+      rig(side<0 ? 3 : 4)
+      rod(berry||moon ? dress : ivory,[side*.25,-.38,0],[side*.69,-.59,.15],.128,.185,10)
+      rod(trim,[side*.61,-.56,.14],[side*.74,-.62,.18],.188,.195,10)
+      rod(gold,[side*.71,-.61,.18],[side*.742,-.622,.185],.199)
+    }
+    rig(0)
+    loft(ivory,[[0,hem-.075,0,width-.07,width-.16],[0,-.82,0,.32]],32,.1)
+    loft(dress,[[0,hem,0,width,width-.12],[0,-.66,0,.29],[0,-.39,0,.34],[0,-.21,0,.21]],32,.11)
+    loft(gold,[[0,hem-.015,0,width+.01,width-.11],[0,hem+.035,0,width-.02,width-.13]],32,.11)
+    pillar(timber,0,-.79,0,.407,.12,.34,20)
+    jewel(0,-.74,.422,.084)
+    loft(trim,[[0,-.56,0,.47,.42],[0,-.32,0,.34],[0,-.2,0,.2]],16)
+    jewel(0,-.49,.48,.17); jewel(0,-.49,.53,.12,berry ? rose : mint)
+    if(berry||moon) for(let i=0;i<12;i++) {
+      const a=i*tau/12, x=sin(a)*(width-.04), z=cos(a)*(width-.16)
+      if(berry) ball(ivory,x,hem+.045,z,.117,.104,.104,6)
+      else jewel(x,hem+.128,z,.167,trim)
+    }
+  }
+
+  function wings(rig,id='base') {
+    rig(5)
+    for(const side of [-1,1]) {
+      if(id==='base') { wing(side*.66,-.809,.079,side); continue }
+      // Folded facets around a raised spine; the town shader flaps bone 5.
+      const p=(x,y,z=0)=>[side*x,y,z]
+      const dawn=id==='dawn', root=p(.39,-.74,.03)
+      const tips=dawn ? [[2.5,.92],[2.43,.4],[2.28,-.07],[2.11,-.51],[1.79,-.9]]
+        : [[2.41,.79],[2.55,-.04],[2.03,-.45],[2.23,-1.19],[1.57,-1.57]]
+      tips.forEach(([x,y],i)=>{
+        const tip=p(x,y,-.25), top=p(x-.49,y+.12,.03), low=p(x-.24,y-.35,-.06)
+        const ridge=p(x-.72,y*.74-.26,.21)
+        const a=dawn ? 0xffdc7a : 0x71fff2, b=dawn ? 0xff7656 : 0x6270e5
+        face(b,root,low,ridge);face(a,root,ridge,top)
+        face(i%2 ? a : ivory,top,ridge,tip);face(b,ridge,low,tip)
+        rod(dawn ? gold : night,root,top,.064,.025)
+        rod(dawn ? light : mint,top,tip,.04,.005)
+        if(!dawn) jewel(side*(x-.35),y-.115,.092,.125,ivory)
+      })
+    }
+    rig(0)
+  }
+
+  function hat(rig,id='base',ribbon=true) {
+    rig(0)
+    if(id==='sprout') {
+      pillar(pine,0,.773,0,.886,.152,.925,24)
+      loft(leaf,[[0,.9,0,.93],[.086,1.08,0,1.025,.94],[.16,1.34,0,.697],[.17,1.41,0,0]],24)
+      rod(pine,[.13,1.31,0],[.08,1.68,0],.066,.047)
+      for(const k of [-1,1]) {
+        const tip=k<0 ? 1.95 : 1.83
+        loft(k<0 ? lime : mint,[[.08,1.52,0,0],[k*.32,1.69,0,.29,.21],[k*.69,tip,0,0]],10)
+      }
+      for(let j=0;j<5;j++) ball(ivory,-.5+.157*sin(j*tau/5),1.117+.157*cos(j*tau/5),.805,.121)
+      ball(gold,-.5,1.117,.91,.115)
+      return
+    }
+    if(id==='crown') {
+      ball(0x80296d,0,.905,0,.818,.518,.8,20)
+      pillar(gold,0,.797,0,.859,.198,.806,24)
+      pillar(0x923368,0,.852,0,.866,.081,.847,24)
+      for(let i=0;i<8;i++) {
+        const a=i*tau/8,h=i%2 ? 1.46 : 1.72
+        loft(gold,[[sin(a)*.56,.97,cos(a)*.56,.32],[sin(a)*.81,h,cos(a)*.81,0]],8)
+        ball(light,sin(a)*.81,h,cos(a)*.81,.098)
+        jewel(sin(a)*.847,1.058,cos(a)*.847,.173,i%2 ? mint : rose)
+      }
+      return
+    }
+    if(ribbon) {
+      for(const k of [-1,1]) {
         ball(rose,k*.291,1.021,-.837,.34,.161,.114)
         rig(7)
         const p=(x,y,z)=>[k*x,y,z]
@@ -154,18 +233,12 @@ export function shapes(face) {
         face(gold,p(.53,-.594,-1.14),p(.99,-.733,-1.26),p(1.04,-.821,-1.28),p(.54,-.681,-1.15))
         rig(0)
       }
-      jewel(0,-.716,-.68,.144); jewel(0,1.048,-.966,.241); jewel(0,1.048,-1.016,.16,tide)
-    }
-    for (const k of [-1,1]) rod(0x99464c,[0,-.073,.592],[k*.074,-.039,.603],.015,.009)
-    for (let i=-3; i<=3; i++) {
-      const x=i*.176, z=.69-.64*x*x
-      loft(i%2 ? hair : 0xffdbb6,[[x+.081,.414+Math.abs(i%2)*.119,z,0],[x,.655,z-.06,.159,.118],
-        [x*.83,.85,z-.174,.17],[x*.46,.991,.25,.17]],12)
+      jewel(0,1.048,-.966,.241); jewel(0,1.048,-1.016,.16,tide)
     }
     // Upturned brim, silk hat, ribbon and a gold-edged enamel brooch.
     loft(night,[[0,.74,0,.74],[0,.823,0,1.15,.99],[0,.935,0,1.238,1.056],[0,.946,0,.61]],36)
     loft(gold,[[0,.896,0,1.223,1.04],[0,.949,0,1.248,1.06]],36)
-    loft(dress,[[0,.941,0,.832],[0,1.24,0,.709],[-.18,1.55,-.052,.481],[-.468,1.698,-.09,.278],
+    loft(0x197d87,[[0,.941,0,.832],[0,1.24,0,.709],[-.18,1.55,-.052,.481],[-.468,1.698,-.09,.278],
       [-.786,1.702,-.119,.145],[-1.09,1.617,-.1,0]],24)
     for(let i=0; i<4; i++) jewel(-.25-.095*i,1.349+.062*i,.533-i*.053,.091-i*.01,light)
     jewel(-1.095,1.55,-.105,.127)
@@ -220,7 +293,7 @@ export function shapes(face) {
       face(rose,[0,5.769,0],[1.086,5.82,.185],[0,6.156,0])
     }
   }
-  return {loft, ball, pillar, rod, box, jewel, courier, sails, tower}
+  return {loft, ball, pillar, rod, box, jewel, courier, hat, wings, coat, sails, tower}
 }
 
 export function model(name) {

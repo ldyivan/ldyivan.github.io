@@ -1,3 +1,6 @@
+@import url('./town-shop.css');
+@import url('./town-bond.css');
+@import url('./town-weather.css');
 /* Sky-blue enamel, gilt edges and cream paper, sized in CSS pixels rather than the render buffer. */
 .sky {
   --left: max(env(safe-area-inset-left),clamp(14px,2.4vw,42px));
@@ -140,6 +143,26 @@
   .site-list small { grid-column: 1 / -1; }
 }
 .sky:not(.live) .town-chat { display:none; }
+.town-storefront { position:absolute; top:calc(var(--top) + var(--key) + 9px); right:calc(var(--right) + 100px); display:flex; gap:7px; z-index:2; }
+.town-storefront button { background:var(--deep); color:#fff9df; font-size:14px; padding:5px 14px; border-radius:18px; border:1px solid #ffedba; box-shadow:var(--ring); min-height:48px; font-weight:bold; line-height:1.3; }
+.town-storefront small { display:block; color:#ffdf8c; font-size:11px; }
+.town-storefront button:hover { background:#235b70; }
+[data-mood=memorial] .town-storefront { filter:grayscale(1); }
+.sky:not(.live) .town-storefront { display:none; }
+#town-sheet .shop-model { touch-action:none; cursor:grab; }
+#town-sheet .shop-model:active { cursor:grabbing; }
+@media(max-width:615px),(max-height:500px) {
+  .town-storefront { right:var(--right); top:calc(var(--top) + var(--key) + 55px); flex-direction:column; gap:5px; }
+  .town-storefront button { min-height:41px; font-size:12px; padding:5px 9px; border-radius:15px; }
+}
+@media(max-height:500px) {
+  .town-storefront { flex-direction:row; right:calc(var(--right) + 75px); top:calc(var(--top) + var(--key) + 5px); }
+}
+@media(max-width:365px) {
+  .sky .town-tools { gap:3px; }
+  .sky .town-tools .town-read { padding-inline:7px; }
+  .sky .objective { font-size:12px; gap:4px; padding:0 5px; }
+}
 .town-chat,.local-person { position:absolute; border:1px solid #ffedba; background:var(--deep); box-shadow:var(--ring); color:#fff8e6; font-size:14px; font-weight:700; }
 .town-chat { z-index:2; right:var(--right); top:calc(var(--top) + var(--key) + 9px); border-radius:18px; padding:6px 15px; line-height:1.35; min-height:44px; }
 .town-chat small,.local-person small { font-size:11px; color:#ffdf8c; }

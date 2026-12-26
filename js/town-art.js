@@ -4,6 +4,11 @@ import { shapes } from './archipelago.js'
 const {sin, cos, PI, hypot} = Math
 const tau = 2*PI, step = PI/4
 export const edge = 14.85
+export const wardrobe = {
+  hat:[['base','风铃尖帽',0],['sprout','新芽贝雷帽',1],['crown','蔷薇王冠',3]],
+  wings:[['base','白羽',0],['dawn','朝霞羽翼',2],['lagoon','琉璃蝶翼',5]],
+  coat:[['base','邮差制服',0],['berry','莓果短裙',2],['moon','月光礼服',4]]
+}
 export const sites = [
   ['archives','风铃图书馆','文章与归档',0x3372a8], ['categories','翡翠城堡','分类',0x209f94],
   ['photos','花镜庭院','相册',0xea897c], ['guild','冒险者协会','成就',0xb44550],
@@ -64,7 +69,8 @@ export function townArt() {
     vertex(a,r,g,t); vertex(b,r,g,t); vertex(d,r,g,t)
     if(e) {vertex(a,r,g,t); vertex(d,r,g,t); vertex(e,r,g,t)}
   }
-  const {ball,loft,pillar,box,rod,jewel,courier,sails,tower}=shapes(face)
+  const models=shapes(face)
+  const {ball,loft,pillar,box,rod,jewel,courier,sails,tower}=models
   function section(first,x,z,r) {return {first,count:count-first,x,z,r}}
   function disc(color,x,y,z,rx,rz=rx,n=16) {
     for(let i=0;i<n;i++) {
@@ -334,8 +340,18 @@ export function townArt() {
   place()
   const worldCount=count
   let first=count
-  courier(id=>{material=16+id})
+  const rig=id=>{material=16+id}
+  courier(rig,false)
   const hero=section(first)
+  const wear={}
+  for(const [slot,items] of Object.entries(wardrobe)) {
+    wear[slot]={}
+    for(const [id] of items) {
+      first=count
+      models[slot](rig,id)
+      wear[slot][id]=section(first)
+    }
+  }
   // Pocket-sized companions share the courier's hip and shoulder pivots.
   const companions={}
   for(const [species,fur,coat,trim] of [
@@ -388,5 +404,5 @@ export function townArt() {
     face(white,p(.275,0,.09),p(.053,-.06,.126),[0,0,.181])
   }
   const star=section(first)
-  return {buffer:bytes.subarray(0,count*16),base,sections,worldCount,hero,companions,star}
+  return {buffer:bytes.subarray(0,count*16),base,sections,worldCount,hero,wear,companions,star}
 }

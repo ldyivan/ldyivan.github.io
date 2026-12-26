@@ -1,6 +1,8 @@
 import { sites, obstacles, stars, edge } from './town-art.js'
 import { createScene } from './town-scene.js'
 import { createPeople, walkPeople, localChat } from './town-social.js'
+import { createShop } from './town-shop.js'
+import { createWeather } from './town-weather.js'
 
 const {hypot,abs,sin,cos,atan2,PI,min,max}=Math
 const clamp=(x,a,b)=>max(a,min(b,x))
@@ -156,6 +158,36 @@ export function start(sky,fail) {
     if(!sheet.open) sheet.showModal()
     sheet.scrollTop=0
   }
+  const panel={sky,sheet,body,show,element,button,wake}
+  const weather=createWeather(panel)
+  const shop=createShop({...panel,preview:tryOn})
+  let spin=-.37, sample, drag
+  function paintTown() {
+    const restrained=still || document.documentElement.dataset.mood==='memorial'
+    scene.render(player,collected,restrained ? 0 : clock,restrained ? null : burst,people,shop.outfit)
+  }
+  function tryOn(outfit) {
+    const portrait=body.querySelector('.shop-model')
+    if(!portrait || !portrait.clientWidth)return
+    sample=outfit
+    scene.portrait(portrait,outfit,spin)
+    paintTown()
+  }
+  body.addEventListener('pointerdown',event=>{
+    if(!event.target.matches('.shop-model'))return
+    drag={id:event.pointerId,x:event.clientX,heading:spin}
+    event.target.setPointerCapture(event.pointerId)
+  })
+  body.addEventListener('pointermove',event=>{
+    if(drag?.id!==event.pointerId)return
+    spin=drag.heading+(event.clientX-drag.x)*.032
+    tryOn(sample)
+  })
+  body.addEventListener('lostpointercapture',()=>{drag=null})
+  const shopKey=q('.town-shop'), weatherKey=q('.town-weather')
+  shopKey.onclick=()=>{spin=-.37;shop.open()}
+  weatherKey.onclick=()=>weather.open()
+  window.addEventListener('resize',()=>{if(sheet.open && sample)tryOn(sample)})
   function mapPanel() {
     show('选择目的地')
     const list=element('div',null,'site-list')
@@ -166,26 +198,21 @@ export function start(sky,fail) {
     })
     body.append(list,element('p','选择地点自动前往，移动摇杆或按方向键可中断。'))
   }
-  function preview(card) {
-    const link=card.querySelector('.post-link')
-    show(link.textContent)
-    const read=element('a','阅读全文','play-key');read.href=link.href
-    body.append(element('small',card.querySelector('time').textContent+(link.classList.contains('has-stamp')?'　✓ 已盖章':'')),element('p',card.querySelector('.summary').textContent),read,button('返回书架',library,'sheet-back'))
-  }
-  function library() {
+  async function library() {
     show(sites[0].name)
-    for(const card of cards) {
-      const link=card.querySelector('.post-link'),item=button('',()=>preview(card),'book-row')
-      item.append(element('small',card.querySelector('time').textContent+(link.classList.contains('has-stamp')?'　✓ 已读':'')),element('strong',link.textContent))
-      body.append(item)
+    const loading=element('p','正在整理书架…')
+    body.append(loading)
+    try {
+      const {shelf}=await import('./town-book.js')
+      if(sheet.open && loading.isConnected) shelf({sky,sheet,body,cards,archive:sites[0].link,element,button})
+    } catch (_) {
+      if(!loading.isConnected)return
+      loading.textContent='暂时无法打开书架，请在新标签页阅读。'
+      for(const card of cards) {
+        const link=card.querySelector('.post-link').cloneNode(true)
+        link.target='_blank';link.rel='noopener';link.className='book-row';body.append(link)
+      }
     }
-    if(!cards.length) body.append(element('p','书架还在等第一篇文章。'))
-    if(sites[0].link) {
-      const archive=element('a','全部归档','play-key')
-      archive.href=sites[0].link.href;body.append(archive)
-    }
-    const pages=document.querySelector('.journal .pagination')
-    if(pages) body.append(pages.cloneNode(true))
   }
   function interact(site) {
     if(!site) return mapPanel()
@@ -194,6 +221,7 @@ export function start(sky,fail) {
     show(site.name)
     if(site.key==='guild') {
       const passport=document.querySelector('.passport')
+      body.append(button('星砂商店',shopKey.onclick,'play-key'),button('阅读手帐',window.sproutReading.openJournal,'sheet-back'))
       body.append(element('p',`${passport?.querySelector('[data-level]').textContent}　${passport?.querySelector('[data-count]').textContent} · ${passport?.title}`),element('p',collected.size===stars.length?'灯塔已点亮 · 星灵已加入队伍':`再找 ${stars.length-collected.size} 颗星，点亮白帆港的灯塔。`),button('去读文章',library,'play-key'))
     } else if(site.link) {
       const link=element('a',`打开${site.link.textContent.trim()||site.topic}`,'play-key');link.href=site.link.href
@@ -203,6 +231,7 @@ export function start(sky,fail) {
   }
   function guide() {
     show('小芽的旅行手册');body.append(sheet.querySelector('#guide').content.cloneNode(true))
+    body.prepend(button('阅读手帐',window.sproutReading.openJournal,'play-key'),button('天气',weatherKey.onclick,'sheet-back'))
     const toggle=body.querySelector('.sound-toggle')
     function label(){toggle.textContent=sound?'关闭拾星音效':'开启拾星音效'}
     toggle.onclick=()=>{sound=!sound;label()};label()
@@ -343,9 +372,11 @@ export function start(sky,fail) {
     // Model forward is +Z (south); the icon starts north and turns clockwise.
     arrow.style.transform=`translate(-50%,-50%) rotate(${PI-player.facing}rad)`
     const used=[],limit=w<600 ? 2 : 3
+    // Reserve space for the two rows of controls (stacked on phones).
+    const underTools=(x,y)=>h<=500 ? y<123 && x>w-298 : w<=615 ? y<226 && x>w-136 : y<162 && x>w-350
     for(const person of people) {
       const {pin}=person,{x,y,depth}=scene.screen(person.x,2.14,person.z)
-      pin.hidden=!person.visible || depth<3 || depth>15 || x<55 || x>w-55 || y<(h<500 ? 94 : 135) || y>h*.7 ||
+      pin.hidden=!person.visible || underTools(x,y) || depth<3 || depth>15 || x<55 || x>w-55 || y<(h<500 ? 94 : 135) || y>h*.7 ||
         used.length>=2 || used.some(pt=>abs(x-pt.x)<108 && abs(y-pt.top)<43)
       if(!pin.hidden) {
         used.push({x,top:y});pin.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0) translate(-50%,-50%)`
@@ -359,7 +390,7 @@ export function start(sky,fail) {
     for(const {pin,x,y,depth,site} of points) {
       const top=max(h<500 ? 84 : w<700 ? 144 : 119,y)
       const forward=(site.x-player.x)*sin(player.yaw)-(site.z-player.z)*cos(player.yaw)
-      pin.hidden=forward<=0 || depth<2 || site===near || x<61 || x>w-61 || top>h*.61 || shown>=limit ||
+      pin.hidden=forward<=0 || underTools(x,top) || depth<2 || site===near || x<61 || x>w-61 || top>h*.61 || shown>=limit ||
         used.some(pt=>abs(x-pt.x)<137 && abs(top-pt.top)<46)
       if(!pin.hidden) {
         shown++;used.push({x,top});pin.style.transform=`translate3d(${Math.round(x)}px,${Math.round(top)}px,0) translate(-50%,-50%)`
@@ -392,8 +423,7 @@ export function start(sky,fail) {
       slow=elapsed>34 ? slow+1 : max(0,slow-1)
       if(slow>16) {quality*=.79;slow=0;scene.resize(w,h,quality)}
     }
-    const restrained=still || document.documentElement.dataset.mood==='memorial'
-    scene.render(player,collected,restrained ? 0 : clock,restrained ? null : burst,people);hud()
+    paintTown();hud()
     if(!still || quiet<.25) frame=requestAnimationFrame(tick)
   }
   function pause() {

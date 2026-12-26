@@ -1,13 +1,14 @@
 // Article paths are shared by Hexo's index, archive and article templates.
 (() => {
   const key = `sprout:${document.body.dataset.root}:stamps`
-  const finish = document.querySelector('.finish-log')
   const passport = document.querySelector('.passport')
   const record = document.querySelector('.travel-record')
   const links = document.querySelectorAll('.entry .post-link, .archive-post-item .post-title, .post-info .post-title a')
   let stamps = new Set()
+  let offline = false
 
   function restore() {
+    if (offline) return
     try { stamps = new Set(JSON.parse(localStorage.getItem(key) || '[]')) } catch (_) {}
   }
 
@@ -31,9 +32,6 @@
       const card = link.closest('.entry')
       if (card) card.querySelector('.stamped').hidden = !read
     }
-    if (finish && stamps.has(location.pathname)) {
-      finish.querySelector('strong').textContent = `已盖章 · Lv.${level}`
-    }
   }
 
   restore()
@@ -41,17 +39,20 @@
   window.addEventListener('pageshow', event => {
     if (event.persisted) { restore(); render() }
   })
-  if (!finish || stamps.has(location.pathname) || !('IntersectionObserver' in window)) return
-  const observer = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return
-    observer.disconnect()
-    restore()
-    if (stamps.has(location.pathname)) return render()
-    stamps.add(location.pathname)
-    try { localStorage.setItem(key, JSON.stringify([...stamps])) } catch (_) {}
-    render()
-    finish.classList.add('earned')
-    finish.querySelector('strong').textContent = `获得印章 +1 · Lv.${Math.floor(stamps.size / 3) + 1}`
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === key) { restore(); render() }
   })
-  observer.observe(finish)
+  function stamp(finish, path, earned = false) {
+    restore()
+    const fresh = earned && !stamps.has(path)
+    if (fresh) {
+      stamps.add(path)
+      try { localStorage.setItem(key, JSON.stringify([...stamps])) } catch (_) { offline = true }
+      render()
+    }
+    if (!stamps.has(path)) return
+    finish.classList.toggle('earned', fresh)
+    finish.querySelector('strong').textContent = `${fresh ? '获得印章 +1' : '已盖章'} · Lv.${Math.floor(stamps.size / 3) + 1}`
+  }
+  window.sproutReading = { stamp, hasStamp: path => stamps.has(path), count: () => stamps.size }
 })()

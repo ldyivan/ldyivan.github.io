@@ -3,9 +3,7 @@
   const root = document.body.dataset.root || '/'
   const prefix = `sprout:${root}:`
   const key = prefix + 'quests'
-  const path = location.pathname
-  const finish = document.querySelector('.finish-log')
-  const content = document.querySelector('.article-content')
+  const reading = window.sproutReading
   const tasks = ['翻开一篇文章', '找到段落间的小宝箱', '读到文末的印章处']
   const buddy = document.createElement('button')
   buddy.className = 'quest-buddy'
@@ -35,9 +33,12 @@
     }, { rootMargin: '0px 0px -100px' }).observe(journal)
   }
 
-  let chest
-  if (finish && content) {
-    chest = document.createElement('button')
+  const chests = new Map()
+  function mount(container, path) {
+    const finish = container.querySelector('.finish-log')
+    const content = container.querySelector('.article-content')
+    if (!finish || !content) return () => {}
+    const chest = document.createElement('button')
     chest.type = 'button'
     chest.className = 'quest-chest'
     chest.innerHTML = `<svg aria-hidden="true" viewBox="0 0 40 40" fill="#af5a39" stroke="#623b30" stroke-width="2" stroke-linejoin="round">
@@ -51,7 +52,20 @@
     const spot = spots[Math.floor(spots.length * (0.35 + seed % 45 / 100))]
     if (spot) spot.after(chest)
     else content.append(chest)
-    chest.onclick = () => record('chest')
+    chests.set(chest, path)
+    chest.onclick = () => record('chest', path)
+    reading.stamp(finish, path)
+    record('visit')
+    let observer
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || !finish.isConnected || !chests.has(chest)) return
+        reading.stamp(finish, path, true)
+        record('read')
+      })
+      observer.observe(finish)
+    }
+    return () => { observer?.disconnect(); chests.delete(chest); chest.remove() }
   }
 
   const today = () => new Date(Date.now() + 8*3600000).toISOString().slice(0,10)
@@ -75,7 +89,7 @@
     }
   }
   const complete = s => s.visited && s.opened.length > 0 && s.read
-  function record(action) {
+  function record(action, path) {
     const s = state()
     const wasComplete = complete(s)
     if (action === 'fold') s.folded = !s.folded
@@ -103,21 +117,21 @@
     buddy.title = `阅读手帐 · 每日任务 ${count}/3`
     buddy.setAttribute('aria-label', buddy.title)
     buddy.querySelector('span').textContent = count === 3 ? '✓' : '✦'
-    if (chest) {
+    for (const [chest, path] of chests) {
       const found = s.chests.includes(path)
       chest.disabled = s.opened.includes(path)
       chest.title = chest.disabled ? '今天已开启' : '打开隐藏宝箱'
       chest.setAttribute('aria-label', chest.title)
-      chest.querySelector('span').textContent = chest.disabled ? `已开启 · 收集 ${s.chests.length} 枚星砂` : found ? '再访宝箱' : ''
+      chest.querySelector('span').textContent = chest.disabled ? `已开启 · 余额 ${wallet.balance()} 枚星砂` : found ? '再访宝箱' : ''
     }
     fold.textContent = s.folded ? '唤醒小芽' : '收起小芽'
-    if (offline) book.querySelector('footer small').textContent = '无法保存，仅本页有效'
+    if (offline || ledgerMemory) book.querySelector('footer small').textContent = '无法保存，仅本页有效'
     book.querySelector('section small').textContent = complete(s)
       ? `今日全勤！累计完成 ${s.days} 天` : '北京时间零点刷新，重读也算。每篇可收集一枚星砂。'
     book.querySelector('section ul').innerHTML = tasks.map((task, i) =>
       `<li class="${done[i] ? 'unlocked' : ''}"><b>${done[i] ? '✓' : '○'}</b>${task}</li>`).join('')
-    const stamps = read(prefix + 'stamps', [])
-    const n = Array.isArray(stamps) ? stamps.length : 0
+    const n = reading.count()
+    for (const label of document.querySelectorAll('[data-wallet]')) label.textContent = `${wallet.balance()} 星砂`
     const medals = [
       ['初次靠岸', '印章', n, 1], ['书海漫游', '印章', n, 3], ['图书馆长', '印章', n, 10],
       ['拾星人', '星砂', s.chests.length, 1], ['寻宝大师', '星砂', s.chests.length, 5], ['常驻旅人', '全勤', s.days, 3]
@@ -129,6 +143,40 @@
       `<li class="${value >= goal ? 'unlocked' : ''}"><b>${value >= goal ? '★' : '☆'}</b>${title}<small>${type} ${Math.min(value, goal)}/${goal}</small></li>`).join('')
   }
 
+  // Lifetime finds and gifts fund the purse. Never deduct from achievement counts.
+  const ledgerKey = prefix + 'wallet'
+  let ledgerMemory
+  function ledger() {
+    const saved = ledgerMemory || read(ledgerKey, {})
+    return { purchases: {...saved.purchases}, gifts: {...saved.gifts} }
+  }
+  function commit(value) {
+    try { localStorage.setItem(ledgerKey, JSON.stringify(value)); ledgerMemory = null }
+    catch (_) { ledgerMemory = value }
+    render()
+    return true
+  }
+  const sum = items => Object.values(items).reduce((total, value) => total + (Number.isSafeInteger(value) && value > 0 ? value : 0), 0)
+  const wallet = window.sproutWallet = {
+    balance() {
+      const {purchases, gifts} = ledger()
+      return Math.max(0, new Set(state().chests).size + sum(gifts) - sum(purchases))
+    },
+    owns(id) { return Object.hasOwn(ledger().purchases, id) },
+    buy(id, price) {
+      const value = ledger()
+      if (!id || !Number.isSafeInteger(price) || price < 1 || price > wallet.balance() || wallet.owns(id)) return false
+      value.purchases[id] = price
+      return commit(value)
+    },
+    reward(id, amount) {
+      const value = ledger()
+      if (!id || !Number.isSafeInteger(amount) || amount < 1 || Object.hasOwn(value.gifts, id)) return false
+      value.gifts[id] = amount
+      return commit(value)
+    }
+  }
+  book.querySelector('header small').setAttribute('data-wallet', '')
   buddy.onclick = () => { render(); book.showModal() }
   book.querySelector('header button').onclick = () => book.close()
   fold.onclick = () => { record('fold'); book.close() }
@@ -138,7 +186,7 @@
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) book.close()
   }
   window.addEventListener('storage', event => {
-    if (!event.key || event.key === key || event.key === prefix + 'stamps') render()
+    if (!event.key || [key, ledgerKey, prefix + 'stamps'].includes(event.key)) render()
   })
   window.addEventListener('pageshow', render)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render() })
@@ -147,11 +195,8 @@
     setTimeout(() => { render(); scheduleReset() }, untilMidnight + 100)
   }
   scheduleReset()
-  if (!finish) return render()
-  record('visit')
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) record('read')
-    }).observe(finish)
-  }
+  reading.mount = mount
+  reading.openJournal = buddy.onclick
+  mount(document, location.pathname)
+  render()
 })()
