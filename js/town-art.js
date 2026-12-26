@@ -285,6 +285,9 @@ export function townArt() {
   }
   material=0
   const base=section(0)
+  const mood=globalThis.document?.documentElement?.dataset.mood
+  const pennants=({memorial:[slate,white,stone,chalk],quiet:[slate,chalk,stone,white],festive:[red,gold,red,glow],
+    spring:[leaf,pink,white,mint],summer:[blue,mint,white,teal],autumn:[copper,red,glow,gold],winter:[blue,white,lilac,mint]})[mood]||[red,glow,teal,white]
   sites.forEach(({a,key,color},i)=>{
     const first=count,x=sin(a)*17.67,z=-cos(a)*17.67
     place(x,0,z,-a)
@@ -300,7 +303,7 @@ export function townArt() {
     for(let j=0;j<14;j++) {
       const u=j*.88-6.16, p=t=>[t,4.84+.036*t*t,3.68]
       rod(wood,p(u),p(u+.88),.024,.024,4)
-      material=fabric;face([red,glow,teal,white][j%4],p(u+.06),p(u+.818),[u+.43,p(u+.43)[1]-.825,3.651]); material=0
+      material=fabric;face(pennants[j%4],p(u+.06),p(u+.818),[u+.43,p(u+.43)[1]-.825,3.651]); material=0
     }
     sections.push(section(flags,x,z,7))
     const t=(i+.5)*step, start=count
@@ -333,6 +336,48 @@ export function townArt() {
   let first=count
   courier(id=>{material=16+id})
   const hero=section(first)
+  // Pocket-sized companions share the courier's hip and shoulder pivots.
+  const companions={}
+  for(const [species,fur,coat,trim] of [
+    ['fox',0xed8944,red,chalk],['rabbit',white,blue,pink],
+    ['cat',slate,teal,chalk],['bear',oak,0x7254a9,gold]
+  ]) {
+    first=count
+    for(const k of [-1,1]) {
+      material=k<0 ? 17 : 18
+      rod(ink,[k*.22,-.94,0],[k*.24,-2.12,0],.163,.13)
+      ball(wood,k*.24,-2.14,.058,.184,.167,.252)
+      material=k<0 ? 19 : 20
+      rod(coat,[k*.26,-.38,0],[k*.78,-.66,.13],.168,.21)
+      ball(fur,k*.836,-.69,.16,.164)
+      material=16
+      const long=species==='rabbit', round=species==='bear'
+      if(long||round) {
+        const h=long ? .683 : .315, y=long ? 1.13 : .866
+        ball(fur,k*.508,y,0,.28,h,.202)
+        ball(trim,k*.508,y,.109,.192,h*.79,.122)
+      } else {
+        loft(fur,[[k*.5,.53,0,.368],[k*.746,1.338,-.04,0]],8)
+        face(trim,[k*.311,.693,.25],[k*.766,.721,.185],[k*.721,1.16,.067])
+      }
+    }
+    loft(coat,[[0,-1.46,0,.63,.53],[0,-.69,0,.419],[0,-.29,0,.33]],14,.089)
+    pillar(gold,0,-1.473,0,.677,.066,.647)
+    pillar(trim,0,-.513,0,.521,.192,.55)
+    jewel(0,-.576,.533,.151)
+    ball(fur,0,.216,0,.869,.754,.71,16)
+    ball(chalk,0,-.067,.587,.478,.252,.172,12)
+    ball(ink,0,.016,.746,.099,.062,.067)
+    for(const k of [-1,1]) {
+      ball(ink,k*.324,.247,.651,.095,.139,.056)
+      ball(white,k*.324-.021,.294,.705,.031)
+      ball(pink,k*.53,.081,.551,.107,.054,.04)
+    }
+    box(wood,0,-.904,-.49,.669,.579,.32)
+    box(trim,0,-.763,-.666,.695,.245,.079)
+    jewel(0,-.886,-.727,.102)
+    companions[species]=section(first)
+  }
   first=count; material=light
   for(let j=0;j<4;j++) {
     const a=PI*j/2
@@ -343,5 +388,5 @@ export function townArt() {
     face(white,p(.275,0,.09),p(.053,-.06,.126),[0,0,.181])
   }
   const star=section(first)
-  return {buffer:bytes.subarray(0,count*16),base,sections,worldCount,hero,star}
+  return {buffer:bytes.subarray(0,count*16),base,sections,worldCount,hero,companions,star}
 }

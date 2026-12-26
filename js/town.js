@@ -1,5 +1,6 @@
 import { sites, obstacles, stars, edge } from './town-art.js'
 import { createScene } from './town-scene.js'
+import { createPeople, walkPeople, localChat } from './town-social.js'
 
 const {hypot,abs,sin,cos,atan2,PI,min,max}=Math
 const clamp=(x,a,b)=>max(a,min(b,x))
@@ -62,7 +63,7 @@ export function start(sky,fail) {
   try {
     const save=JSON.parse(localStorage.getItem(saveKey))
     if(save && [save.x,save.z,save.yaw].every(Number.isFinite) && hypot(save.x,save.z)<=edge+.01) {
-      player.x=save.x;player.z=save.z;player.yaw=save.yaw;player.facing=PI-save.yaw
+      player.x=save.x;player.z=save.z;player.yaw=save.yaw;player.facing=Number.isFinite(save.facing) ? save.facing : PI-save.yaw
       constrain(player)
     }
   } catch (_) {}
@@ -92,13 +93,20 @@ export function start(sky,fail) {
     try {audio ||= new AudioContext(); if(audio.state==='suspended') audio.resume().catch(()=>{})} catch (_) {}
   }
   function bell() {
-    if(!audio || !sound) return
+    if(!audio || !sound || document.documentElement.dataset.mood==='memorial') return
     const t=audio.currentTime, g=audio.createGain()
     g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.052,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.61)
     g.connect(audio.destination)
     for(const hz of [987,1981]) {
       const source=audio.createOscillator();source.frequency.value=hz;source.connect(g);source.start(t);source.stop(t+.62)
     }
+  }
+  const people=createPeople()
+  const chat=localChat({sky,body,show,button,element,people,
+    go:site=>{sheet.close();navigate(site)},visit:p=>{sheet.close();visit(p)}})
+  for(const p of people) {
+    p.pin=button(p.name,()=>visit(p),'local-person');p.pin.dataset.kind=p.kind
+    p.pin.append(element('small',p.kind));p.pin.hidden=true;q('.town-pins').append(p.pin)
   }
   const pins=sites.map((site,i)=>{
     site.link=document.querySelector(`[data-menu="${site.key}"]`)
@@ -181,6 +189,7 @@ export function start(sky,fail) {
   }
   function interact(site) {
     if(!site) return mapPanel()
+    if(site.kind)return chat.open(site)
     if(site.key==='archives') return library()
     show(site.name)
     if(site.key==='guild') {
@@ -207,10 +216,20 @@ export function start(sky,fail) {
   }
   q('.town-time')?.addEventListener('click',()=>{document.querySelector('.dark-mode-toggle').click();wake()})
   approaching.onclick=()=>interact(near)
+  function visit(p) {
+    if(dist(player,p)<2.3)return interact(p)
+    navigate(p)
+    if(path.length) {
+      // Stop short of the companion along the final unobstructed leg.
+      const from=path.at(-2)||player,k=min(.9,1.42/dist(from,p))
+      path[path.length-1]={x:p.x+(from.x-p.x)*k,z:p.z+(from.z-p.z)*k}
+      report(`去找${p.name}`);chart()
+    }
+  }
   function navigate(target) {
     if(dist(player,target)<1 && target.key) return interact(target)
     reset();destination=target;path=route(player,target)
-    if(!path.length) report('这里过不去，换个方向试试')
+    if(!path.length) {destination=null;report('这里过不去，换个方向试试')}
     else if(target.key) report(`前往${target.name}`)
     chart();wake()
   }
@@ -300,24 +319,39 @@ export function start(sky,fail) {
       try {localStorage.setItem(key,JSON.stringify([...collected]))} catch (_) {}
       report(collected.size===stars.length?'灯塔亮起了！星灵加入队伍':`拾到星星　${collected.size} / ${stars.length}`)
     })
-    const place=sites.find(site=>dist(p,site)<2.32)
+    if(!still)walkPeople(people,p,destination,dt)
+    chat.tick(dt)
+    const place=sites.find(site=>dist(p,site)<2.32)||people.filter(person=>dist(person,p)<2.3).sort((a,b)=>dist(p,a)-dist(p,b))[0]
     if(place!==near) {
       near=place;approaching.hidden=!near
       if(near) approaching.querySelector('span').textContent=`${near.name} · ${near.topic}`
     }
     if(goal && dist(p,goal)<.09) {
       path.shift();chart()
-      if(!path.length && destination?.key) {
-        p.yaw=destination.a;p.facing=PI-destination.a
-        interact(destination)
+      if(!path.length) {
+        const target=destination;destination=null
+        if(target?.key||target?.kind) {
+          p.yaw=target.kind ? atan2(target.x-p.x,p.z-target.z) : target.a;p.facing=PI-p.yaw
+          interact(target)
+        }
       }
     }
     return moving || held.size || p.y || cooldown>0 || look || joy!=null || path.length
   }
   function hud() {
     arrow.style.left=`${50+player.x*2.8125}%`;arrow.style.top=`${50+player.z*2.8125}%`
-    arrow.style.transform=`translate(-50%,-50%) rotate(${player.yaw}rad)`
+    // Model forward is +Z (south); the icon starts north and turns clockwise.
+    arrow.style.transform=`translate(-50%,-50%) rotate(${PI-player.facing}rad)`
     const used=[],limit=w<600 ? 2 : 3
+    for(const person of people) {
+      const {pin}=person,{x,y,depth}=scene.screen(person.x,2.14,person.z)
+      pin.hidden=!person.visible || depth<3 || depth>15 || x<55 || x>w-55 || y<(h<500 ? 94 : 135) || y>h*.7 ||
+        used.length>=2 || used.some(pt=>abs(x-pt.x)<108 && abs(y-pt.top)<43)
+      if(!pin.hidden) {
+        used.push({x,top:y});pin.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0) translate(-50%,-50%)`
+      }
+    }
+    let shown=0
     const points=sites.map((site,i)=>({site,pin:pins[i],...scene.screen(site.x,3.593,site.z)}))
     // The chase camera sits behind the courier. An entrance between them
     // would otherwise project directly over a building across the square.
@@ -325,10 +359,10 @@ export function start(sky,fail) {
     for(const {pin,x,y,depth,site} of points) {
       const top=max(h<500 ? 84 : w<700 ? 144 : 119,y)
       const forward=(site.x-player.x)*sin(player.yaw)-(site.z-player.z)*cos(player.yaw)
-      pin.hidden=forward<=0 || depth<2 || site===near || x<61 || x>w-61 || top>h*.61 || used.length>=limit ||
+      pin.hidden=forward<=0 || depth<2 || site===near || x<61 || x>w-61 || top>h*.61 || shown>=limit ||
         used.some(pt=>abs(x-pt.x)<137 && abs(top-pt.top)<46)
       if(!pin.hidden) {
-        used.push({x,top});pin.style.transform=`translate3d(${Math.round(x)}px,${Math.round(top)}px,0) translate(-50%,-50%)`
+        shown++;used.push({x,top});pin.style.transform=`translate3d(${Math.round(x)}px,${Math.round(top)}px,0) translate(-50%,-50%)`
       }
     }
   }
@@ -358,13 +392,14 @@ export function start(sky,fail) {
       slow=elapsed>34 ? slow+1 : max(0,slow-1)
       if(slow>16) {quality*=.79;slow=0;scene.resize(w,h,quality)}
     }
-    scene.render(player,collected,still ? 0 : clock,still ? null : burst);hud()
-    if(quiet<(still ? .25 : 7)) frame=requestAnimationFrame(tick)
+    const restrained=still || document.documentElement.dataset.mood==='memorial'
+    scene.render(player,collected,restrained ? 0 : clock,restrained ? null : burst,people);hud()
+    if(!still || quiet<.25) frame=requestAnimationFrame(tick)
   }
   function pause() {
     if(active) {
-      const {x,z,yaw}=player
-      try {localStorage.setItem(saveKey,JSON.stringify({x,z,yaw}))} catch (_) {}
+      const {x,z,yaw,facing}=player
+      try {localStorage.setItem(saveKey,JSON.stringify({x,z,yaw,facing}))} catch (_) {}
     }
     active=false;cancelAnimationFrame(frame);frame=0;reset()
   }
@@ -375,6 +410,7 @@ export function start(sky,fail) {
   canvas.addEventListener('webglcontextlost',()=>fail('WebGL context lost'))
   new ResizeObserver(resize).observe(canvas)
   document.addEventListener('visibilitychange',()=>document.hidden ? pause() : resume())
+  document.addEventListener('sprout:season', wake)
   window.addEventListener('pagehide',pause)
   window.addEventListener('pageshow',resume)
   chart()

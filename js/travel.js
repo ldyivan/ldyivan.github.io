@@ -80,7 +80,7 @@
 
   // Keep effects in the current top layer; never intercept clicks, selection or drags.
   document.addEventListener('click', event => {
-    if (!event.detail || reduced.matches || document.body.classList.contains('still') || !Element.prototype.animate) return
+    if (!event.detail || reduced.matches || document.body.classList.contains('still') || document.documentElement.dataset.mood === 'memorial' || !Element.prototype.animate) return
     if (event.target.closest('input,textarea,pre,code,.fancybox__container,.view,.stick,[contenteditable]') || !window.getSelection()?.isCollapsed) return
     const layer = event.target.closest('dialog[open]') || document.body
     if (layer.querySelectorAll('.star-dust').length >= 30) return

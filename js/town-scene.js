@@ -178,6 +178,11 @@ export function createScene(canvas) {
   const triangle=buffer(new Float32Array([-1,-1,3,-1,-1,3]))
   const lights=new Float32Array(8*180), particles=buffer(lights,gl.DYNAMIC_DRAW)
   const mesh=buffer(art.buffer)
+  // Only the flag colours change at midnight. Geometry and the shadow map stay valid.
+  document.addEventListener('sprout:season',()=>{
+    gl.bindBuffer(gl.ARRAY_BUFFER,mesh)
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,townArt().buffer)
+  })
   gl.enableVertexAttribArray(0)
   gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0)
   function draw({first,count}) {gl.drawArrays(gl.TRIANGLES,first,count)}
@@ -229,7 +234,7 @@ export function createScene(canvas) {
       canvas.width=Math.round(w*density);canvas.height=Math.round(h*density)
       gl.viewport(0,0,canvas.width,canvas.height)
     },
-    render(player,collected,clock,burst) {
+    render(player,collected,clock,burst,people=[]) {
       const {x,z,y,yaw,pitch,facing,gait,stride,dash}=player
       time=clock;night=document.documentElement.dataset.theme==='dark'?1:0
       sy=sin(yaw);cy=cos(yaw);sp=sin(pitch);cp=cos(pitch)
@@ -252,6 +257,14 @@ export function createScene(canvas) {
         draw(part)
       }
       gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,x,y+.045,z,facing);gl.uniform4f(u.motion,stride,gait,y,dash);draw(art.hero)
+      for(const friend of people) {
+        const dx=friend.x-ex,dz=friend.z-ez,forward=dx*sy-dz*cy,right=dx*cy+dz*sy
+        friend.visible=forward>1 && !(forward<distance && Math.abs(right)<.64)
+        if(!friend.visible)continue
+        gl.uniform4f(u.actor,friend.x,.052,friend.z,friend.facing)
+        gl.uniform4f(u.motion,friend.stride,friend.gait,0,0)
+        draw(art.companions[friend.species])
+      }
       gl.uniform1f(u.pass,2);n=0
       function sparkle(a,b,d,i) {
         gl.uniform4f(u.actor,a,b,d,.152*sin(time*2.2+i));draw(art.star)

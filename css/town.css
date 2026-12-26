@@ -139,3 +139,32 @@
   .site-list b { width: 19px; }
   .site-list small { grid-column: 1 / -1; }
 }
+.sky:not(.live) .town-chat { display:none; }
+.town-chat,.local-person { position:absolute; border:1px solid #ffedba; background:var(--deep); box-shadow:var(--ring); color:#fff8e6; font-size:14px; font-weight:700; }
+.town-chat { z-index:2; right:var(--right); top:calc(var(--top) + var(--key) + 9px); border-radius:18px; padding:6px 15px; line-height:1.35; min-height:44px; }
+.town-chat small,.local-person small { font-size:11px; color:#ffdf8c; }
+.town-chat small { display:block; }
+.local-person { left:0; top:0; pointer-events:auto; white-space:nowrap; border-radius:22px; padding:6px 10px; box-shadow:0 2px 7px #102d4955; }
+.local-person small { margin-left:5px; }
+.local-person[data-kind='模拟玩家'] small { color:#9cf8e2; }
+.local-person::after { content:''; position:absolute; inset:-6px 0; }
+.local-person:hover,.town-chat:hover { background:#205363; }
+.chat-log { height:clamp(125px,29dvh,285px); overflow:auto; overscroll-behavior:contain; padding:6px 10px; background:var(--tint); border-radius:12px; margin:10px 0; }
+.chat-log div { margin:5px 0 10px; font-size:14px; line-height:1.55; overflow-wrap:anywhere; }
+.chat-log b { display:block; font-size:12px; color:var(--accent); }
+.chat-log .my-line { text-align:right; }
+.chat-form,.chat-roster { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:8px 0 12px; }
+.chat-form input,.chat-roster button { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:10px; min-height:44px; padding:6px 10px; }
+.chat-form input { min-width:0; font-size:16px; }
+.chat-form button { border-radius:10px; padding:0 15px; background:#206165; color:white; font-weight:700; }
+.chat-roster { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:0; }
+.chat-roster button { font-size:13px; padding:5px; }
+.chat-roster button:hover { background:var(--tint); }
+@media (max-width:615px),(max-height:500px) {
+  .town-chat { padding:4px 9px; font-size:12px; top:calc(var(--top) + var(--key) + 5px); }
+  .local-person { padding:5px 8px; font-size:12px; }
+}
+@media (max-height:500px) {
+  .chat-log { height:106px; }
+  .chat-roster { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}

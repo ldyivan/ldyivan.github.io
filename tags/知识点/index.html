@@ -42,6 +42,12 @@
 <link rel="stylesheet" href="/css/sprout.css">
 
   
+<link rel="stylesheet" href="/css/quests.css">
+
+  
+<link rel="stylesheet" href="/css/season.css">
+
+  
   
 
   <!-- RSS -->
@@ -514,9 +520,14 @@
   
 </footer>
 
-  <script defer src="/js/theme.js"></script>
+  
+  <script defer src="/js/calendar.js"></script>
+  <script defer src="/js/season.js" data-overrides="{}"></script>
+
+<script defer src="/js/theme.js"></script>
 <script defer src="/js/passport.js"></script>
 <script defer src="/js/travel.js"></script>
+<script defer src="/js/quests.js"></script>
 <dialog class="keeper-drawer" aria-label="旅行背包">
   <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
   <div class="keeper-slot"></div>
@@ -541,7 +552,7 @@
   <script defer src="/js/search.js"></script>
 
 
-<div class="quick-actions">
+<div class="quick-actions" role="group" aria-label="快捷工具">
   
     <button class="tool-key back-to-top" aria-label="返回顶部" hidden>↑</button>
   

@@ -17,7 +17,15 @@
       }
       articleToc.classList.toggle('collapsed', !show)
       tocButton.classList.toggle('active', show)
+      tocButton.setAttribute('aria-expanded', String(show))
+      tocButton.setAttribute('aria-label', show ? '收起目录' : '显示目录')
     }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !articleToc.classList.contains('collapsed')) {
+        toggleToc(false)
+        tocButton.focus({preventScroll:true})
+      }
+    })
     
     // 点击按钮切换目录显示状态
     tocButton.addEventListener('click', () => {
@@ -91,6 +99,18 @@
 // 站点导航和阅读工具。脚本使用 defer，不依赖 window.load 或第三方资源。
 const menuButton = document.getElementById('menu-toggle')
 const menu = document.getElementById('site-menu')
+// Move the actual controls, so keyboard focus and dialog handlers survive rotation.
+const dock = document.querySelector('.reading-dock')
+if (dock) {
+  const small = matchMedia('(max-width: 860px)')
+  const controls = [...document.querySelectorAll('.port-tools .tool-key:not(.menu-toggle)')]
+  const position = () => {
+    if (small.matches) dock.prepend(...controls)
+    else menuButton.before(...controls)
+  }
+  position()
+  small.addEventListener('change', position)
+}
 function toggleMenu(open) {
   menuButton.setAttribute('aria-expanded', String(open))
   menu.classList.toggle('open', open)
