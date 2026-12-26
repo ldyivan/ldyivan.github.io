@@ -1,0 +1,62 @@
+/* Title screen. The journal stays in the document for direct links and the town library. */
+body:has(#start) #journal:not(:target), body:has(#journal:target) #start { display:none; }
+body:has(#start):not(:has(#journal:target)) .port-header { position:absolute; inset:0 0 auto; background:none; border:0; padding-top:max(12px,env(safe-area-inset-top)); }
+body:has(#start):not(:has(#journal:target)) .port-brand { background:var(--paper); padding:5px 18px 5px 6px; border-radius:40px; font-size:17px; box-shadow:0 5px 20px #1035511a; }
+body:has(#start):not(:has(#journal:target)) .menu-toggle { display:grid; }
+body:has(#start):not(:has(#journal:target)) .port-menu:not(.open) { display:none; }
+@media(min-width:861px) {
+  body:has(#start):not(:has(#journal:target)) .port-menu.open { position:absolute; top:100%; right:3%; background:var(--paper); padding:14px; border-radius:20px; box-shadow:0 10px 35px #10355133; display:grid; grid-template-columns:1fr 1fr; }
+}
+.panorama { position:relative; isolation:isolate; overflow:hidden; background:var(--sky); }
+.horizon { position:absolute; inset:0; z-index:-2; background:url('../sky/horizon.svg') center / cover no-repeat; filter:var(--scene); }
+.front { position:relative; display:flex; align-items:center; width:min(88%,1320px); margin:auto; min-height:100vh; min-height:100svh; padding:calc(98px + env(safe-area-inset-top)) 0 48px; }
+.front::before { content:''; position:absolute; inset:0 -50vw; z-index:-1; background:radial-gradient(ellipse 38% 75% at 34% 52%,#fffdeee6,#eaffff99 50%,transparent 85%); }
+[data-theme=dark] .front::before { background:radial-gradient(ellipse 40% 70% at 34% 55%,#112348ef,transparent); }
+[data-theme=dark] .front-art { filter:brightness(.82) hue-rotate(12deg); }
+.front-story { position:relative; width:min(38%,420px); min-width:312px; text-align:center; animation:pop .55s ease-out; }
+.town-mark { display:flex; align-items:center; justify-content:center; gap:14px; font:800 13px/1.5 system-ui; letter-spacing:.34em; color:var(--accent); }
+.town-mark::before,.town-mark::after { content:''; width:15%; height:1px; background:currentColor; }
+#lead-title { font:900 clamp(56px,5.7vw,86px)/1.25 var(--display); margin:8px 0 18px; letter-spacing:.045em; color:#17485a; text-shadow:0 3px #fff9d9,0 6px #91c8bf,0 10px 24px #33629236; }
+[data-theme=dark] #lead-title { color:#fff4c6; text-shadow:0 4px #415488,0 6px #152840; }
+.keeper,.travel-record,.front-actions>* { display:flex; align-items:center; justify-content:center; }
+.keeper { gap:12px; text-align:left; line-height:1.5; }
+.keeper img { width:52px; height:52px; object-fit:cover; border:3px solid #fff8dc; border-radius:50%; box-shadow:0 3px 10px #17345233; }
+.keeper strong { font-size:19px; }
+.keeper p { margin:0; font-size:14px; }
+.front-actions { display:grid; gap:13px; margin:clamp(22px,4vh,46px) auto 22px; width:min(100%,332px); }
+.front-actions>* { gap:14px; padding:0 24px; min-height:55px; border-radius:16px; font-size:18px; font-weight:750; color:#23495a; background:linear-gradient(#fffef6,#fff2d5); border:2px solid #fffdf0; box-shadow:0 4px #c79c62,0 8px 18px #15325630,inset 0 0 0 1px #e9cea1; transition:transform .2s; }
+.front-actions svg,.list-heading svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linejoin:round; stroke-linecap:round; }
+.front-actions .explore { color:#fff8dc; background:linear-gradient(120deg,#167d7e,#18485d); min-height:68px; font-size:22px; border-color:#ffedba; box-shadow:0 5px #15394d,0 10px 24px #12466640,inset 0 0 0 3px #145464,inset 0 0 0 4px #ebc477; }
+.front-actions small,.explore kbd { margin-left:auto; font:600 13px system-ui; opacity:.85; }
+.explore kbd { border:1px solid; border-radius:6px; padding:2px 7px; }
+.front-actions>*:is(:hover,:focus-visible) { transform:translateY(-3px) scale(1.035); }
+.front-actions>*:active { transform:translateY(3px); }
+.travel-record { gap:8px; font:700 14px system-ui; font-variant-numeric:tabular-nums; }
+.travel-record [data-level] { margin-left:8px; border-left:1px solid; padding-left:16px; }
+.front-art { position:absolute; right:-5%; width:65%; height:min(74vh,59vw,860px); pointer-events:none; }
+.front-art img { position:absolute; object-fit:contain; }
+.mill-art { width:91%; height:100%; left:12%; top:-5%; animation:drift 8s ease-in-out infinite alternate; }
+.far-island { width:24%; left:1%; top:8%; opacity:.72; filter:blur(1px); }
+.messenger { width:45%; height:48%; left:0; bottom:3%; filter:drop-shadow(0 12px 10px #18395242); animation:drift 3s ease-in-out infinite alternate-reverse; }
+.front-art i { width:6%; aspect-ratio:1; position:absolute; background:url('../sky/star.svg') center / contain; filter:drop-shadow(0 0 9px #fff0ac); animation:glint 2s ease-in-out infinite alternate; }
+.front-art i:nth-of-type(1) { left:8%; top:41%; }
+.front-art i:nth-of-type(2) { left:30%; top:29%; width:4%; animation-delay:-1s; }
+.front-art i:nth-of-type(3) { left:90%; top:35%; animation-delay:-1.6s; }
+@keyframes drift { to { transform:translateY(-3%) rotate(1.5deg); } }
+@keyframes glint { to { transform:scale(.65) rotate(22deg); opacity:.65; } }
+@media(max-width:760px) {
+  .front { flex-direction:column; justify-content:center; padding:calc(75px + env(safe-area-inset-top)) 0 max(26px,env(safe-area-inset-bottom)); }
+  .front::before { background:linear-gradient(transparent 24%,#effcfaed 62%,#fff9e3); }
+  [data-theme=dark] .front::before { background:linear-gradient(transparent 24%,#182b4bee 65%); }
+  .front-story { width:min(100%,360px); min-width:0; }
+  .front-art { position:relative; right:auto; width:min(100%,440px); height:clamp(148px,calc(100svh - 545px),330px); }
+  .mill-art { left:7%; }
+  .messenger { left:4%; height:65%; }
+  .far-island { width:20%; }
+  #lead-title { font-size:clamp(42px,13vw,60px); margin:2px 0 12px; }
+  .keeper img { width:44px; height:44px; }
+  .front-actions { margin:19px auto; gap:11px; }
+  .front-actions>* { min-height:47px; font-size:16px; }
+  .front-actions .explore { min-height:56px; font-size:19px; }
+}
+@media(pointer:coarse) { .explore kbd { display:none; } }

@@ -56,8 +56,16 @@ export function start(sky,fail) {
   const approaching=q('.approach'),note=q('.town-message'),stick=q('.stick'),nub=stick.firstElementChild
   const cards=[...document.querySelectorAll('.entry')]
   const key=`sprout:${document.body.dataset.root}:town-stars`
+  const saveKey=`sprout:${document.body.dataset.root}:position`
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('still')
   const player={x:0,z:10.27,y:0,yaw:0,pitch:.121,facing:PI,stride:0,gait:0,dash:0}
+  try {
+    const save=JSON.parse(localStorage.getItem(saveKey))
+    if(save && [save.x,save.z,save.yaw].every(Number.isFinite) && hypot(save.x,save.z)<=edge+.01) {
+      player.x=save.x;player.z=save.z;player.yaw=save.yaw;player.facing=PI-save.yaw
+      constrain(player)
+    }
+  } catch (_) {}
   const held=new Set(),collected=new Set()
   let path=[],destination,near,burst,clock=0,velocity=0,dashTime=0,cooldown=0
   let joy,look,jx=0,jz=0,frame,last=0,active=false,w,h,quality=1,slow=0,quiet=0
@@ -354,6 +362,10 @@ export function start(sky,fail) {
     if(quiet<(still ? .25 : 7)) frame=requestAnimationFrame(tick)
   }
   function pause() {
+    if(active) {
+      const {x,z,yaw}=player
+      try {localStorage.setItem(saveKey,JSON.stringify({x,z,yaw}))} catch (_) {}
+    }
     active=false;cancelAnimationFrame(frame);frame=0;reset()
   }
   function resume() {
@@ -366,5 +378,5 @@ export function start(sky,fail) {
   window.addEventListener('pagehide',pause)
   window.addEventListener('pageshow',resume)
   chart()
-  return {pause,resume}
+  return {pause,resume,mapPanel}
 }

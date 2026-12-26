@@ -1,54 +1,6 @@
-/* The illustrated landing page stays separate from the playable town. */
-.panorama {
-  position: relative; isolation: isolate; overflow: hidden;
-  background: var(--sky); border-bottom: 1px solid var(--border-color);
-}
-.horizon {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url('../sky/horizon.svg') center / cover no-repeat; filter: var(--scene);
-}
-.front {
-  --veil: 243,250,248;
-  position: relative; display: flex; align-items: center; width: min(91%,1200px);
-  min-height: clamp(368px,33vw,479px); margin: auto; padding-block: 46px;
-}
-.front::before {
-  content: ''; z-index: -1; position: absolute; inset: 0 calc(50% - 50vw);
-  background: linear-gradient(95deg, rgba(var(--veil),.97) 0%, rgba(var(--veil),.9) 26%, rgba(var(--veil),.71) 43%, rgba(var(--veil),0) 65%);
-}
-[data-theme="dark"] .front { --veil: 19,37,60; }
-[data-theme="dark"] .front-art { filter: brightness(.85) hue-rotate(9deg); }
-.front-story { width: 48%; position: relative; }
-.dispatch, .front-actions, .explore, .list-heading, .passport { display: flex; align-items: center; }
-.dispatch { gap: 9px; color: var(--accent); font-size: 14px; font-weight: 700; letter-spacing: .08em; }
-.dispatch time { padding-left: 14px; margin-left: 4px; border-left: 1px solid currentColor; font: 500 14px/1 system-ui,sans-serif; letter-spacing: .06em; }
-.front svg,.list-heading svg {
-  height: 21px; width: 21px; fill: none; stroke: currentColor; stroke-width: 1.85;
-  stroke-linejoin: round; stroke-linecap: round;
-}
-#lead-title {
-  font: 800 clamp(32px,3.25vw,52px)/1.3 var(--display); margin: 17px 0 15px;
-  letter-spacing: .012em; text-wrap: balance;
-}
-#lead-title a, .summary, .front-story p { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-#lead-title a:hover, .entry h2 a:hover, .entry-tags a:hover { color: var(--accent); }
-.front-story p { margin: 0; line-height: 1.88; font-size: clamp(15px,1.18vw,18px); opacity: .86; max-width: 32em; }
-.front-actions { margin-top: 29px; gap: 16px; }
-.front-actions :is(a,button) { padding: 0 24px; min-height: 48px; gap: 10px; font-weight: 700; }
-.front-actions svg { width: 17px; }
-.explore { border-radius: 30px; background: var(--paper); border: 1px solid var(--border-color); box-shadow: 0 4px 15px #14284610; }
-.explore:hover { border-color: var(--accent); color: var(--accent); }
-.explore img { transition: transform .35s; }
-.explore:hover img { transform: rotate(35deg); }
-.front-art { position: absolute; right: -2%; top: 0; width: 54%; height: 100%; pointer-events: none; }
-.front-art img { position: absolute; width: auto; object-fit: contain; }
-.mill-art { left: 62%; height: min(98%,41vw); top: 49%; transform: translate(-50%,-50%); }
-.messenger { height: min(57%,22vw); bottom: 10%; left: 6%; filter: drop-shadow(0 8px 7px #37648235); animation: hover-in .85s ease-out; }
-.front-art i { width: 5%; aspect-ratio: 1; position: absolute; background: url('../sky/star.svg') center / contain; filter: drop-shadow(0 0 7px #fff0ac); }
-.front-art i:nth-of-type(1) { left: 9%; top: 24%; }
-.front-art i:nth-of-type(2) { left: 27%; top: 15%; width: 3%; }
-.front-art i:nth-of-type(3) { left: 89%; top: 35%; width: 4%; }
-@keyframes hover-in { from { transform: translate(-12px,16px) rotate(-5deg); } }
+.list-heading, .passport { display:flex; align-items:center; }
+.summary { display:-webkit-box; overflow:hidden; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.entry h2 a:hover, .entry-tags a:hover { color:var(--accent); }
 /* The loading state and exit work even if the game module is unavailable. */
 html.in-town { overflow: hidden; }
 .sky {
@@ -91,24 +43,8 @@ html.in-town { overflow: hidden; }
 .entry-tags a::before { content: '# '; }
 @media (max-width: 960px) {
   .entry-info { padding: 17px; }
-  .front-actions :is(a,button) { padding-inline: 16px; gap: 6px; }
-  .front-actions { gap: 10px; }
-  .front-story { width: 49%; }
 }
 @media (max-width: 699px) {
-  .front { display: block; width: 91%; padding: clamp(195px,51vw,264px) 0 26px; }
-  .front::before { background: linear-gradient(0deg, rgb(var(--veil)) 37%, rgba(var(--veil),.85) 48%, rgba(var(--veil),0) 66%); }
-  .front-story { width: 100%; }
-  .front-art { width: min(100%,470px); right: 50%; transform: translateX(50%); height: clamp(202px,53vw,274px); }
-  .mill-art { left: 65%; top: 48%; height: 99%; }
-  .messenger { left: 6%; height: 63%; bottom: 14%; }
-  .front-art i:nth-of-type(2) { left: 33%; top: 21%; }
-  .dispatch { font-size: 13px; gap: 6px; }
-  .dispatch time { font-size: 13px; padding-left: 10px; }
-  #lead-title { font-size: clamp(26px,6vw,32px); margin: 9px 0; }
-  .front-story p { font-size: 14px; line-height: 1.72; }
-  .front-actions { margin-top: 18px; }
-  .front-actions :is(a,button) { font-size: 15px; min-height: 43px; padding: 0 17px; }
   .journal-heading { margin-bottom: 14px; }
   .list-heading { gap: 8px; }
   .list-heading svg { width: 21px; height: 21px; }
@@ -125,5 +61,4 @@ html.in-town { overflow: hidden; }
 @media (max-width: 365px) {
   .level-track { display: none; }
   .entry-info { padding: 11px; }
-  .front-actions :is(a,button) { padding-inline: 12px; }
 }

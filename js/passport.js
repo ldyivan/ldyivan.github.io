@@ -3,6 +3,7 @@
   const key = `sprout:${document.body.dataset.root}:stamps`
   const finish = document.querySelector('.finish-log')
   const passport = document.querySelector('.passport')
+  const record = document.querySelector('.travel-record')
   const links = document.querySelectorAll('.entry .post-link, .archive-post-item .post-title, .post-info .post-title a')
   let stamps = new Set()
 
@@ -18,6 +19,11 @@
       passport.querySelector('[data-count]').textContent = `${stamps.size} 枚印章`
       passport.querySelector('i').style.width = `${stamps.size % 3 / 3 * 100}%`
       passport.title = `再读 ${3 - stamps.size % 3} 篇即可升级`
+      if (record) {
+        record.querySelector('[data-level]').textContent = `Lv.${level}`
+        record.querySelector('[data-count]').textContent = passport.querySelector('[data-count]').textContent
+        record.title = passport.title
+      }
     }
     for (const link of links) {
       const read = stamps.has(link.pathname)

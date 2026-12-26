@@ -36,6 +36,7 @@
 
   
 <link rel="stylesheet" href="/css/islands.css">
+<link rel="stylesheet" href="/css/launch.css">
 
 
   <!-- RSS -->
@@ -230,30 +231,7 @@
 
   
     <main>
-<div class="panorama">
-  <div class="horizon" aria-hidden="true"></div>
-  <section class="front" aria-labelledby="lead-title">
-    <div class="front-art" aria-hidden="true">
-      <img class="mill-art" src="/sky/mill.webp" fetchpriority="high" alt width="560" height="560">
-      <img class="messenger" src="/sky/courier.webp" alt width="324" height="324">
-      <i></i><i></i><i></i>
-    </div>
-    <div class="front-story">
-      
-        <div class="dispatch"><svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>
-          本页文章
-          <time>2022.02.14</time>
-        </div>
-        <h1 id="lead-title"><a href="/2022/02/14/android-nft/">笔记：实现数组排列组合图片合成，做一个NFT生成器！</a></h1>
-        <p>前言NFT是前两年火起来的，被大家称为是去中心化的非同质化代币，是具有唯一性的数字资产加密货币令牌，并且是可以买卖的！ 这是一场资本家的狂欢泡沫还是致富风口？ 咱不知道，就是单纯的最近想自己玩一...</p>
-      
-      <div class="front-actions">
-        <a class="play-key" href="/2022/02/14/android-nft/">阅读全文 <svg aria-hidden="true"><use href="/sky/ui.svg#next"/></svg></a>
-        <button class="explore" hidden aria-controls="sky" aria-haspopup="dialog"><img src="/sky/compass.svg" alt width="23" height="23"> 探索小镇</button>
-      </div>
-    </div>
-  </section>
-</div>
+
 <dialog class="sky" id="sky" aria-label="星芽小镇" data-css="/css/town.css">
   <div class="town-loading" role="status">
     <img src="/sky/compass.svg" width="52" height="52" alt>
@@ -286,7 +264,7 @@
     <button class="town-time" aria-label="切换昼夜"><svg><use class="moon" href="/sky/ui.svg#moon"/><use class="sun" href="/sky/ui.svg#sun"/></svg></button>
     <button class="help-key" aria-label="玩法说明" aria-haspopup="dialog">?</button>
   </div>
-  <button class="return-blog play-key"><svg aria-hidden="true"><use href="/sky/ui.svg#prev"/></svg>返回博客</button>
+  <button class="return-blog play-key"><svg aria-hidden="true"><use href="/sky/ui.svg#prev"/></svg>主菜单</button>
 </dialog>
 <dialog class="game-dialog" id="town-sheet" aria-labelledby="town-title">
   <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
@@ -305,7 +283,8 @@
 <div class="journal-layout" id="journal">
   <section class="journal">
     <div class="journal-heading">
-      <h2 class="list-heading"><svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>文章列表 <small>71 篇</small></h2>
+      <h2 class="list-heading"><svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>风铃图书馆 <small>71 篇</small></h2>
+      <a class="play-key" href="/">返回主菜单</a>
       <div class="passport" hidden>
         <b data-level></b>
         <span class="level-track"><i></i></span>
@@ -616,7 +595,8 @@
     
     
   <nav class="pagination" aria-label="文章分页">
-    <a class="extend prev" rel="prev" href="/page/4/">上一页</a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/4/">4</a><span class="page-number current">5</span><a class="page-number" href="/page/6/">6</a><a class="extend next" rel="next" href="/page/6/">下一页</a>
+    
+    <a class="extend prev" rel="prev" href="/page/4/#journal">上一页</a><a class="page-number" href="/#journal">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/4/#journal">4</a><span class="page-number current">5</span><a class="page-number" href="/page/6/#journal">6</a><a class="extend next" rel="next" href="/page/6/#journal">下一页</a>
   </nav>
 
 
