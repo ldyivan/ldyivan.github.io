@@ -27,7 +27,10 @@ const sceneVertex = projection + `
   void main(){
     vec3 p=pos, rgb=paint.rgb/255.;
     kind=paint.w;
-    if(pass>1.5){
+    if(pass<-.5){
+      p.xz=turn(actor.w)*p.xz;
+      p+=actor.xyz;
+    } else if(pass>1.5){
       p.xy=turn(actor.w)*p.xy;
       p.xz=mat2(view.y,view.x,-view.x,view.y)*p.xz;
       p+=actor.xyz;
@@ -81,7 +84,7 @@ const sceneVertex = projection + `
 const sceneFragment = `
   precision highp float;
   uniform sampler2D heights,stone;
-  uniform vec3 player;
+  uniform vec3 player, finishes; // wall, floor, curtain indices for the guest house
   uniform float night,time,indoors;
   varying vec3 world;
   varying lowp vec4 color;
@@ -89,7 +92,33 @@ const sceneFragment = `
   void main(){
     vec3 rgb=color.rgb;
     vec2 p=world.xz;
-    if(kind==1. || kind==10.){
+    if(kind==11. && finishes.x>.5){
+      vec2 cell=abs(fract(vec2(p.x+p.y,world.y)*1.48)-.5);
+      if(finishes.x<1.5){
+        float diamond=1.-smoothstep(.03,.055,abs(cell.x+cell.y-.48));
+        rgb=mix(vec3(.55,.79,.71),vec3(.88,.94,.77),diamond*.5);
+      } else {
+        float star=1.-smoothstep(.17,.23,length(cell)+min(cell.x,cell.y)*4.);
+        rgb=mix(vec3(.24,.31,.51),vec3(1.,.8,.45),star);
+      }
+      rgb*=mix(1.,.78,night);
+    }
+    if(kind==12. && finishes.z>.5){
+      vec3 tint=finishes.z<1.5 ? vec3(.85,.29,.41) : vec3(.42,.32,.72);
+      float trim=1.-smoothstep(.016,.04,abs(fract(world.y*2.)-.5));
+      rgb=mix(tint,vec3(1.,.81,.51),trim*.62)*(.56+.86*rgb.g);
+    }
+    if(kind==13. && finishes.y>.5){
+      vec2 tile=(p+vec2(6.,5.4))/vec2(.6,.54);
+      if(finishes.y<1.5) {
+        rgb=mix(vec3(.95,.71,.58),vec3(.99,.9,.73),mod(floor(tile.x)+floor(tile.y),2.));
+      } else {
+        float stagger=fract(tile.y*.5);
+        rgb=mix(vec3(.26,.17,.19),vec3(.49,.31,.235),fract(sin(floor(tile.y)*2.3+floor(tile.x*.2+stagger))*27.));
+      }
+      rgb*=mix(1.,.81,night);
+    }
+    if(kind==1. || kind==10. || kind==13.){
       if(kind==1.){
         vec3 block=texture2D(stone,p*.203).rgb;
         rgb*=mix(block.g*1.06,block.r*1.09,step(color.g,color.r));
@@ -252,11 +281,20 @@ export function createScene(canvas) {
   const nest=art.interiors.nest, pieces=nest.props
   for(const room of Object.values(art.interiors))if(room!==nest)room.floor=floorTexture(floorShadows(room))
   // Geometry is baked once. Repaint only the small shadow tile when a footprint changes.
-  function arrange(furniture,gifts) {
+  function arrange(furniture,gifts,finishes) {
     nest.gifts=gifts
-    const visible=pieces.filter(part=>furniture.some(item=>item.type===part.type))
-    if(nest.floor && visible.length===nest.props.length && visible.every((p,i)=>p===nest.props[i]))return
+    nest.finishes=finishes
+    const visible=pieces.filter(p=>!p.price)
+    for(const item of furniture)if(item.price) {
+      const part=pieces.find(p=>p.type===item.type)
+      visible.push({...part,...item})
+    }
+    const unchanged=nest.floor && visible.length===nest.props.length && visible.every((p,i)=>{
+      const old=nest.props[i]
+      return p.x===old.x && p.z===old.z && p.w===old.w && p.d===old.d
+    })
     nest.props=visible
+    if(unchanged)return
     if(nest.floor)gl.deleteTexture(nest.floor)
     nest.floor=floorTexture(floorShadows(nest))
   }
@@ -286,6 +324,7 @@ export function createScene(canvas) {
     }
   }
   function drawRoom(room,distance) {
+    if(room===nest)gl.uniform3fv(scene.u.finishes,room.finishes)
     draw(room.base)
     for(const wall of room.walls) {
       if(ex*wall.nx+ez*wall.nz<wall.limit-.42)draw(wall)
@@ -294,7 +333,12 @@ export function createScene(canvas) {
       if(!prop.count)continue
       const dx=prop.x-ex,dz=prop.z-ez
       if(dx*sy-dz*cy<distance-.53 && Math.abs(dx*cy+dz*sy)<(prop.w*Math.abs(cy)+prop.d*Math.abs(sy))*.5+.24)continue
-      draw(prop)
+      if(prop.price) {
+        gl.uniform1f(scene.u.pass,-1)
+        gl.uniform4f(scene.u.actor,prop.x,0,prop.z,prop.yaw)
+        draw(prop)
+        gl.uniform1f(scene.u.pass,0)
+      } else draw(prop)
       if(prop.volumes) {
         const {first,count,perBook}=prop.volumes
         const length=Math.min(count,window.sproutReading.count()*perBook)
@@ -337,7 +381,7 @@ export function createScene(canvas) {
       canvas.width=Math.round(w*density);canvas.height=Math.round(h*density)
       gl.viewport(0,0,canvas.width,canvas.height)
     },
-    render(player,collected,clock,burst,people=[],outfit) {
+    render(player,collected,clock,burst,people=[],outfit,growth=[]) {
       const {x,z,y,yaw,pitch,facing,gait,stride,dash}=player
       const room=art.interiors[player.room]
       time=clock;night=weather.period==='night' ? 1 : 0
@@ -373,6 +417,7 @@ export function createScene(canvas) {
           // Cut away only intervening scenery, not the town beyond the character.
           if(forward<distance-.31 && Math.abs(right)<part.r*.81+.28) continue
           draw(part)
+          if(part.garden)for(let i=0;i<growth.length;i++)if(growth[i])draw(art.garden[i][growth[i]-1])
         }
       }
       gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,x,y+.045,z,facing);gl.uniform4f(u.motion,stride,gait,y,dash);courier(outfit)

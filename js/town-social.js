@@ -26,6 +26,7 @@ export function createPeople() {
 }
 
 export function whereabouts(p) {
+  if(p.visiting)return '我的小屋 · 做客'
   const place=p.room ? doors[p.room].name : '街上'
   if(p.room!==p.goal.room)return p.room ? `${place} · 准备出门` : `前往${doors[p.goal.room].name}`
   return `${place} · ${p.mode==='rain' ? '避雨' : p.goal.activity}`
@@ -47,6 +48,10 @@ function arrive(p) {
 }
 export function walkPeople(people,player,following,dt,mode,still=false) {
   for(const p of people) {
+    if(p.visiting) {
+      p.facing=Math.atan2(player.x-p.x,player.z-p.z)
+      continue
+    }
     const first=!p.mode
     if(p.mode!==mode) {
       p.mode=mode;p.wait=0
@@ -294,7 +299,36 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
       return {species:p.species,from:p.name,gift,inscription,n,goal:chapters.length}
     })
   }
-  return {open,album,souvenirs,tick(dt){
+  // A visiting friend keeps their outdoor route, story and chat history. No duplicate actor.
+  let guest,away,visits=0
+  const visitKey=`sprout:${document.body.dataset.root}:visits`
+  try {visits=Math.max(0,parseInt(localStorage.getItem(visitKey),10)||0)} catch (_) {}
+  function welcomeGuest(spot) {
+    const friends=people.filter(p=>progress(p)===4)
+    if(!friends.length||!spot)return
+    const turn=visits++
+    try {localStorage.setItem(visitKey,String(visits))} catch (_) {}
+    if(turn%2)return
+    guest=friends[(turn/2)%friends.length]
+    const {x,z,room,facing,gait}=guest
+    away={x,z,room,facing,gait}
+    Object.assign(guest,{...spot,room:'nest',gait:0,facing:0,visiting:true})
+    guest.pin.querySelector('small').textContent='来做客'
+    post(guest.history,guest,{
+      fox:'我来串门啦！门口的小花园让我想起第一次送信的路。',
+      rabbit:'窗边的光真好，可以让我给你的小屋拍张照片吗？',
+      cat:'我来还书了。今天也一起挑本书读吧。',
+      bear:'从你家的窗户望出去，正好能看到白帆港呢。'
+    }[guest.species])
+    return guest
+  }
+  function farewell() {
+    if(!guest)return
+    Object.assign(guest,away,{visiting:false})
+    guest.pin.querySelector('small').textContent=guest.kind
+    guest=null
+  }
+  return {open,album,souvenirs,welcomeGuest,farewell,get guest(){return guest},tick(dt){
     if(solemn() || (elapsed+=dt)<19)return
     elapsed=0
     post(square,people[line],lines[line]);line=(line+1)%people.length

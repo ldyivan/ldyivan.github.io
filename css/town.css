@@ -278,3 +278,100 @@
   .nest-list button { padding-inline:7px; font-size:13px; }
   .nest-list svg { width:39px; height:39px; }
 }
+
+/* Carpenter's table. The plan shares the room's 12 × 10.8 floor coordinates. */
+.nest-tabs { margin-bottom:16px; }
+.nest-tabs button,.plan-tools button,.plan-actions button,.decor-options button { min-height:42px; font-size:14px; font-weight:700; border-radius:10px; }
+.nest-tabs button:disabled,.plan-actions button:disabled { opacity:.48; cursor:default; }
+.nest-note { font-size:13px; line-height:1.6; color:var(--muted); margin:10px 0; text-align:center; }
+.floor-plan {
+  width:min(96%,max(265px,48dvh)); aspect-ratio:10/9; position:relative; isolation:isolate; margin:21px auto 18px;
+  border-radius:6px; box-shadow:0 0 0 3px #a25b41,0 0 0 5px #f2bd74,0 3px 0 6px #764046,inset 0 0 25px #95553255;
+  background:linear-gradient(90deg,#85432520 1px,transparent 1px) 0 0/10% 100%,
+    linear-gradient(#85432529 1px,transparent 1px) 0 0/100% 10%,linear-gradient(130deg,#ffedc0,#e9b77c);
+  user-select:none; -webkit-user-select:none;
+}
+.floor-plan::before,.floor-plan::after { content:''; position:absolute; pointer-events:none; left:50%; transform:translateX(-50%); }
+.floor-plan::before {
+  top:10%; height:80%; width:34%; border:3px double #ffdf91; border-radius:4px;
+  background:url('../sky/star.svg') center/41% no-repeat,#338887ab; box-shadow:0 0 0 2px #985348;
+}
+.floor-plan::after { content:'门口'; bottom:-7px; width:20%; background:#ffe395; color:#744630; border:1px solid #99523b; border-radius:4px; font:bold 12px/21px system-ui; text-align:center; }
+.plan-fixed,.plan-person,.plan-piece { position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; }
+.plan-fixed,.plan-person { pointer-events:none; font:bold 11px/1.1 system-ui; color:#fff6d2; white-space:nowrap; }
+.plan-fixed { border:1px solid #613a41; border-radius:5px; background:linear-gradient(#a86447,#80464a); box-shadow:0 2px #633942,inset 0 0 0 1px #ffcb7c66; }
+.plan-person { z-index:1; border:2px solid #fff7cf; box-shadow:0 1px 5px #263a58a8; min-width:23px; height:23px; padding:0 4px; background:#174a68; border-radius:15px; }
+.plan-person+.plan-person { background:#a04052; }
+.plan-piece { background:#fff9e6; border:1px solid #3f7c78; border-radius:7px; box-shadow:0 2px #345c64; cursor:grab; touch-action:none; }
+.plan-piece::before { content:''; position:absolute; width:100%; height:100%; min-width:38px; min-height:38px; }
+.plan-piece svg { width:94%; height:94%; position:absolute; pointer-events:none; transform:rotate(var(--turn)); }
+.plan-piece[aria-pressed=true] { z-index:2; border-color:#0f5c60; background:#c0ffdf; box-shadow:0 0 0 2px #1a706c,0 0 0 4px #fff6c6,0 5px 9px #4d333c70; }
+.plan-piece:active { cursor:grabbing; }
+.floor-plan.invalid .plan-piece[aria-pressed=true] { background:#ffe0d5; box-shadow:0 0 0 3px #b02e47,0 0 0 5px #fff6c6; }
+.floor-plan.invalid~.nest-note { font-weight:700; color:#b22e45; }
+[data-theme=dark] .floor-plan.invalid~.nest-note { color:#ffbdb8; }
+.plan-tools,.plan-actions { display:flex; align-items:center; justify-content:space-between; gap:9px; font-size:14px; }
+.plan-tools button,.plan-actions button:first-child { background:var(--tint); color:var(--accent); padding:4px 14px; flex:none; }
+.plan-tools button::before { content:'↻ '; font-size:18px; vertical-align:middle; }
+.plan-actions .play-key { flex:1; margin:0; }
+
+/* The tiny cutaway and swatches share the same materials. */
+.decor-sample,.decor-options { --wall:#ffe3ac; --floor:repeating-linear-gradient(#d68b52 0 10px,#a45d41 10px 11px); --cloth:#227579; }
+.decor-sample[data-wall='1'],[data-kind=wall] [data-choice='1'] {
+  --wall:repeating-linear-gradient(45deg,#e3efd477 0 2px,transparent 2px 13px),repeating-linear-gradient(-45deg,#e3efd477 0 2px,#8ccaaf 2px 13px);
+}
+.decor-sample[data-wall='2'],[data-kind=wall] [data-choice='2'] { --wall:radial-gradient(circle,#ffcf78 1.4px,transparent 2px) center/19px 19px,#3e4f83; }
+.decor-sample[data-floor='1'],[data-kind=floor] [data-choice='1'] { --floor:conic-gradient(#f0b596 25%,#ffe7ba 0 50%,#f0b596 0 75%,#ffe7ba 0) center/32px 32px; }
+.decor-sample[data-floor='2'],[data-kind=floor] [data-choice='2'] { --floor:repeating-linear-gradient(#6d4436 0 9px,#422b33 9px 10px,#83503d 10px 19px,#422b33 19px 20px); }
+.decor-sample[data-curtain='1'],[data-kind=curtain] [data-choice='1'] { --cloth:#d94769; }
+.decor-sample[data-curtain='2'],[data-kind=curtain] [data-choice='2'] { --cloth:#6d51b9; }
+.decor-sample { position:relative; height:clamp(128px,21dvh,184px); background:var(--wall); border:3px solid #995740; overflow:hidden; border-radius:13px; box-shadow:0 2px #623b42,inset 0 0 36px #653c503d; }
+.sample-window,.sample-curtain { position:absolute; left:50%; transform:translateX(-50%); }
+.sample-window {
+  height:53%; top:12%; width:41%; border:4px solid #8c5140; box-shadow:0 4px #f3ae5b,0 6px #643b42;
+  background:linear-gradient(transparent 46%,#fff1c7 46% 53%,transparent 53%),repeating-linear-gradient(90deg,transparent 0 24%,#fff1c7 24% 26%),
+    radial-gradient(circle at 65% 36%,#fff6bc 9%,transparent 10%),linear-gradient(#58bcd3,#cff5e6);
+}
+.sample-floor { position:absolute; inset:75% -8% 0; transform:perspective(110px) rotateX(25deg); background:var(--floor); border-top:6px solid #784337; }
+.sample-curtain { width:55%; height:64%; top:7%; border-top:5px solid #96512e; }
+.sample-curtain::before,.sample-curtain::after {
+  content:''; position:absolute; width:28%; height:100%; left:0; clip-path:polygon(0 0,100% 0,50% 61%,80% 97%,8% 100%,24% 61%);
+  background:linear-gradient(transparent 57%,#ffe291 57% 63%,transparent 63%),repeating-linear-gradient(94deg,transparent,#34133f46 8px,transparent 11px),var(--cloth);
+}
+.sample-curtain::after { left:auto; right:0; transform:scaleX(-1); }
+.decor-options { display:grid; align-items:center; grid-template-columns:auto repeat(3,minmax(0,1fr)); margin-top:13px; gap:7px; font-size:14px; }
+.decor-options button { font-size:13px; padding:5px 1px; background:var(--paper); border:1px solid var(--line); }
+.decor-options button::before { content:''; display:block; height:19px; margin:0 4px 3px; border-radius:6px; box-shadow:inset 0 1px 4px #47233642; background:var(--cloth); }
+.decor-options[data-kind=wall] button::before { background:var(--wall); }
+.decor-options[data-kind=floor] button::before { background:var(--floor); }
+.decor-options button[aria-pressed=true] { color:#fff6de; background:var(--enamel); border-color:var(--gilt); box-shadow:0 2px #ad763a; }
+:is(.decor-options,.plan-tools,.plan-actions) button:enabled:hover { outline:2px solid var(--gilt); }
+
+/* The three planting slots mirror the raised bed beside the house. */
+.prop-list button[data-prop=garden] { background:var(--enamel); }
+.garden-bed {
+  position:relative; display:flex; justify-content:space-evenly; align-items:flex-end; height:120px; padding:0 8% 26px;
+  border-radius:14px; border:2px solid #edbd74; overflow:hidden;
+  background:radial-gradient(circle at 80% 19%,#fff6bf 12px,transparent 13px),
+    radial-gradient(ellipse 75% 72% at 3% 112%,#408b79 99%,transparent 100%),radial-gradient(ellipse 80% 62% at 95% 95%,#7ebf80 99%,transparent 100%),linear-gradient(#91d8ec,#faffd6);
+}
+.garden-bed::after { content:''; position:absolute; inset:auto 8% 0; height:25px; border-radius:6px 6px 1px 1px; border-top:6px solid #eaa054; background:linear-gradient(90deg,#964c3d 4%,#f3b969 4% 6%,transparent 6% 94%,#f3b969 94% 96%,#964c3d 96%),#b76541; box-shadow:0 -4px #693c38,inset 0 3px #874335; }
+.garden-bed>div { position:relative; width:5px; height:46px; border-radius:4px; background:#207361; }
+.garden-bed>div[data-stage='0'] { height:18px; background:#814437; }
+.garden-bed>div[data-stage='1'] { height:27px; }
+.garden-bed>div[data-stage='3'] { height:59px; }
+.garden-bed>div::before,.garden-bed>div::after { content:''; position:absolute; bottom:7px; right:1px; width:19px; height:14px; border-radius:0 95%; background:#379258; border:1px solid #146444; }
+.garden-bed>div::after { left:1px; bottom:12px; transform:scaleX(-1); background:#84c654; }
+.garden-bed>div[data-stage='0']::before { display:none; }
+.garden-bed>div[data-stage='0']::after { left:-10px; width:25px; height:16px; border:2px solid #7e443c; background:var(--petal); border-radius:5px; transform:rotate(-6deg); }
+.garden-bed i { position:absolute; top:-10px; left:-6px; width:17px; height:20px; border-radius:65% 25% 65% 40%; transform:rotate(-35deg); background:var(--petal); box-shadow:inset 3px -3px #70334e33; }
+.garden-bed :is([data-stage='0'],[data-stage='1']) i { display:none; }
+.garden-bed [data-stage='3'] i { height:17px; border-radius:50%; background:#ffc243; box-shadow:0 -13px var(--petal),11px -6px #fff8dc,11px 6px var(--petal),0 13px #fff8dc,-11px 6px var(--petal),-11px -6px #fff8dc; filter:drop-shadow(0 2px 1px #56294442); }
+@media(max-width:500px) {
+  .prop-list:has([data-prop=garden]) { display:grid; grid-template-columns:1fr 1fr; }
+  .prop-list button[data-prop=garden]~button,.prop-list button[data-prop=garden] { padding:7px 4px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-mood=memorial]) body:not(.still) .garden-bed>div { transition:height .38s ease-out; }
+  .plan-piece svg { transition:transform .22s ease-out; }
+}

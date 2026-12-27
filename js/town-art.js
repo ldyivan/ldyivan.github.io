@@ -33,13 +33,22 @@ for(let i=0;i<8;i++) {
   }
 }
 
+// The raised bed sits beside the path, not across the entrance to the house.
+const porch=sites.find(site=>site.key==='nest').a
+const besidePath=r=>({x:r*sin(porch)-2.67*cos(porch),z:-r*cos(porch)-2.67*sin(porch)})
+const bed={...besidePath(13.77),a:porch,r:1.22,type:'garden'}
+obstacles.push(bed)
+export const flowers=[
+  {name:'落日金盏',color:0xffae37}, {name:'莓红雏菊',color:0xff6087}, {name:'蓝雪花',color:0x7e9bff}
+]
+
 // Props retain a point on the object for its marker and a clear spot for the visitor.
 const discoveries={
   stall:['新刊摊','浏览新文',3.25],well:['许愿井','捞一篇未读',3.34],bench:['星标长椅','翻开收藏',1.66],
   shelf:['我的书架','翻阅藏书',4.28],cabinet:['展示柜','摆放纪念品',3.89],
   globe:['地球仪','按主题选读',2.64],tea:['茶桌','重读旧文',1.76],sewing:['线轴台','寻找宝箱',2.14]
 }
-export const props=[]
+export const props=[{...besidePath(11.95),object:bed,height:2.02,name:'我的花园',topic:'种花与成长',source:'garden',action:'garden'}]
 function addProp(object,roomKey) {
   const info=discoveries[object.type]
   if(!info)return
@@ -285,7 +294,7 @@ export function townArt() {
       material=0
     }
   }
-  function garden() {
+  function photoGarden() {
     for(const k of [-1,1]) {
       box(sand,k*2,1.438,1, .542,2.876,.652)
       box(chalk,k*2,2.93,1,.831,.29,.826)
@@ -428,7 +437,7 @@ export function townArt() {
   sites.forEach(({a,key,color,sideStreet:side},i)=>{
     const r=side ? 17.19 : 17.67,first=count,x=sin(a)*r,z=-cos(a)*r
     place(x,0,z,-a,side ? .82 : 1)
-    if(key==='photos') garden()
+    if(key==='photos') photoGarden()
     else if(key==='friends') pier()
     else if(key==='about') {
       place(x,0,z,-a,2.23); tower(false); material=sail; sails();material=0
@@ -453,7 +462,18 @@ export function townArt() {
   for(const {x,z,r,type,a} of obstacles) {
     const first=count
     place(x,0,z,-a)
-    if(type==='well')well()
+    if(type==='garden') {
+      box(wood,0,.23,0,2.43,.43,1.04);box(0x674048,0,.48,0,2.28,.09,.95)
+      for(const k of [-1,1]) {
+        box(copper,k*1.19,.49,0,.09,.14,1.17)
+        box(copper,0,.49,k*.53,2.45,.14,.1)
+        for(const j of [-1,1]) {
+          pillar(wood,1.18*k,0,j*.52,.1,.67,.1,6);ball(gold,1.18*k,.68,j*.52,.098)
+        }
+      }
+      for(let j=-3;j<=3;j++)box(oak,j*.34,.23,.53,.315,.4,.05)
+      for(let i=-1;i<=1;i++)jewel(i*.78,.24,.58,.132,flowers[i+1].color)
+    } else if(type==='well')well()
     else if(type==='stall')market(x>0 ? red : teal)
     else if(type==='bench')bench()
     else if(type==='lamp') {
@@ -471,7 +491,9 @@ export function townArt() {
         for(let k=0;k<3;k++) ball(pick([pink,gold,white,red]),u+random()*.4-.21,.915+random()*.097,v,.124,.132,.121,4)
       }
     }
-    sections.push(section(first,x,z,type==='tree' ? 2.77 : r+.241))
+    const part=section(first,x,z,type==='tree' ? 2.77 : r+.241)
+    if(type==='garden')part.garden=true
+    sections.push(part)
   }
   place()
   const worldCount=count,interiors={}
@@ -480,6 +502,27 @@ export function townArt() {
     build()
     return section(start)
   }
+  // Sprout, bud and bloom are small independent ranges; the sun bake covers the bed alone.
+  place(bed.x,0,bed.z,-bed.a)
+  const garden=flowers.map(({color},i)=>[1,2,3].map(stage=>range(()=>{
+    const x=(i-1)*.775,h=.58+stage*.23+(i===1 ? .13 : 0)
+    material=foliage
+    rod(pine,[x,.49,0],[x,h,0],.038,.026)
+    for(const k of [-1,1]) {
+      const y=.63+.04*k
+      loft(k===1?green:leaf,[[x,y,0,0],[x+k*.14,y+.09,.03,.14,.125],[x+k*.31,y+.19,.04,0]],7)
+    }
+    if(stage===2)ball(color,x,h,0,.13,.195,.13,8)
+    if(stage===3) {
+      for(let j=0;j<6;j++) {
+        const a=j*PI/3
+        ball(j%2 ? color : chalk,x+.207*sin(a),h+.185*cos(a),-.05*cos(a),.142,.136,.11,7)
+      }
+      ball(gold,x,h,.121,.14,.14,.099,9)
+    }
+    material=0
+  })))
+  place()
   for(const key of Object.keys(rooms)) {
     interiors[key]=roomArt(key,{models,face,place,disc,range,paint:id=>{material=id}})
   }
@@ -548,5 +591,5 @@ export function townArt() {
     face(white,p(.275,0,.09),p(.053,-.06,.126),[0,0,.181])
   }
   const star=section(first)
-  return {buffer:bytes.subarray(0,count*16),base,sections,worldCount,interiors,hero,wear,companions,star}
+  return {buffer:bytes.subarray(0,count*16),base,sections,worldCount,interiors,hero,wear,companions,star,garden}
 }

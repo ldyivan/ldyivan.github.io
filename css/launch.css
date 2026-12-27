@@ -90,7 +90,8 @@ body:has(#start) .port-menu:not(.open) { display:none; }
 .windmill { position:absolute; width:min(100%,82svh,870px); aspect-ratio:1; left:54%; top:50%; translate:-50% -50%; animation:drift 7.8s ease-in-out infinite alternate; }
 .mill-art { inset:0; width:100%; height:100%; }
 .rotor { position:absolute; left:46.6%; top:32.25%; width:53.6%; height:53.6%; translate:-50% -50%; transform:matrix(.9428,.094,0,.9597,0,0); filter:drop-shadow(2px 4px 1px #481b322b); }
-.sails { transform-origin:center; transform-box:view-box; transform:rotate(-32deg); animation:mill-turn 19s linear infinite; }
+/* The fixed hub and all four spokes share the translated group's local (0, 0). */
+.sails { transform-origin:0 0; transform-box:view-box; transform:rotate(-32deg); animation:mill-turn 19s linear infinite; }
 .waterfall { position:absolute; left:20.6%; top:69.5%; width:8%; height:25%; overflow:hidden; mask-image:linear-gradient(transparent,#000 18% 76%,transparent); }
 .waterfall::before { content:''; position:absolute; inset:-100% 0 0; background:linear-gradient(#ffffff0a,#f1ffffbd,transparent) 16% 25% / 5% 24% repeat-y,linear-gradient(#ffffff0a,#fbfffebe,transparent) 80% 0 / 7% 34% repeat-y,linear-gradient(#ffffff0a,#fff9,transparent) 54% 33% / 3% 20% repeat-y; animation:rill 1.5s linear infinite; }
 .hearth-light { position:absolute; width:6%; aspect-ratio:1; left:55%; top:56%; background:radial-gradient(#fff9b5,#ffb32788 25%,transparent 72%); opacity:0; }

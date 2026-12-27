@@ -75,9 +75,9 @@ export function start(sky,fail) {
   const chat=localChat({...panel,people,
     go:site=>{sheet.close();navigate(site)},visit:p=>{sheet.close();visit(p)},
     recommend:person=>library({source:'daily',name:`${person.name}的今日荐读`,person})})
-  const home=createHome({...panel,chat,arrange:(pieces,gifts)=>{
-    scene.arrange(pieces,gifts)
-    if(sheet.open)chart()
+  const home=createHome({...panel,player,chat,library,arrange:(pieces,gifts,finishes)=>{
+    scene.arrange(pieces,gifts,finishes)
+    if(sheet.open) {chart();paintTown()}
   }})
   const house=sites.find(site=>site.key==='nest')
   const plan=()=>inside===house ? home.room : inside?.room
@@ -153,8 +153,8 @@ export function start(sky,fail) {
     held.clear();jx=jz=0;joy=look=null;nub.style.transform='';stick.classList.remove('held');dashTime=0
   }
   function changePlace(site,pose) {
+    if(inside===house)chat.farewell()
     inside=site
-    if(site===house)home.refresh()
     reset();path=[];seeking=near=destination=burst=null;velocity=0
     Object.assign(player,pose,{room:site?.key,y:0,dash:0,gait:0})
     note.hidden=approaching.hidden=roomPin.hidden=true
@@ -167,6 +167,14 @@ export function start(sky,fail) {
       roomPin.textContent=focus.topic
       roomPin.setAttribute('aria-label',`${focus.name} · ${focus.topic}`)
     } else delete sky.dataset.room
+    if(site===house) {
+      home.refresh()
+      // A visitor needs a reachable patch of floor even after redecorating.
+      const spot=[{x:-1.45,z:.1},{x:1.45,z:.1},{x:-1.45,z:1.85},{x:1.45,z:1.85}]
+        .find(p=>pathTo(player,p,home.room).length)
+      const friend=chat.welcomeGuest(spot)
+      if(friend)report(`${friend.name}来家里做客了！`)
+    }
     if(!still)sky.classList.add('changing')
     chart();wake()
   }
@@ -203,7 +211,7 @@ export function start(sky,fail) {
   let spin=-.37, sample, drag
   function paintTown() {
     const restrained=still || document.documentElement.dataset.mood==='memorial'
-    scene.render(player,collected,restrained ? 0 : clock,restrained ? null : burst,people,shop.outfit)
+    scene.render(player,collected,restrained ? 0 : clock,restrained ? null : burst,people,shop.outfit,home.growth)
   }
   function tryOn(outfit) {
     const portrait=body.querySelector('.shop-model')
@@ -280,6 +288,7 @@ export function start(sky,fail) {
     if(site.action==='read')return library()
     if(site.action==='shop')return shopKey.onclick()
     if(site.action==='decorate'||site.action==='display')return home.open(site.action==='display')
+    if(site.action==='garden')return home.garden()
     if(site.action==='discover')return library(site)
     if(site.action==='talk') {
       const residents=people.filter(p=>p.room==='cottage').sort((a,b)=>dist(a,site)-dist(b,site))
@@ -491,7 +500,8 @@ export function start(sky,fail) {
     if(inside) {
       const focus=inside.room.focus
       const {x,y,depth}=scene.screen(focus.x,2.47,focus.z)
-      const top=max(y,h<500 ? 109 : 153)
+      // Leave a second row for the visitor's name on the walk in from the door.
+      const top=max(y-(chat.guest ? 24 : 0),h<500 ? 109 : 153)
       roomPin.hidden=near===focus || depth<2 || x<57 || x>w-57 || underTools(x,top) || top>h*.64
       if(!roomPin.hidden)marker(roomPin,x,top)
     }
@@ -559,6 +569,7 @@ export function start(sky,fail) {
   }
   function resume() {
     if(!sky.open || sheet.open || document.hidden || !sky.classList.contains('live'))return
+    home.grow()
     active=true;resize();canvas.focus({preventScroll:true});wake()
   }
   canvas.addEventListener('webglcontextlost',()=>fail('WebGL context lost'))

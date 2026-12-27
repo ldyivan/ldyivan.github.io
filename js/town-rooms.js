@@ -32,7 +32,7 @@ export const rooms={
   }
 }
 
-// Each purchase has one spot. Collision, inset map and rendering share its footprint.
+// Initial positions for new purchases. Rotations swap the shared map and collision footprint.
 export const furnishings=[
   {...item('starlamp',-4.62,-1.86,1.19,1.19),name:'星穗落地灯',area:'书架旁',price:1},
   {...item('sofa',4.24,-1.61,2.69,1.45),name:'云朵沙发',area:'展示柜前',price:2},
@@ -59,7 +59,9 @@ export function roomArt(key,{models,face,place,disc,range,paint}) {
     box(honey,x,y-h/2-.06,z+.15,w+.46,.13,.38)
     for(const k of sides) {
       const u=x+k*w/2
+      if(key==='nest')paint(12)
       loft(accent,[[u,y-h/2,z+.22,.42,.17],[u,y-.36,z+.22,.17,.14],[u,y+h/2+.17,z+.22,.52,.22]],10,.18)
+      paint(0)
       pillar(gold,u,y-.47,z+.22,.21,.14,.21,8)
     }
     rod(gold,[x-w*.72,y+h/2+.16,z+.22],[x+w*.72,y+h/2+.16,z+.22],.073)
@@ -71,7 +73,9 @@ export function roomArt(key,{models,face,place,disc,range,paint}) {
     for(const k of sides) box(wood,x+k*.17,y,z+.105,.033,.61,.052)
   }
   function wallPanel(i,span) {
+    if(key==='nest')paint(11)
     box(wall,0,3.21,-.1,span*2+.2,6.42,.2)
+    paint(0)
     box(wood,0,6.19,.065,span*2,.37,.2)
     box(honey,0,5.98,.082,span*2,.064,.22)
     for(let j=-4;j<=4;j++)jewel(span*j/5,5.74,.046,j%2 ? .083 : .166,gold)
@@ -114,7 +118,7 @@ export function roomArt(key,{models,face,place,disc,range,paint}) {
   }
   const base=range(()=>{
     place();box(ink,0,-.29,0,W*2+.4,.48,D*2+.4)
-    paint(10)
+    paint(key==='nest' ? 13 : 10)
     for(let j=0;j<20;j++) {
       const row=-D+(j+.5)*D/10
       if(shop) for(let col=0;col<20;col++) box((col+j)%2 ? ivory : 0xf4c3b7,-W+(col+.5)*W/10,-.03,row,W/10,.06,D/10)
@@ -123,6 +127,7 @@ export function roomArt(key,{models,face,place,disc,range,paint}) {
         for(const k of sides) box([0xc58057,0xd38e5b,0xc98358,0xd39266][(j+(k+1))%4],(seam+k*W)/2,-.03,row,W-seam*k-.014,.06,D/10-.013)
       }
     }
+    paint(10)
     // Layered woven runner with a brass star and stitched edge.
     for(const [y,w,d,tint] of [[.004,4.2,8.76,wood],[.009,4,8.62,accent],[.014,3.67,8.24,gold],[.019,3.55,8.13,accent]])
       face(tint,[-w/2,y,d/2],[w/2,y,d/2],[w/2,y,-d/2],[-w/2,y,-d/2])
@@ -315,7 +320,8 @@ export function roomArt(key,{models,face,place,disc,range,paint}) {
   }
   const pieces=key==='nest' ? [...furniture,...furnishings] : furniture
   const props=pieces.map(item=>{
-    place(item.x,0,item.z,item.yaw)
+    if(item.price)place() // Movable pieces are transformed at draw time.
+    else place(item.x,0,item.z,item.yaw)
     const part={...range(()=>furnish(item)),...item}
     if(item.type==='shelf') {
       // The spines are contiguous: one draw call even when all five rows are full.
