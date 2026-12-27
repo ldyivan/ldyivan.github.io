@@ -4,7 +4,7 @@ export const wardrobe = {
   coat:[['base','邮差制服',0],['berry','莓果短裙',2],['moon','月光礼服',4],['mariner','海盐水手服',2],['apron','花房围裙',1],['mantle','枫林斗篷',3],['fleece','初雪绒袄',3],['parade','鼓手礼服',4],['rain','柠檬雨衣',2],['petal','铃兰花裙',4]]
 }
 
-// The title and fitting room read the same inventory. The title never loads WebGL.
+// The title and fitting room read the same inventory and equipped item IDs.
 export const outfitKey=()=>`sprout:${document.body.dataset.root}:town-outfit`
 export const owns=id=>id==='base'||window.sproutWallet?.owns(id)
 export function savedOutfit() {

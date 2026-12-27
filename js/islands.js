@@ -76,44 +76,96 @@ import { outfit, outfitKey, savedOutfit } from './town-wardrobe.js'
   const cover=document.getElementById('start')
   const header=document.querySelector('.port-header')
   const motion=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry])=>{
-      header.classList.toggle('over-journal',!entry.isIntersecting)
-      cover.classList.toggle('out-of-view',!entry.isIntersecting)
-    },{root:document,rootMargin:'-90px 0px 0px'}).observe(cover)
-  }
-  // Mouse movement changes two depth planes. No continuous frame loop on the blog.
   const courier=cover.querySelector('.messenger')
-  // The illustrated layers use the same piece IDs as the fitting room.
-  function dress() {
-    for(const layer of courier.querySelectorAll('[data-layer]')) {
-      const slot=layer.dataset.layer
-      const id=slot==='sleeve' ? outfit.coat : outfit[slot]
-      layer.setAttribute('href',`#spr-${slot}-${id}`)
+  const canvas=courier.querySelector('canvas'),poster=courier.querySelector('img')
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const quiet=()=>reduced.matches || document.body.classList.contains('still') || document.documentElement.matches('.quiet-scenery,[data-mood=memorial]')
+  let visible=!('IntersectionObserver' in window),draw,loadingModel=false
+  let frame=0,last=0,time=.53,x=0,y=0,lookX=0,lookY=0,greeting=0
+  const onStage=()=>visible && !document.hidden && !sky.open
+
+  // The title has its own small scene. Don't update it behind the game or the journal.
+  function paint(now) {
+    frame=0
+    if(!onStage())return
+    const still=quiet()
+    if(!still)frame=requestAnimationFrame(paint)
+    if(last && now-last<32 && !still)return
+    const dt=last?Math.min(.08,(now-last)/1000):0
+    time=still ? .53 : time+dt
+    last=now
+    const ease=1-Math.exp(-10*dt)
+    x=still?0:x+(lookX-x)*ease
+    y=still?0:y+(lookY-y)*ease
+    greeting=still?0:greeting+((courier.matches(':hover,:focus-visible')?1:0)-greeting)*ease
+    draw(outfit,time,x,y,greeting)
+  }
+  function refresh() {
+    cancelAnimationFrame(frame);frame=0;last=0
+    if(!onStage())return
+    if(!draw) {
+      if(!loadingModel)loadModel()
+      return
+    }
+    const height=Math.min(896,Math.round(courier.offsetHeight*Math.max(1.75,devicePixelRatio)))
+    if(!height)return
+    if(canvas.height!==height){canvas.width=Math.round(height*55/64);canvas.height=height}
+    paint(performance.now())
+    canvas.hidden=false;poster.hidden=true
+  }
+  async function loadModel() {
+    loadingModel=true
+    try {
+      const gl=canvas.getContext('webgl',{alpha:true,antialias:true})
+      if(!gl)return
+      const {createCourier}=await import('./courier.js')
+      draw=createCourier(gl)
+      refresh()
+    } catch(error) {
+      cancelAnimationFrame(frame);draw=null
+      console.warn('小芽使用静态预览',error)
     }
   }
-  function restoreOutfit() {Object.assign(outfit,savedOutfit());dress()}
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();cancelAnimationFrame(frame);draw=null
+    canvas.hidden=true;poster.hidden=false
+  })
+  canvas.addEventListener('webglcontextrestored',()=>{loadingModel=false;refresh()})
+  if('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting
+      header.classList.toggle('over-journal',!visible)
+      cover.classList.toggle('out-of-view',!visible)
+      refresh()
+    },{root:document,rootMargin:'-90px 0px 0px'}).observe(cover)
+  }
+  const scenery=new MutationObserver(refresh)
+  scenery.observe(document.documentElement,{attributeFilter:['class','data-mood']})
+  scenery.observe(document.body,{attributeFilter:['class']})
+  reduced.addEventListener('change',refresh)
+  document.addEventListener('visibilitychange',refresh)
+  window.addEventListener('resize',refresh)
+  function restoreOutfit() {Object.assign(outfit,savedOutfit());refresh()}
   restoreOutfit()
-  window.addEventListener('sprout:outfit',dress)
+  window.addEventListener('sprout:outfit',refresh)
   window.addEventListener('pageshow',event=>{if(event.persisted)restoreOutfit()})
   window.addEventListener('storage',event=>{if(!event.key||event.key===outfitKey())restoreOutfit()})
   let driftFrame
   cover.addEventListener('pointermove',event=>{
-    if(!motion.matches || event.pointerType!=='mouse' || driftFrame || document.body.classList.contains('still') || document.documentElement.matches('.quiet-scenery,[data-mood=memorial]'))return
+    if(!motion.matches || event.pointerType!=='mouse' || driftFrame || quiet())return
     driftFrame=requestAnimationFrame(()=>{
       driftFrame=0
       const box=courier.getBoundingClientRect()
-      const dx=event.clientX-box.left-box.width*.5,dy=event.clientY-box.top-box.height*.43
+      const dx=event.clientX-box.left-box.width*.5,dy=event.clientY-box.top-box.height*.265
       const reach=Math.max(100,Math.hypot(dx,dy))
-      courier.style.setProperty('--look-x',`${dx*2/reach}px`)
-      courier.style.setProperty('--look-y',`${dy*1.6/reach}px`)
+      lookX=dx/reach;lookY=dy/reach
       cover.style.setProperty('--wind-x',`${(event.clientX/innerWidth-.5)*23}px`)
       cover.style.setProperty('--wind-y',`${(event.clientY/innerHeight-.5)*14}px`)
     })
   })
   cover.addEventListener('pointerleave',()=>{
     cancelAnimationFrame(driftFrame);driftFrame=0
-    courier.style.removeProperty('--look-x');courier.style.removeProperty('--look-y')
+    lookX=lookY=0
     cover.style.removeProperty('--wind-x');cover.style.removeProperty('--wind-y')
   })
   explore.hidden = map.hidden = cover.querySelector('.nest-key').hidden = false

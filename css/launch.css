@@ -102,37 +102,18 @@ body:has(#start) .port-menu:not(.open) { display:none; }
 .orchard-petals b:nth-child(4) { left:29%; top:-8%; animation-delay:-4.8s; }
 .orchard-petals b:nth-child(5) { left:15%; top:42%; animation-delay:-1.8s; }
 .far-island { width:25%; left:2%; top:12%; opacity:.83; filter:blur(.5px); animation:drift 10s ease-in-out infinite alternate-reverse; }
-.messenger { position:absolute; pointer-events:auto; width:39%; aspect-ratio:1; left:-2%; bottom:10%; filter:drop-shadow(0 10px 8px #18395247); }
-.little-sprout { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 1.5px 0 #fff8dcab); transition:transform .32s; }
-.messenger:is(:hover,:focus-visible) .little-sprout { transform:scale(1.06); }
-.spr-flight { animation:spr-fly 4.6s ease-in-out infinite; transform-origin:150px 150px; }
-.spr-head { animation:spr-nod 5.4s ease-in-out infinite; transform-origin:150px 161px; }
-.spr-eyes { animation:spr-blink 5.8s linear infinite; transform-origin:150px 134px; }
-.pupil { transform:translate(var(--look-x,0px),var(--look-y,0px)); transition:transform .16s ease-out; }
-.flutter { animation:spr-flap .6s ease-in-out infinite alternate; transform-origin:119px 184px; }
-.tress { animation:spr-curl 2.3s ease-in-out infinite alternate; transform-origin:95px 118px; }
-.tress.other { animation-delay:-.48s; }
-.spr-boot { animation:spr-kick 1.6s ease-in-out infinite alternate; transform-origin:136px 210px; transform:rotate(14deg); }
-.spr-boot.other { transform-origin:164px 210px; animation-direction:alternate-reverse; transform:rotate(-7deg); }
-.spr-wave { animation:spr-greet 5.4s ease-in-out infinite; transform-origin:171px 174px; transform:rotate(-30deg); }
-.spr-letter { animation:spr-post 4.6s ease-in-out infinite; transform-origin:129px 174px; }
-.messenger:is(:hover,:focus-visible) .spr-wave { animation:spr-hello .39s ease-in-out infinite alternate; }
-.messenger:is(:hover,:focus-visible) .flutter { animation-duration:.36s; }
-@keyframes spr-fly { 0%,100% { transform:translate(-3px,2px) rotate(-3deg); } 50% { transform:translate(3px,-10px) rotate(2deg); } }
-@keyframes spr-nod { 0%,47%,100% { transform:rotate(-3deg); } 26% { transform:rotate(4deg); } 72% { transform:rotate(5deg) translateY(2px); } }
-@keyframes spr-blink { 0%,24%,28%,73%,77%,80%,84%,100% { transform:scaleY(1); } 26%,75%,82% { transform:scaleY(.07); } }
-@keyframes spr-flap { from { transform:rotate(-10deg) scaleY(.83); } to { transform:rotate(13deg); } }
-@keyframes spr-curl { from { transform:rotate(-3deg); } to { transform:rotate(8deg); } }
-@keyframes spr-kick { from { transform:rotate(-9deg); } to { transform:rotate(20deg); } }
-@keyframes spr-post { 0%,100% { transform:rotate(-8deg); } 50% { transform:rotate(5deg); } }
-@keyframes spr-greet { 0%,12%,55%,100% { transform:rotate(14deg); } 22%,39% { transform:rotate(-38deg); } 30%,47% { transform:rotate(-15deg); } }
-@keyframes spr-hello { from { transform:rotate(-42deg); } to { transform:rotate(-14deg); } }
+.messenger { position:absolute; pointer-events:auto; width:min(47%,55svh); aspect-ratio:55/64; left:-2%; bottom:10%; filter:drop-shadow(0 10px 8px #18395247); }
+.little-sprout { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; filter:drop-shadow(0 1px 0 #fff8dcab); }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.quiet-scenery,[data-mood=memorial]) body:not(.still) .little-sprout { transition:transform .32s; }
+  html:not(.quiet-scenery,[data-mood=memorial]) body:not(.still) .messenger:is(:hover,:focus-visible) .little-sprout { transform:scale(1.06); }
+}
 .messenger:disabled { cursor:default; }
 .messenger:disabled::after { display:none; }
-.messenger::after { content:'✦ 拆信'; position:absolute; bottom:0; left:50%; transform:translateX(-50%); white-space:nowrap; background:#17485a; color:#fff4cd; border:1px solid #fff1c1; padding:4px 13px; font-size:13px; border-radius:20px; }
+.messenger::after { content:'✦ 拆信'; position:absolute; bottom:-7px; left:50%; transform:translateX(-50%); white-space:nowrap; background:#17485a; color:#fff4cd; border:1px solid #fff1c1; padding:4px 13px; font-size:13px; border-radius:20px; }
 .front-art i { width:5%; aspect-ratio:1; position:absolute; background:url('../sky/star.svg') center / contain; filter:drop-shadow(0 0 9px #fff0ac); animation:glint 2s ease-in-out infinite alternate; }
-.front-art i:nth-of-type(1) { left:8%; top:41%; }
-.front-art i:nth-of-type(2) { left:31%; top:24%; width:3%; animation-delay:-1s; }
+.front-art i:nth-of-type(1) { left:1%; top:35%; }
+.front-art i:nth-of-type(2) { left:40%; top:20%; width:3%; animation-delay:-1s; }
 .front-art i:nth-of-type(3) { left:89%; top:35%; animation-delay:-1.6s; }
 .news-dock { justify-content:center; gap:22px; padding:6px 0; }
 .town-letter {
@@ -178,7 +159,7 @@ body:has(#start) .port-menu:not(.open) { display:none; }
 @media(max-width:850px) {
   .front,.news-dock { width:92%; }
   .front-story { margin-left:0; }
-  .messenger { left:6%; width:34%; }
+  .messenger { left:6%; width:40%; }
 }
 @media(max-width:760px) {
   .panorama { padding:calc(76px + env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom)); }
@@ -190,7 +171,7 @@ body:has(#start) .port-menu:not(.open) { display:none; }
   .windmill { width:clamp(173px,calc(100svh - 555px),375px); max-width:90%; left:57%; top:46%; }
   .sky-mail { left:72%; top:12%; width:22%; }
   .sun-disc { top:12%; left:24%; }
-  .messenger { width:min(39%,21svh); left:2%; bottom:1%; }
+  .messenger { width:min(51%,clamp(126px,calc(78svh - 445px),282px)); left:-2%; bottom:5%; }
   .messenger::after { bottom:-5px; padding:2px 9px; font-size:12px; line-height:1.25; }
   .far-island { width:22%; left:4%; top:2%; }
   .town-mark { font-size:11px; }
@@ -217,7 +198,5 @@ body:has(#start) .port-menu:not(.open) { display:none; }
 :is(.out-of-view,.in-town .panorama) *,.in-town .panorama *::before { animation-play-state:paused; }
 :is(.quiet-scenery,[data-mood=memorial]) .panorama *, :is(.quiet-scenery,[data-mood=memorial]) .panorama *::before { animation:none; }
 @media (prefers-reduced-motion:reduce) {
-  .messenger:is(:hover,:focus-visible) :is(.flutter,.spr-wave),.panorama *,.panorama *::before { animation:none; transition:none; }
+  .panorama *,.panorama *::before { animation:none; transition:none; }
 }
-:is(.quiet-scenery,[data-mood=memorial]) .messenger:is(:hover,:focus-visible) :is(.flutter,.spr-wave) { animation:none; }
-:is(.out-of-view,.in-town .panorama) .messenger .little-sprout * { animation-play-state:paused; }
