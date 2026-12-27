@@ -21,13 +21,13 @@ export function createPeople() {
       [point(6.3,.91,'散步'),point(7.7,7.7,'赶集'),point(0,10.54,'看船'),point(-7.6,.91,'看风车')],
       point(2.95,1.18,'画地图','cottage'),point(-1.82,-.78,'看地图','archives')],
     ['deer','鹿铃','居民',2,'我是园丁鹿铃。想知道花架上那串铃铛是谁挂的吗？',
-      [point(10.75,1.34,'修枝'),point(5.45,3.3,'采花'),point(6.87,-4.52,'浇水')],
+      [point(10.75,1.34,'浇水'),point(5.45,3.3,'采花'),point(6.87,-4.52,'浇水')],
       point(1.36,2.85,'画花谱','cottage'),point(1.67,1.14,'挑缎带','tailor')],
     ['panda','糯米','居民',3,'炉火正旺！我是面包师糯米，想尝尝星星面包吗？',
-      [point(-6.59,-1.64,'出摊'),point(-4.3,3.13,'送面包'),point(1.89,6.91,'买麦子')],
+      [point(-6.59,-1.64,'揉面'),point(-4.3,3.13,'送面包'),point(1.89,6.91,'买麦子')],
       point(-.24,.32,'揉面','cottage')],
     ['pup','浪花','居民',4,'我是浪花，掌舵的小狗。今天的风很适合出航。',
-      [point(-1.86,11.75,'看潮水'),point(5.24,7.57,'晒渔网'),point(-4.52,6.7,'收帆')],
+      [point(-1.86,11.75,'钓鱼'),point(5.24,7.57,'晒渔网'),point(-4.52,6.7,'收帆')],
       point(-2.14,-2.64,'打绳结','cottage'),point(1.36,3.41,'缝船帆','tailor')],
     ['owl','星墨','居民',5,'我是星墨，月见占星屋的守夜人。你见过白天的月亮吗？',
       [point(-8.49,8.49,'校星表'),point(-9.9,2.86,'看云'),point(-4.06,-5.12,'找羽毛')],
@@ -61,6 +61,7 @@ function arrive(p) {
 }
 export function walkPeople(people,player,following,dt,mode,still=false) {
   for(const p of people) {
+    if(p.cheer>0)p.cheer=Math.max(0,p.cheer-dt)
     if(p.visiting) {
       p.facing=Math.atan2(player.x-p.x,player.z-p.z)
       continue
@@ -163,6 +164,17 @@ const levels=['初见','相识','朋友','默契','知己']
 export function localChat({sky,body,show,button,element,people,go,visit,recommend}) {
   const reading=window.sproutReading
   const handmade=['纸帆船','蜂蜜饼','刺绣手帕']
+  // Favourites are derived from the existing gift history, including older saves.
+  const favorites={
+    fox:[2,'这针脚像极了老搭档的脚印。我想把它缝在邮袋上。'],
+    rabbit:[0,'船停在倒影里，像泊在云上。这张照片，我想叫它《等风》。'],
+    cat:[2,'爷爷总把书签藏在手帕里。等我写完第一页，念给你听。'],
+    bear:[1,'第一回独自出海，我就揣着这样的饼干。连碎屑都舍不得丢。'],
+    deer:[2,'是我小时候花圃里的花！下次开花，我给你留第一束。'],
+    panda:[1,'小时候奶奶会在饼干背面压一颗小星星。你瞧，我的模具还在。'],
+    pup:[0,'我学会掌舵之前，在洗脸盆里开了整整一夏天的纸船！'],
+    owl:[0,'悄悄告诉你，我在星图上藏了一艘纸船，船头指着北极星。']
+  }
   const responses={
     fox:['我会把船放进第一封海上来信里。','跑完最后一趟邮路正好吃它！','太好了，铜邮戳终于有了软布袋。'],
     rabbit:['它在水洼里的倒影真漂亮。','让我先给饼干拍一张肖像。','我会用它包好最珍贵的底片。'],
@@ -209,13 +221,20 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
   function sent(p,entries=reading.memories()) {
     return new Set(entries.filter(e=>e.kind==='give'&&e.species===p.species).map(e=>e.item))
   }
+  function favoriteNote(p,given) {
+    const [i,story]=favorites[p.species]
+    return given.has(i) ? `♥ 最爱${handmade[i]} · ${story}` : `小提示：${p.name}最喜欢${handmade[i]}。`
+  }
   function giftPanel(p) {
     const group=element('details',null,'gift-exchange'),head=element('summary'),note=element('small')
     const choices=element('div',null,'gift-options'),rewards=exchanges[p.species]
     note.setAttribute('role','status')
-    group.append(head,choices,note)
+    const secret=element('div',null,'gift-secret')
+    group.append(head,choices,secret,note)
     function update(message) {
       const given=sent(p)
+      secret.textContent=favoriteNote(p,given)
+      secret.classList.toggle('revealed',given.has(favorites[p.species][0]))
       head.textContent=`送一份手作礼物 · ${given.size} / ${handmade.length}`
       Array.from(choices.children).forEach((node,i)=>{
         node.disabled=given.has(i)
@@ -231,6 +250,11 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
       if(!reading.remember('give',text,{species:p.species,item:i}))temporary=true
       post(p.history,null,`送出 · ${name}`)
       post(p.history,p,responses[p.species][i]+(reward ? ` 给你「${reward[1]}」作为回礼！` : ''))
+      const [favorite,story]=favorites[p.species]
+      if(i===favorite) {
+        p.cheer=2.6
+        post(p.history,p,`♥ ${story}`)
+      }
       update(text+(temporary ? '。进度暂时无法保存。' : '。'))
     })))
     update();return group
@@ -251,6 +275,7 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
       }
       const given=sent(p)
       card.append(element('small',`已送 ${given.size}/3 · `+exchanges[p.species].map(([,name],i)=>given.size>i*2?name:`送 ${1+i*2} 份解锁`).join(' / ')))
+      card.append(element('div',favoriteNote(p,given),'gift-secret'))
       card.append(button(n===4?'再去聊聊':'走近交谈',()=>visit(p),'sheet-back'))
       card.open=p===person
       list.append(card)

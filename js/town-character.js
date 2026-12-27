@@ -2,7 +2,7 @@ import { wardrobe, stars } from './town-art.js'
 import { labels, itemIcon } from './town-shop.js'
 
 // The pack has no second inventory: read the shop, journal and friend book on open.
-export function openCharacter({sheet,body,show,element,button,shop,chat,preview,starCount}) {
+export function openCharacter({sheet,body,show,element,button,shop,chat,preview,starCount,perform,sitting}) {
   show('角色与背包','bag')
   body.append(sheet.querySelector('#character-profile').content.cloneNode(true))
   const q=selector=>body.querySelector(selector)
@@ -13,6 +13,14 @@ export function openCharacter({sheet,body,show,element,button,shop,chat,preview,
   q('[data-found]').textContent=`${starCount} / ${stars.length}`
   q('[data-wallet]').textContent=`${window.sproutWallet.balance()} 星砂`
   q('[data-worn-title]').textContent=reading.achievements().find(m=>m.equipped)?.title || '游客'
+
+  const actions=element('div',null,'character-actions')
+  actions.setAttribute('role','group');actions.setAttribute('aria-label','小芽的动作')
+  for(const [id,label] of [['wave','挥手'],['happy','开心'],['shy','害羞'],['sit',sitting?'起身':'坐下']]) {
+    const key=button(label,()=>perform(id,label))
+    key.dataset.action=id;actions.append(key)
+  }
+  q('.character-pass').append(actions)
 
   function portrait() {
     const worn=Object.entries(wardrobe).map(([slot,items])=>items.find(([id])=>id===shop.outfit[slot])[1])

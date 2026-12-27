@@ -1,3 +1,4 @@
+import { animateActor } from './town-life.js'
 import { townArt, stars, obstacles, sites } from './town-art.js'
 import { halfWidth, halfDepth } from './town-rooms.js'
 
@@ -19,6 +20,7 @@ const sceneVertex = projection + `
   attribute vec3 pos;
   attribute vec4 paint;
   uniform vec4 actor; // world position, yaw
+  uniform vec4 pose, expression, tool;
   uniform vec4 motion; // stride, gait, jump, dash
   uniform float pass, indoors;
   varying vec3 world;
@@ -39,11 +41,12 @@ const sceneVertex = projection + `
       float jump=min(1.,motion.z*3.);
       if(kind==17. || kind==18.){
         float leg=kind==17. ? 1. : -1.;
-        p.yz=turn(leg*(gait*.73+jump*.48))*(p.yz+vec2(.94,0.))-vec2(.94,0.);
+        p.yz=turn(leg*(gait*.73+jump*.48)-1.26*pose.w)*(p.yz+vec2(.94,0.))-vec2(.94,0.);
       } else if(kind==19. || kind==20.){
         float side=kind==19. ? 1. : -1.;
-        p.xy=turn(side*(.52-.79*jump))*(p.xy+vec2(side*.26,.38))-vec2(side*.26,.38);
-        p.yz=turn(-side*gait*.97+.41*motion.w)*(p.yz+vec2(.38,0.))-vec2(.38,0.);
+        float raise=kind==19. ? pose.x : pose.y;
+        p.xy=turn(side*(.52-.79*jump-raise))*(p.xy+vec2(side*.26,.38))-vec2(side*.26,.38);
+        p.yz=turn(-side*gait*.97+.41*motion.w-pose.z)*(p.yz+vec2(.38,0.))-vec2(.38,0.);
       } else if(kind==21.) {
         p.x*=.69+.31*max(jump,motion.w);
         p.z-=.52+abs(p.x)*(.31+.12*sin(time*5.));
@@ -51,8 +54,28 @@ const sceneVertex = projection + `
         float t=max(0.,.76-p.y);
         p.x+=.109*sin(time*3.2+t)*t;
         p.z-=(.156*motion.y+.12*jump+.049*sin(time*4.-t))*t;
+      } else if(kind==24. || kind==26.) {
+        float curve=.27-abs(abs(p.x)-.3)*.44;
+        p.y=mix(p.y,curve+(p.y-.23)*.12,expression.x);
+      } else if(kind==25.) {
+        p.y=.06+(p.y-.06)*(1.+expression.y);
+        rgb=mix(rgb,vec3(1.,.28,.32),expression.y*.86);
+      } else if(kind>=27. && kind<=30.) {
+        if(kind==28.)p=vec3(-.23,.28,.16)+(p-vec3(-.23,.28,.16))*tool.w;
+        if(kind==30.) {
+          p.y=(p.y+.24)*(1.-.48*tool.w)-.24;
+          p.x*=1.+.23*tool.w;
+        }
+        if(kind==29.) {
+          float drop=fract(tool.w-floor(p.y/.33+.5)*.25);
+          p.yz=turn(-tool.z)*vec2(.13,.91)+(p.yz-vec2(floor(p.y/.33+.5)*.33,1.03))+vec2(-drop*drop*1.37,drop*.45);
+          if(tool.z<.34)p=vec3(0.);
+        } else p.yz=turn(-tool.z)*p.yz;
+        p.yz+=tool.xy;
       }
       p.y+=2.31;
+      p.xy=turn(expression.z)*p.xy;
+      p.y+=expression.w-.72*pose.w;
       p.z+=p.y*(.039*motion.y+.093*motion.w);
       p.y+=.138*gait*gait+.024*sin(time*3.)*smoothstep(.1,1.6,p.y);
       p.xz=turn(-actor.w)*p.xz;
@@ -284,7 +307,8 @@ export function createScene(canvas) {
   function arrange(furniture,gifts,finishes,vase) {
     nest.vase=vase
     nest.gifts=gifts
-    nest.finishes=finishes
+    nest.finishes=finishes.slice(0,3)
+    nest.rug=finishes[3];nest.picture=finishes[4]
     const visible=pieces.filter(p=>!p.price)
     for(const item of furniture)if(item.price) {
       const part=pieces.find(p=>p.type===item.type)
@@ -327,8 +351,11 @@ export function createScene(canvas) {
   function drawRoom(room,distance) {
     if(room===nest)gl.uniform3fv(scene.u.finishes,room.finishes)
     draw(room.base)
+    draw(room.rugs[room.rug||0])
     for(const wall of room.walls) {
-      if(ex*wall.nx+ez*wall.nz<wall.limit-.42)draw(wall)
+      if(ex*wall.nx+ez*wall.nz>=wall.limit-.42)continue
+      draw(wall)
+      if(wall.pictures&&room.picture)draw(wall.pictures[room.picture-1])
     }
     for(const prop of room.props) {
       if(!prop.count)continue
@@ -374,6 +401,7 @@ export function createScene(canvas) {
       gl.uniform4f(u.view,0,1,0,1);gl.uniform2f(u.lens,2*zoom/width,2*zoom/height)
       gl.uniform3f(u.eye,0,1,4.7);gl.uniform1f(u.time,0);gl.uniform1f(u.night,0)
       gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,0,0,0,angle);gl.uniform4f(u.motion,0,0,0,0)
+      gl.uniform4f(u.pose,0,0,0,0);gl.uniform4f(u.expression,0,0,0,0)
       courier(outfit)
       target.getContext('2d').drawImage(canvas,0,canvas.height-height,width,height,0,0,width,height)
       gl.viewport(0,0,canvas.width,canvas.height)
@@ -429,6 +457,7 @@ export function createScene(canvas) {
           if(part.garden)for(let i=0;i<growth.length;i++)if(growth[i])draw(art.garden[i][growth[i]-1])
         }
       }
+      animateActor(gl,u,player,time)
       gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,x,y+.045,z,facing);gl.uniform4f(u.motion,stride,gait,y,dash);courier(outfit)
       for(const friend of people) {
         if(friend.room!==player.room) {friend.visible=false;continue}
@@ -437,7 +466,9 @@ export function createScene(canvas) {
         if(!friend.visible)continue
         gl.uniform4f(u.actor,friend.x,.052,friend.z,friend.facing)
         gl.uniform4f(u.motion,friend.stride,friend.gait,0,0)
+        const job=animateActor(gl,u,friend,time)
         draw(art.companions[friend.species])
+        if(job)draw(art.tools[job])
       }
       gl.uniform1f(u.pass,2);n=0
       function sparkle(a,b,d,i) {

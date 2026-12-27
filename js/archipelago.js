@@ -99,14 +99,18 @@ export function shapes(face) {
     ball(skin,0,.29,.075,.674,.63,.6,32)
     for (const side of [-1,1]) {
       const x = side*.282
+      rig(8)
       ball(0x442d44,x,.238,.654,.164,.211,.071,16)
       ball(ivory,x,.211,.663,.159,.19,.071,16)
+      rig(10)
       ball(0x18354b,x-side*.015,.231,.683,.124,.181,.078,16)
       ball(0x15a8a2,x-side*.015,.179,.734,.098,.119,.038,14)
       ball(0x154258,x-side*.015,.248,.755,.065,.1,.022,12)
       ball(0xffffff,x-.047,.32,.77,.044,.047,.018)
       ball(0xfcffd0,x+.029,.131,.774,.023)
+      rig(8)
       rod(0x442d44,[x+side*.085,.363,.673],[x+side*.22,.398,.6],.043,.001)
+      rig(9)
       ball(0xff9486,side*.428,.047,.561,.102,.039,.044)
       rig(6)
       // Long curling twin tails, the smaller locks curling in the opposite direction.
@@ -123,6 +127,7 @@ export function shapes(face) {
       jewel(side*.721,-.128,.554,.166,gold); jewel(side*.721,-.13,.604,.094,tide)
     }
     if (part) {
+      rig(11) // Back-only details stay behind the coat on the layered title screen.
       // From the chase camera the back of the hat, mail bag and silk tails tell the story.
       for (let i=-3;i<=3;i++) {
         const x=i*.182, z=-.83+x*x*.62
@@ -136,6 +141,7 @@ export function shapes(face) {
         ball(gold,k*.26,-.81,-.663,.042)
       }
       jewel(0,-.716,-.68,.144)
+      rig(0)
     }
     for (const k of [-1,1]) rod(0x99464c,[0,-.073,.592],[k*.074,-.039,.603],.015,.009)
     for (let i=-3; i<=3; i++) {
@@ -429,13 +435,14 @@ export function shapes(face) {
   return {loft, ball, pillar, rod, box, jewel, courier, hat, wings, coat, sails, tower}
 }
 
-export function model(name) {
+export function model(name, bones) {
   const vertices = []
   let seed = 143
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
   const pick = xs => xs[Math.floor(random()*xs.length)]
 
   function face(c, a, b, d, e) {
+    if(bones && !bones.has(bone))return
     const n = unit(cross(sub(b,a), sub(d,a)))
     const sun = -.46*n[0] + .71*n[1] + .52*n[2]
     const tone = c === 0xffd1b3 ? (sun < -.12 ? .906 : 1.045)
@@ -446,9 +453,10 @@ export function model(name) {
     if (e) vertices.push(...a,...color,...d,...color,...e,...color)
   }
 
+  let bone=0
   const models=shapes(face)
   if(typeof name==='function') {
-    name(models)
+    name(models,id=>{bone=id})
     return vertices
   }
   const {loft, ball, pillar, rod, box, jewel, courier, sails, tower} = models

@@ -1,15 +1,13 @@
 // North is -Z. One plan drives the streets, map, camera, collision and destinations.
+import { wardrobe } from './town-wardrobe.js'
+import { workTools } from './town-life.js'
 import { shapes } from './archipelago.js'
 import { rooms, roomArt } from './town-rooms.js'
 
 const {sin, cos, PI, hypot} = Math
 const tau = 2*PI, step = PI/4
 export const edge = 14.85
-export const wardrobe = {
-  hat:[['base','风铃尖帽',0],['sprout','新芽贝雷帽',1],['crown','蔷薇王冠',3],['skipper','白帆船长帽',2],['bunny','长耳软帽',3],['straw','向日葵草帽',2],['chef','云朵厨师帽',1],['silk','夜幕礼帽',4],['toadstool','蘑菇伞帽',2],['frost','绒球雪帽',3]],
-  wings:[['base','白羽',0],['dawn','朝霞羽翼',2],['lagoon','琉璃蝶翼',5],['fern','薄荷叶翼',1],['bat','夜行蝠翼',3],['kite','纸鸢风翼',2],['crystal','霜晶羽翼',4],['koi','锦鲤流鳍',3],['brass','发条飞翼',4],['sakura','樱瓣蝶翼',3]],
-  coat:[['base','邮差制服',0],['berry','莓果短裙',2],['moon','月光礼服',4],['mariner','海盐水手服',2],['apron','花房围裙',1],['mantle','枫林斗篷',3],['fleece','初雪绒袄',3],['parade','鼓手礼服',4],['rain','柠檬雨衣',2],['petal','铃兰花裙',4]]
-}
+export { wardrobe }
 export const sites = [
   ['archives','风铃图书馆','文章与归档',0x3372a8], ['categories','翡翠城堡','分类',0x209f94],
   ['photos','花镜庭院','相册',0xea897c], ['guild','冒险者协会','成就',0xb44550],
@@ -580,9 +578,12 @@ export function townArt() {
         ball(chalk,k*.343,.243,.661,.26,.26,.106)
       }
       const z=species==='owl' ? .777 : species==='panda' ? .742 : .651
+      material=24
       ball(ink,k*.324,.247,z,.095,.139,.056)
       ball(white,k*.324-.021,.294,z+.054,.031)
+      material=25
       ball(pink,k*.53,.081,.551,.107,.054,.04)
+      material=16
     }
     if(species==='owl')jewel(0,.047,.79,.184,gold)
     if(species==='panda') {
@@ -596,6 +597,7 @@ export function townArt() {
     jewel(0,-.886,-.727,.102)
     companions[species]=section(first)
   }
+  const tools=workTools(models,face,range,id=>{material=id})
   first=count; material=light
   for(let j=0;j<4;j++) {
     const a=PI*j/2
@@ -606,5 +608,5 @@ export function townArt() {
     face(white,p(.275,0,.09),p(.053,-.06,.126),[0,0,.181])
   }
   const star=section(first)
-  return {buffer:bytes.subarray(0,count*16),base,sections,worldCount,interiors,hero,wear,companions,star,garden}
+  return {buffer:bytes.subarray(0,count*16),base,sections,worldCount,interiors,hero,wear,companions,tools,star,garden}
 }

@@ -118,16 +118,16 @@ export function editLayout({body,element,button,player,guest,items,save}) {
   select(draft[0])
 }
 
-const finishes=[['墙纸','暖杏','薄荷菱格','星夜'],['地板','蜂蜜木','奶油方砖','胡桃木'],['窗帘','松石绿','蔷薇红','暮紫']]
+const finishes=[['墙纸','暖杏','薄荷菱格','星夜'],['地板','蜂蜜木','奶油方砖','胡桃木'],['窗帘','松石绿','蔷薇红','暮紫'],['地毯','碧湖','莓果','藏蓝'],['壁画','留白','落日','星月']]
 export function decorate({body,element,button,style,save}) {
   const preview=element('div',null,'decor-sample')
   preview.setAttribute('aria-hidden','true')
-  preview.innerHTML='<div class="sample-window"></div><div class="sample-floor"></div><div class="sample-curtain"></div>'
+  preview.innerHTML='<div class="sample-window"></div><div class="sample-floor"></div><div class="sample-curtain"></div><div class="sample-art"></div>'
   body.append(preview)
   const note=element('div','选择花色即可应用到小屋。','nest-note')
   note.setAttribute('role','status')
   finishes.forEach(([part,...choices],index)=>{
-    const group=element('div',null,'decor-options'),kind=['wall','floor','curtain'][index]
+    const group=element('div',null,'decor-options'),kind=['wall','floor','curtain','rug','painting'][index]
     group.dataset.kind=kind
     group.append(element('strong',part));body.append(group)
     function mark() {

@@ -284,63 +284,31 @@
         <span class="waterfall"></span><span class="hearth-light"></span>
         <span class="orchard-petals"><b></b><b></b><b></b><b></b><b></b></span>
       </div>
-      <button class="messenger" aria-label="让小芽推荐一篇文章" title="让小芽推荐一篇文章" hidden><svg class="little-sprout" viewbox="0 0 300 300" aria-hidden="true" fill="none" stroke="#50364b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <button class="messenger" aria-label="让小芽推荐一篇文章" title="让小芽推荐一篇文章" hidden>
+<svg class="little-sprout" viewbox="0 0 300 300" aria-hidden="true">
   <defs>
-    <lineargradient id="spr-hair" x2=".25" y2="1"><stop stop-color="#fffce4"/><stop offset=".68" stop-color="#ffdfa5"/><stop offset="1" stop-color="#fb9b73"/></lineargradient>
-    <lineargradient id="spr-tide" x2=".3" y2="1"><stop stop-color="#42d9c6"/><stop offset=".48" stop-color="#1b9897"/><stop offset="1" stop-color="#164466"/></lineargradient>
-    <lineargradient id="spr-iris" x2="0" y2="1"><stop stop-color="#151d45"/><stop offset=".6" stop-color="#126678"/><stop offset="1" stop-color="#73ffe1"/></lineargradient>
-    <g id="spr-wing" stroke="#496a89">
-      <path d="M110 194C70 166 39 175 10 137q-6 26 13 39-5 7 15 18-2 10 24 12 7 14 48-2" fill="#fff9e9"/>
-      <path d="M16 161q6 17 38 22l-26-3q9 11 37 14l-22-1q10 9 34 9l-12 4q18 8 46-7" stroke="none" fill="#a6daef"/>
-      <path d="M26 156q16 15 44 20m-13 8 22 4" stroke="#ffca69"/>
-    </g>
-    <g id="spr-tail"><path fill="url(#spr-hair)" d="M105 106Q62 90 51 131C40 158 86 200 36 209q15 12 30 4-4 15-17 15 24 10 43-12 19-22-2-59 28-18 15-51Z"/><path d="M69 135c-13 22 34 60-2 76" stroke="#fff9dd" stroke-width="6"/></g>
-    <g id="spr-boot"><path fill="#293855" d="M122 211h21l-4 49h-16Z"/><path fill="#984944" d="m119 240 24 2-2 14q-3 11-23 7c-10-3-9-10 2-12Z"/><path d="M120 242l22 2" stroke="#ffc15a" stroke-width="5"/><path d="M115 258q5 5 23 2" stroke="#513343"/></g>
-    <g id="spr-eye">
-      <path d="M103 122c-1-22 30-19 29 8-1 24-31 24-29-8" fill="#fffcf0" stroke="none"/>
-      <g class="pupil" stroke="none"><ellipse cx="118" cy="128" rx="12" ry="17" fill="url(#spr-iris)"/><ellipse cx="118" cy="127" rx="6" ry="10" fill="#152a48"/><circle cx="113" cy="120" r="5" fill="white"/><circle cx="124" cy="135" r="2.5" fill="#ffffc6"/></g>
-      <path d="M96 111q5 6 11 2 15-9 25 6" stroke-width="5"/>
-    </g>
-    <path id="spr-gem" d="m0-14 5 9 8 5-8 4-5 11-5-11-8-4 8-5Z" fill="#ffcc5e" stroke="#834542"/>
-  </defs>
+    <image id="spr-outfits" width="2100" height="2100" href="/sky/outfits.webp">
+    <clippath id="spr-half"><rect width="150" height="300"/></clippath>
+  </image></defs>
   <g class="spr-flight">
-    <g class="flutter"><use href="#spr-wing"/></g><g transform="translate(300) scale(-1 1)"><g class="flutter"><use href="#spr-wing"/></g></g>
-    <g class="tress"><use href="#spr-tail"/></g><g transform="translate(300) scale(-1 1)"><g class="tress"><use href="#spr-tail"/></g></g>
-    <g class="spr-boot"><use href="#spr-boot"/></g><g transform="translate(300) scale(-1 1)"><g class="spr-boot other"><use href="#spr-boot"/></g></g>
-    <path fill="#fffbe6" d="m117 191-22 31q4 15 19 9 10 12 25 6 14 10 24 0 19 6 26-8 15 6 16-10l-27-32Z"/>
-    <path fill="url(#spr-tide)" d="m119 160 2 29-24 33q52 19 105-1l-23-32 3-29Z"/>
-    <path d="M108 217q35 14 84 0M122 197l14-1m22 0 21-1" stroke="#ffdd75" stroke-width="4"/>
-    <path d="M172 165l-55 46" stroke="#81424b" stroke-width="10"/><rect x="91" y="198" width="41" height="31" rx="7" fill="#c46442" transform="rotate(12 110 214)"/><use href="#spr-gem" transform="translate(111 210) scale(.65)"/>
-    <path fill="#f05d53" d="m120 169 24 3 25 1 10 19-26-5-26 10Z"/><use href="#spr-gem" transform="translate(150 183)"/>
-    <g class="spr-head">
-      <path d="M77 114C66 59 226 37 223 113Q223 178 148 176 81 174 77 114Z" fill="#ffdbc3"/>
-      <path d="M92 149l12-2m93-1 11 1" stroke="#ff9585" stroke-width="7"/>
-      <g class="spr-eyes"><use href="#spr-eye"/><use href="#spr-eye" x="65"/></g>
-      <path d="M143 149q8 6 15-1-5 14-15 1" fill="#e75b69"/>
-      <path fill="url(#spr-hair)" d="M81 155Q38 74 124 54c75-26 150 43 92 105q0-35-16-58l-1 11q-19-7-30-22l-1 17q-16-6-19-18-10 14-25 17l2-16q-10 15-30 20l6-12q-20 18-21 57Z"/>
-      <path d="m106 94 14-9m49 0 6 5" stroke="#fffce6" stroke-width="6"/>
-      <use href="#spr-gem" transform="translate(81 154) scale(.8)"/><use href="#spr-gem" transform="translate(219 154) scale(.8)"/>
-      <g class="spr-hat" transform="rotate(-6 148 88)">
-        <path d="M48 86q0-18 98-24t109 24q-3 31-109 1Q32 114 48 86Z" fill="#183857"/>
-        <path d="M82 81Q102 26 59 27q24-12 54-12 61-12 103 64" fill="url(#spr-tide)"/>
-        <path d="M86 59q62 12 117-2l10 17q-59 21-130 3Z" fill="#203957"/>
-        <path d="M85 61q64 11 120-3M49 85q110-18 204-2" stroke="#ffd674" stroke-width="5"/>
-        <path d="M57 27v11"/><use href="#spr-gem" transform="translate(57 46) scale(.65)"/>
-        <path d="M194 68q-2-41 34-48l-5 13 8-2q-7 22-37 37Z" fill="#fffce4"/><path d="M195 65l24-33" stroke="#c28a54"/>
-        <use href="#spr-gem" transform="translate(192 67) scale(1.4)"/><path d="m192 56 7 11-7 12-7-12Z" fill="#61ffcf"/>
-        <path d="M110 36v14m-7-7h14m12-13v7m-4-4h8" stroke="#fff8ca" stroke-width="3"/>
+    <g class="flutter"><g id="spr-feathers" clip-path="url(#spr-half)"><svg data-layer="wings" width="300" height="300" overflow="hidden" viewbox="900 600 300 300"><use href="#spr-outfits"/></svg></g></g>
+    <g transform="translate(300) scale(-1 1)"><g class="flutter"><use href="#spr-feathers"/></g></g>
+    <g class="tress"><svg width="300" height="300" overflow="hidden" viewbox="1500 0 300 300"><use href="#spr-outfits"/></svg></g>
+    <g class="spr-boot"><svg width="300" height="300" overflow="hidden" viewbox="900 0 300 300"><use href="#spr-outfits"/></svg></g><g class="spr-boot other"><svg width="300" height="300" overflow="hidden" viewbox="1200 0 300 300"><use href="#spr-outfits"/></svg></g>
+    <g transform="translate(300) scale(-1 1)"><g class="spr-letter">
+      <use href="#spr-sleeve"/>
+      <g transform="translate(197 187) rotate(-12)" stroke="#6a3a3b" stroke-width="2">
+        <rect x="-24" y="-13" width="48" height="32" rx="4" fill="#ffefbd"/>
+        <path d="M-23-11 0 6 23-11" fill="#fffef5"/><circle cy="5" r="5" fill="#e5574a"/>
       </g>
+    </g></g>
+    <svg data-layer="coat" width="300" height="300" overflow="hidden" viewbox="1800 900 300 300"><use href="#spr-outfits"/></svg>
+    <g class="spr-head">
+      <svg width="300" height="300" overflow="hidden" viewbox="0 0 300 300"><use href="#spr-outfits"/></svg>
+      <g class="spr-eyes"><svg width="300" height="300" overflow="hidden" viewbox="300 0 300 300"><use href="#spr-outfits"/></svg><g class="pupil"><svg width="300" height="300" overflow="hidden" viewbox="600 0 300 300"><use href="#spr-outfits"/></svg></g></g>
+      <svg data-layer="hat" width="300" height="300" overflow="hidden" viewbox="0 300 300 300"><use href="#spr-outfits"/></svg>
     </g>
-    <g class="spr-letter" transform="rotate(-15 103 180)">
-      <path fill="#fffcdf" d="M121 171q-28 0-37 22l20 16 24-19"/>
-      <rect x="57" y="160" width="56" height="38" rx="4" fill="#ffefbd"/><path d="m58 164 28 21 26-22" fill="#fffef5"/>
-      <circle cx="86" cy="182" r="6" fill="#f76952"/><path fill="#ffdbbd" d="M93 193c2-11 14-8 15 2 1 10-17 10-15-2"/>
-    </g>
-    <g class="spr-wave">
-      <path fill="#fff7db" d="m175 173 31 17 15-15 12 17q-18 36-57 1"/>
-      <path d="m215 177 15 16" stroke="#155868" stroke-width="9"/><path d="m215 174 17 17" stroke="#ffca65" stroke-width="4"/>
-      <path d="M220 173c-8-16 0-19 5-11l4-11c3-8 14-5 15 3q3 10-9 26Z" fill="#ffdbbe"/>
-    </g>
+    <g class="spr-wave"><g id="spr-sleeve"><svg data-layer="sleeve" width="300" height="300" overflow="hidden" viewbox="600 1500 300 300"><use href="#spr-outfits"/></svg></g></g>
   </g>
 </svg>
 </button>
@@ -462,20 +430,20 @@
     </div>
   </template>
   <template id="guide">
-    <p>点「角色」或按 B 打开背包，免费换穿已有装备、佩戴旅行成就称号，或看看朋友送的纪念品。</p>
+    <p>点「角色」或按 B 打开背包，免费换穿已有装备、佩戴旅行成就称号，或看看朋友送的纪念品。点肖像下的动作可以挥手、欢笑、害羞或坐下，移动就能起身。</p>
     <p>左下摇杆移动，拖动画面转向；右下可冲刺和跳跃。也可以点地面走过去。</p>
     <p>键盘用 WASD 或方向键移动，Q / E 转向，Shift 冲刺，空格跳跃，F 互动，M 打开地图。</p>
     <p>点路牌或在地图上选地点，小芽会自动带路。想直接阅读，点右上角的「文章」。</p>
     <p>清晨七点出门，晚上七点回居民小屋。白天下雨时，大家各自找地方避雨。在广场频道点名字，就能去找他们。</p>
-    <p>交谈时展开「送一份手作礼物」。每位伙伴都可以收到三种手作，第 1、3 份各换来一件回礼，成为知己还能收到专属纪念品。</p>
+    <p>交谈时展开「送一份手作礼物」。每位伙伴都可以收到三种手作，第 1、3 份各换来一件回礼，成为知己还能收到专属纪念品。送出最爱的礼物会听到一段小秘密，友人册里可以重温。</p>
     <p>和居民一起读今天的推荐，读到文末可得 1 星砂，每天一次。点亮书页上的星星，就能在博客收藏和小镇长椅上重读。</p>
     <p>地图里的「拾光道具」可以带路。去集市翻新刊、在井边捞一篇未读文章，或转动图书馆的地球仪挑选主题。</p>
     <p>沿金色门垫走进风铃图书馆、星砂服装店和居民小屋。走到书桌、试衣镜或炉火旁，点提示或按 F 互动。走到门口、点「回到街道」或按 Esc 出门。</p>
     <p>在地图选「我的小屋」。左边的书架收着读完的文章，右边的展示柜能摆四件纪念品。知己第一次来访后会留信，去木匠桌翻开「小屋纪念册」就能读到。</p>
-    <p>木匠桌可以兑换家具。在「自由摆放」中拖动家具，点「旋转」调整朝向，保存后就能看到新布局。「装潢」可分别挑选墙纸、地板和窗帘。</p>
+    <p>木匠桌可以兑换九种家具。在「自由摆放」中拖动家具，点「旋转」调整朝向，保存后就能看到新布局。「装潢」可分别挑选墙纸、地板、窗帘、地毯和壁画。</p>
     <p>从街道地图点「我的花园」可到小屋门前种花。前三枚阅读印章各带来一份花种，播种后再读完两篇不同的新文章，花朵就会绽放。点「插花入瓶」，就能把花摆在展示柜上。</p>
     <p>在图书馆翻开文章，找到段落间的宝箱。合上书就能继续逛小镇。小芽手账里可以查看每日任务和旅行成就。</p>
-    <p>开宝箱或结交朋友获得星砂，去商店试穿帽子、翅膀和服装。左右拖动试衣镜可转身。天气面板可以切换晴雨、晚霞和萤火虫。</p>
+    <p>开宝箱或结交朋友获得星砂，去商店试穿帽子、翅膀和服装。左右拖动试衣镜可转身。「套装」可整套试穿，集齐后可一键穿戴。实际穿搭也会同步到首页小芽。天气面板可以切换晴雨、晚霞和萤火虫。</p>
     <p>沿途拾取五颗星，点亮灯塔，唤醒星灵。点左上角的星星可自动追踪。读到文末获得印章，每三篇升一级。</p>
     <button class="play-key sound-toggle"></button>
   </template>
@@ -963,7 +931,7 @@
   </section>
 </dialog>
 
-  <script defer src="/js/islands.js"></script>
+  <script type="module" src="/js/islands.js"></script>
 
 
   <dialog class="game-dialog" id="search-popup" aria-labelledby="search-title" data-path="/search.xml">

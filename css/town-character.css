@@ -94,3 +94,8 @@
 @media (orientation:landscape) and (max-height:500px) {
   .shop-fitting .shop-pack { top:auto; bottom:4px; right:4px; font-size:12px; }
 }
+
+.character-actions { grid-column:1/-1; margin:10px; padding:4px; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; background:#092b4073; border-radius:13px; }
+.character-actions button { color:#ffe7a8; background:#2b5966; border:1px solid #efcd815e; border-radius:10px; min-height:44px; font-size:13px; font-weight:700; }
+.character-actions button:is(:hover,:focus-visible) { background:#fae1a7; color:#183950; }
+@media(min-width:720px) { .character-actions { margin-top:0; grid-template-columns:1fr 1fr; } }

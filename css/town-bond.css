@@ -77,3 +77,6 @@
   #town-sheet:has(.chat-roster) { width:min(680px,92vw); }
   .chat-roster { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+
+.gift-secret { margin:10px 8px 0; padding:8px 10px; font-size:13px; background:var(--tint); color:var(--accent); border-radius:9px; line-height:1.55; }
+.gift-secret.revealed { border:1px solid var(--gilt); background:linear-gradient(115deg,#f69c902b,#ffe6a638); color:var(--ink); }

@@ -7,7 +7,7 @@ import { itemIcon } from './town-shop.js'
 export function createHome({show,element,body,button,player,chat,arrange,library}) {
   const key=`sprout:${document.body.dataset.root}:nest`
   const room={...rooms.nest},wallet=window.sproutWallet
-  let placed=new Set(),poses={},finishes=[0,0,0],planted=[],unsaved=false
+  let placed=new Set(),poses={},finishes=[0,0,0,0,0],planted=[],unsaved=false
   let movable=[],vase=-1
   function restore() {
     if(unsaved)return
@@ -17,7 +17,7 @@ export function createHome({show,element,body,button,player,chat,arrange,library
       const ids=Array.isArray(saved) ? saved : saved.placed
       if(Array.isArray(ids))placed=new Set(ids)
       poses={...saved.poses}
-      finishes=[0,1,2].map(i=>[1,2].includes(saved.finishes?.[i]) ? saved.finishes[i] : 0)
+      finishes=[0,1,2,3,4].map(i=>[1,2].includes(saved.finishes?.[i]) ? saved.finishes[i] : 0)
       planted=Array.isArray(saved.planted) ? saved.planted : []
       vase=Number.isInteger(saved.vase) ? saved.vase : -1
     } catch (_) { /* Keep the in-memory room when storage is unavailable. */ }
@@ -67,11 +67,10 @@ export function createHome({show,element,body,button,player,chat,arrange,library
     const status=element('div',null,'nest-overview'),list=element('div',null,'nest-list')
     const count=element('strong'),balance=element('span'),note=element('p')
     note.setAttribute('role','status')
-    status.append(count,balance);body.append(status,list,note)
+    status.append(count,balance);body.append(status,note,list)
     const items=display ? chat.souvenirs().sort((a,b)=>Number(!!b.inscription)-Number(!!a.inscription)) : furnishings
     if(display) {
       list.classList.add('cabinet-list')
-      body.insertBefore(note,list)
     }
     const rows=[]
     for(const item of items) {
@@ -83,7 +82,8 @@ export function createHome({show,element,body,button,player,chat,arrange,library
         const remove=owned&&placed.has(id)
         if(!remove&&!display) {
           // A moved piece may now occupy another's old spot. Find space before charging.
-          const candidates=[poses[id],undefined,...furnishings.map(({x,z})=>({x,z,turn:0}))]
+          const candidates=[poses[id],undefined,...furnishings.map(({x,z})=>({x,z,turn:0})),
+            ...[-1,1].flatMap(k=>[-1.04,1.14].map(z=>({x:k*(5.78-item.d/2),z,turn:k>0?1:3})))]
           const piece=candidates.map(p=>positioned(item,p)).find(p=>!layoutError([...movable,p],player,chat.guest))
           if(!piece) {note.textContent='没有合适的空位，请先在「自由摆放」中挪一挪家具。';return}
           if(!owned&&!wallet.buy(purchase,price)) {render();return}
@@ -126,7 +126,7 @@ export function createHome({show,element,body,button,player,chat,arrange,library
     render()
     note.textContent=display ? '送礼或成为知己可收到纪念品。柜满时请先收起一件。' : '开文章宝箱可获得星砂。摆好家具后就能自由摆放，收起后可免费摆回。'
     if(display)body.append(button('查看友人册',()=>chat.album(),'sheet-back'))
-    else body.append(button('翻开小屋纪念册',diary,'diary-key'))
+    else body.insertBefore(button('翻开小屋纪念册',diary,'diary-key'),list)
   }
 
   function diary() {

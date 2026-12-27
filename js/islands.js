@@ -1,3 +1,5 @@
+import { wardrobe, outfit, outfitKey, savedOutfit } from './town-wardrobe.js'
+
 // The title and journal work without WebGL. Load the world only on departure.
 (() => {
   const sky = document.getElementById('sky')
@@ -82,6 +84,21 @@
   }
   // Mouse movement changes two depth planes. No continuous frame loop on the blog.
   const courier=cover.querySelector('.messenger')
+  // Same atlas layout as draw-islands: one body row, then four strips of ten.
+  function dress() {
+    const index=slot=>wardrobe[slot].findIndex(([id])=>id===outfit[slot])
+    const coat=index('coat')
+    const cells={hat:7+index('hat'),wings:17+index('wings'),coat:27+coat,sleeve:37+coat}
+    for(const layer of courier.querySelectorAll('[data-layer]')) {
+      const i=cells[layer.dataset.layer]
+      layer.setAttribute('viewBox',`${i%7*300} ${Math.floor(i/7)*300} 300 300`)
+    }
+  }
+  function restoreOutfit() {Object.assign(outfit,savedOutfit());dress()}
+  restoreOutfit()
+  window.addEventListener('sprout:outfit',dress)
+  window.addEventListener('pageshow',event=>{if(event.persisted)restoreOutfit()})
+  window.addEventListener('storage',event=>{if(!event.key||event.key===outfitKey())restoreOutfit()})
   let driftFrame
   cover.addEventListener('pointermove',event=>{
     if(!motion.matches || event.pointerType!=='mouse' || driftFrame || document.body.classList.contains('still') || document.documentElement.matches('.quiet-scenery,[data-mood=memorial]'))return
@@ -90,8 +107,8 @@
       const box=courier.getBoundingClientRect()
       const dx=event.clientX-box.left-box.width*.5,dy=event.clientY-box.top-box.height*.43
       const reach=Math.max(100,Math.hypot(dx,dy))
-      courier.style.setProperty('--look-x',`${dx*3.5/reach}px`)
-      courier.style.setProperty('--look-y',`${dy*2.5/reach}px`)
+      courier.style.setProperty('--look-x',`${dx*2/reach}px`)
+      courier.style.setProperty('--look-y',`${dy*1.6/reach}px`)
       cover.style.setProperty('--wind-x',`${(event.clientX/innerWidth-.5)*23}px`)
       cover.style.setProperty('--wind-y',`${(event.clientY/innerHeight-.5)*14}px`)
     })

@@ -154,6 +154,7 @@ export function start(sky,fail) {
   }
   function changePlace(site,pose) {
     if(inside===house)chat.farewell()
+    player.action=null
     inside=site
     reset();path=[];seeking=near=destination=burst=null;velocity=0
     Object.assign(player,pose,{room:site?.key,y:0,dash:0,gait:0})
@@ -206,7 +207,13 @@ export function start(sky,fail) {
   const shop=createShop({...panel,preview:tryOn,character})
   function character() {
     spin=-.37
-    openCharacter({...panel,shop,chat,preview:tryOn,starCount:collected.size})
+    openCharacter({...panel,shop,chat,preview:tryOn,starCount:collected.size,
+      sitting:player.action==='sit',perform(action,label) {
+        player.action=action==='sit'&&player.action==='sit' ? null : action
+        player.actionTime=2.6
+        player.facing=-player.yaw
+        sheet.close();report(player.action==='sit' ? '坐下来歇一会儿 · 移动即可起身' : label)
+      }})
   }
   let spin=-.37, sample, drag
   function paintTown() {
@@ -423,6 +430,7 @@ export function start(sky,fail) {
     }
     const d=hypot(dx,dz),speed=dashTime>0 ? 12.6 : goal ? 6.7 : 5.21*min(d,1)
     const moving=d>.072
+    if(p.action && (moving||velocity||dashTime>0||(p.action!=='sit'&&(p.actionTime-=dt)<=0)))p.action=null
     const step=moving ? min(goal ? d : Infinity,speed*dt) : 0
     if(moving) {
       p.x+=dx*step/d;p.z+=dz*step/d
@@ -483,7 +491,7 @@ export function start(sky,fail) {
         }
       }
     }
-    return moving || held.size || p.y || cooldown>0 || look || joy!=null || path.length
+    return (p.action&&p.action!=='sit') || people.some(friend=>friend.cheer>0) || moving || held.size || p.y || cooldown>0 || look || joy!=null || path.length
   }
   function hud() {
     const unit=(inside ? 18 : 9)*map.clientWidth/320

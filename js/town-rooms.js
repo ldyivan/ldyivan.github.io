@@ -39,7 +39,12 @@ export const furnishings=[
   {...item('starlamp',-4.62,-1.86,1.19,1.19),name:'星穗落地灯',area:'书架旁',price:1},
   {...item('sofa',4.24,-1.61,2.69,1.45),name:'云朵沙发',area:'展示柜前',price:2},
   {...item('blossom',-4.11,1.56,1.44,1.44),name:'春樱盆栽',area:'左窗下',price:2},
-  {...item('scope',4.06,1.68,1.88,1.62),name:'黄铜望远镜',area:'右窗下',price:3}
+  {...item('scope',4.06,1.68,1.88,1.62),name:'黄铜望远镜',area:'右窗下',price:3},
+  {...item('bed',-4.42,.02,2.36,3.81),name:'松林软床',area:'绣金双枕',price:3},
+  {...item('tea',2.04,.02,2.28,1.24),name:'午茶餐桌',area:'双人茶具',price:2},
+  {...item('books',-3.44,3.13,3.58,.97),name:'胡桃书柜',area:'彩色精装本',price:3},
+  {...item('aquarium',2.17,3.3,2.02,1.02),name:'珊瑚鱼缸',area:'金鱼与海草',price:2},
+  {...item('hearth',3.53,-1.72,3.58,1.42),name:'暖冬壁炉',area:'壁灯与山景画',price:4}
 ]
 
 const {sin,cos,PI}=Math
@@ -129,10 +134,18 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
         for(const k of sides) box([0xc58057,0xd38e5b,0xc98358,0xd39266][(j+(k+1))%4],(seam+k*W)/2,-.03,row,W-seam*k-.014,.06,D/10-.013)
       }
     }
+    paint(10);box(gold,0,.03,D-.6,2.4,.025,.75)
+    for(const k of sides) face(wood,[0,.048,5.08],[k*.53,.048,4.65],[0,.048,4.86])
+    paint(0)
+    box(oak,0,6.48,0,W*2,.16,D*2)
+    for(let j=-2;j<=2;j++)box(wood,j*2.56,6.3,0,.22,.24,D*2)
+  })
+  function runner(tint) {
+    place()
     paint(10)
     // Layered woven runner with a brass star and stitched edge.
-    for(const [y,w,d,tint] of [[.004,4.2,8.76,wood],[.009,4,8.62,accent],[.014,3.67,8.24,gold],[.019,3.55,8.13,accent]])
-      face(tint,[-w/2,y,d/2],[w/2,y,d/2],[w/2,y,-d/2],[-w/2,y,-d/2])
+    for(const [y,w,d,color] of [[.004,4.2,8.76,wood],[.009,4,8.62,tint],[.014,3.67,8.24,gold],[.019,3.55,8.13,tint]])
+      face(color,[-w/2,y,d/2],[w/2,y,d/2],[w/2,y,-d/2],[-w/2,y,-d/2])
     for(const k of sides) for(let j=-6;j<=6;j++) {
       const x=k*1.57,z=j*.61
       face(ivory,[x,.022,z-.12],[x+.067,.022,z],[x,.022,z+.12],[x-.067,.022,z])
@@ -142,15 +155,25 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
       const tip=[0,.029,i%2 ? .83 : 1.31]
       face(gold,[-.22,.029,.44],[0,.029,.21],tip);face(ivory,[0,.029,.21],[.22,.029,.44],tip)
     }
-    place();disc(gold,0,.023,.12,.24);box(gold,0,.03,D-.6,2.4,.025,.75)
-    for(const k of sides) face(wood,[0,.048,5.08],[k*.53,.048,4.65],[0,.048,4.86])
+    place();disc(gold,0,.023,.12,.24)
     paint(0)
-    box(oak,0,6.48,0,W*2,.16,D*2)
-    for(let j=-2;j<=2;j++)box(wood,j*2.56,6.3,0,.22,.24,D*2)
-  })
+  }
+  const rugs=(key==='nest' ? [accent,berry,blue] : [accent]).map(tint=>range(()=>runner(tint)))
+  function picture(night,x) {
+    box(wood,x,3.26,.14,2.34,1.79,.19);box(gold,x,3.26,.25,2.18,1.63,.047)
+    box(night?blue:0xfba076,x,3.26,.28,2.04,1.5,.04)
+    ball(ivory,x+.43,3.58,.31,.245,.245,.025,14)
+    if(night)for(let j=0;j<6;j++)jewel(x-.79+.17*j,3.6+.19*sin(j*4),.34,.069)
+    face(night?ink:green,[x-1,2.54,.32],[x-.45,3.51,.32],[x+.6,2.54,.32])
+    face(night?0x7953ab:0x6baa84,[x-.31,2.54,.34],[x+.56,3.21,.34],[x+1,2.54,.34])
+  }
   // Only the walls between the lens and the player lift away, even mid-turn.
-  const walls=[[0,-1],[1,0],[0,1],[-1,0]].map(([nx,nz],i)=>({nx,nz,limit:nx ? W : D,
-    ...range(()=>{place(nx*W,0,nz*D,-i*PI/2);wallPanel(i,nx ? D : W)})}))
+  const walls=[[0,-1],[1,0],[0,1],[-1,0]].map(([nx,nz],i)=>{
+    place(nx*W,0,nz*D,-i*PI/2)
+    const wall={nx,nz,limit:nx ? W : D,...range(()=>wallPanel(i,nx ? D : W))}
+    if(key==='nest'&&nx)wall.pictures=[false,true].map(night=>range(()=>picture(night,-nx*1.54)))
+    return wall
+  })
   function table(w,d,h) {
     for(const a of sides) for(const b of sides) pillar(wood,a*(w/2-.16),0,b*(d/2-.14),.11,h,.074,8)
     box(wood,0,h-.12,0,w,.14,d);box(honey,0,h-.04,0,w+.05,.08,d+.05)
@@ -226,6 +249,23 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
         ball(0xffcedc,u-.11,h+.18,z+.1,.39,.32,.45,7)
         jewel(u,h,z+.53,.12,ivory)
       }
+    }
+    if(type==='aquarium') {
+      table(w,d,.91)
+      box(0x26799a,0,1.52,-.36,1.88,1.15,.12)
+      box(0xf9d186,0,.99,0,1.84,.14,.85)
+      for(const k of sides) {
+        for(const j of sides)pillar(gold,k*.91,.96,j*.41,.05,1.13)
+        const y=1.55+.19*k
+        ball(k>0?0xff9043:ivory,k*.34,y,0,.29,.155,.107)
+        face(berry,[k*.53,y,0],[k*.79,y-.19,0],[k*.79,y+.21,0])
+        ball(ink,k*.19,y+.048,.103,.036)
+        for(let i=0;i<3;i++) {
+          ball(glass,k*(.09+.05*sin(i)),y+.1+.093*i,.12,.035)
+          loft(green,[[k*.72,1,i*.12,0],[k*(.66+i*.04),1.21,i*.12,.08,.05],[k*(.56+i*.1),1.4+.19*i,i*.12,0]],6)
+        }
+      }
+      box(wood,0,2.14,0,w,.14,d);box(glass,0,2.04,0,w-.08,.047,d-.09)
     }
     if(type==='scope') {
       for(let i=0;i<3;i++) {
@@ -352,5 +392,5 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
     return part
   })
   place();paint(0)
-  return {base,walls,props}
+  return {base,walls,props,rugs}
 }

@@ -25,4 +25,20 @@
     <path d="m30 6 5-3 9 15-6 3ZM10 19l4-3 6 10-5 2Z" fill="#ffdb6e"/><path d="m18 17 11-6" stroke="#fff3bc"/>
     <circle cx="24" cy="24" r="4" fill="#ffe58e"/>
   </symbol>
+  <symbol id="bed" viewBox="0 0 48 48" stroke="#653e39" stroke-width="2" stroke-linejoin="round">
+    <path d="M7 34V8h34v26Z" fill="#cb8354"/><rect x="10" y="12" width="28" height="11" rx="5" fill="#fff6ce"/>
+    <path d="M7 20h34l4 17H3Z" fill="#42b49f"/><path d="M11 21 9 36m29-15 2 15" stroke="#ffda69"/><path d="M4 42V32h40v10h-5v-5H9v5Z" fill="#cd8156"/>
+  </symbol>
+  <symbol id="tea" viewBox="0 0 48 48" stroke="#704034" stroke-width="2" stroke-linejoin="round">
+    <path d="M9 25v17h5l2-17m16 0 2 17h5V25" fill="#b26447"/><ellipse cx="24" cy="24" rx="21" ry="8" fill="#ffbd69"/><path d="M19 12 9 9l6 10q2 7 13 4 7-4 3-10 9-4 4 6" fill="#41b9af"/><path d="M15 12q9-12 17 0Z" fill="#ffdc72"/>
+  </symbol>
+  <symbol id="books" viewBox="0 0 48 48" stroke="#663342" stroke-width="2" stroke-linejoin="round">
+    <path d="M6 43V6h36v37Z" fill="#ae6643"/><path d="M10 10h28v12H10zm0 16h28v12H10Z" fill="#293455"/><path d="M15 10v11m7-11v11m1 5v11m7-11v11" stroke="#ffd17f" stroke-width="6"/><path d="m29 10 4 11m-18 5v11" stroke="#6acfbf" stroke-width="6"/><path d="M3 5h42v4H3Z" fill="#e9a05c"/>
+  </symbol>
+  <symbol id="aquarium" viewBox="0 0 48 48" stroke="#28405d" stroke-width="2" stroke-linejoin="round">
+    <path d="M6 11h36v26H6Z" fill="#61d1df"/><path d="M17 23 10 17v12l7-5q8 11 18-1-8-11-18 0Z" fill="#ff9a40"/><circle cx="29" cy="22" r="1"/><path d="M4 6h40v6H4zm0 29h40v6H4Z" fill="#c58555"/><circle cx="36" cy="17" r="2" fill="#fff" stroke="none"/>
+  </symbol>
+  <symbol id="hearth" viewBox="0 0 48 48" stroke="#67373b" stroke-width="2" stroke-linejoin="round">
+    <path d="M6 11h36v31H6Z" fill="#d46c45"/><path d="M14 41V25a10 10 0 0 1 20 0v16Z" fill="#3a2949"/><path d="M3 6h42v7H3zm0 32h42v5H3Z" fill="#ffc76d"/><path d="M22 37q-9-4 1-17l2 9 4-4q5 11-7 12Z" fill="#ffdc65" stroke="#ea7039"/>
+  </symbol>
 </svg>

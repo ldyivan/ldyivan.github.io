@@ -1,4 +1,4 @@
-import { wardrobe } from './town-art.js'
+import { wardrobe, outfit, owns, outfitKey } from './town-wardrobe.js'
 import { exchanges } from './town-keepsakes.js'
 
 // The original hand-painted tokens stay in gear.svg. New pieces use the model atlas.
@@ -29,26 +29,26 @@ export function itemIcon(id,sprite='gear') {
   return svg
 }
 
-export function createShop({body,show,element,button,preview,character}) {
-  const key=`sprout:${document.body.dataset.root}:town-outfit`
-  const outfit={hat:'base',wings:'base',coat:'base'}
-  const owns=id=>id==='base'||window.sproutWallet?.owns(id)
-  try {
-    const saved=JSON.parse(localStorage.getItem(key))
-    for(const [slot,items] of Object.entries(wardrobe)) {
-      const id=saved?.[slot]
-      if(items.some(([item])=>item===id)&&owns(id)) outfit[slot]=id
-    }
-  } catch (_) { /* A blocked or damaged save must not prevent entering town. */ }
+const looks=[
+  ['白帆远航','skipper','koi','mariner'],['春日花房','straw','fern','apron'],
+  ['樱花来信','bunny','sakura','petal'],['初雪旅人','frost','crystal','fleece'],
+  ['午夜舞会','silk','bat','moon'],['草莓茶会','chef','dawn','berry'],
+  ['发条仪仗','crown','brass','parade'],['雨后森林','toadstool','kite','rain'],
+  ['翡翠游侠','sprout','lagoon','mantle']
+].map(([name,hat,wings,coat])=>({name,pieces:{hat,wings,coat}}))
 
-  // Only checkout spends star sand. Both views use this same saved outfit.
+export function createShop({body,show,element,button,preview,character}) {
+  function putOn(pieces,name) {
+    if(!Object.values(pieces).every(owns))return '尚未拥有这套装备。'
+    Object.assign(outfit,pieces)
+    window.dispatchEvent(new Event('sprout:outfit'))
+    try {localStorage.setItem(outfitKey(),JSON.stringify(outfit))}
+    catch (_) {return '已换装，穿搭暂时无法保存。'}
+    return `已穿戴${name}。`
+  }
   function wear(slot,id) {
     const item=wardrobe[slot]?.find(([key])=>key===id)
-    if(!item || !owns(id))return '尚未拥有这件装备。'
-    outfit[slot]=id
-    try {localStorage.setItem(key,JSON.stringify(outfit))}
-    catch (_) {return '已换装，穿搭暂时无法保存。'}
-    return `已穿戴${item[1]}。`
+    return item ? putOn({[slot]:id},item[1]) : '没有这件装备。'
   }
 
   function open() {
@@ -67,21 +67,48 @@ export function createShop({body,show,element,button,preview,character}) {
     for(const [type,label] of Object.entries(labels)) {
       tabs.append(button(label,()=>select(type)))
     }
-    function select(type) {
+    tabs.append(button('套装',()=>select('set')))
+    function select(type,id=outfit[type]) {
       slot=type
-      selected=wardrobe[slot].find(([id])=>id===outfit[slot])
-      Array.from(tabs.children).forEach((tab,i)=>tab.setAttribute('aria-pressed',Object.keys(labels)[i]===slot))
+      Array.from(tabs.children).forEach((tab,i)=>tab.setAttribute('aria-pressed',[...Object.keys(labels),'set'][i]===slot))
       cards.replaceChildren()
-      for(const item of wardrobe[slot]) {
-        const card=button('',()=>{selected=item;refresh()})
-        card.append(itemIcon(`${slot}-${item[0]}`),element('strong',item[1]),element('small'))
-        cards.append(card)
+      if(slot==='set') {
+        selected=looks.find(worn)||looks[0]
+        for(const look of looks) {
+          const card=button('',()=>{selected=look;refresh()})
+          const row=element('span',null,'look-icons')
+          for(const [part,key] of Object.entries(look.pieces))row.append(itemIcon(`${part}-${key}`))
+          card.append(row,element('strong',look.name),element('small'));cards.append(card)
+        }
+      } else {
+        selected=wardrobe[slot].find(([key])=>key===id)
+        for(const item of wardrobe[slot]) {
+          const card=button('',()=>{selected=item;refresh()})
+          card.append(itemIcon(`${slot}-${item[0]}`),element('strong',item[1]),element('small'))
+          cards.append(card)
+        }
       }
       refresh()
       const current=cards.querySelector('[aria-pressed=true]')
       cards.scrollTop=current.offsetTop-cards.offsetTop-8
     }
+    function worn(look) {return Object.entries(look.pieces).every(([part,id])=>outfit[part]===id)}
+    function missing(look) {return Object.entries(look.pieces).filter(([,id])=>!owns(id))}
+    function pieceName([part,id]) {return wardrobe[part].find(([key])=>key===id)[1]}
     function refresh(message) {
+      if(slot==='set') {
+        const active=worn(selected),next=missing(selected)[0]
+        looks.forEach((look,i)=>{
+          const card=cards.children[i]
+          card.setAttribute('aria-pressed',String(look===selected))
+          card.lastChild.textContent=worn(look) ? '✓ 穿戴中' : `拥有 ${3-missing(look).length} / 3`
+        })
+        action.disabled=active
+        action.textContent=active ? '已穿戴' : next ? `查看缺少的单品 · ${pieceName(next)}` : '穿戴整套'
+        model.setAttribute('aria-label',`${active?'穿戴':'试穿'}：${selected.name}`)
+        hint.textContent=message||Object.entries(selected.pieces).map(pieceName).join(' · ')
+        preview(selected.pieces);return
+      }
       const wallet=window.sproutWallet,coins=wallet?.balance()??0
       const [id,name,price]=selected,active=id===outfit[slot],owned=owns(id)
       balance.textContent=`✦ 星砂 ${coins}`
@@ -98,6 +125,11 @@ export function createShop({body,show,element,button,preview,character}) {
       preview({...outfit,[slot]:id})
     }
     function equip() {
+      if(slot==='set') {
+        const next=missing(selected)[0]
+        if(next)return select(...next)
+        refresh(putOn(selected.pieces,selected.name));return
+      }
       const [id,,price]=selected
       if(outfit[slot]===id)return
       if(!owns(id)&&!window.sproutWallet?.buy(id,price)) {
