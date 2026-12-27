@@ -140,6 +140,7 @@
       <span>吖远zzyの博客</span>
     </a>
     <nav class="port-menu" id="site-menu" aria-label="站点导航">
+  <div class="menu-heading" aria-hidden="true"><img src="/sky/compass.svg" width="28" height="28" alt>快捷菜单</div>
   
     <a data-menu="home" href="/" aria-current="page">
       
@@ -244,12 +245,40 @@
   
     <main>
 
+
 <div class="panorama" id="start">
   <div class="horizon" aria-hidden="true"></div>
+  <div class="airway" aria-hidden="true">
+    <div class="sun-disc"></div><div class="starfield"></div>
+    <div class="cloud-bank"></div><div class="cloud-bank near-cloud"></div>
+    <svg class="sky-mail" viewbox="0 0 180 122" fill="none">
+      <path d="M2 119C92 97 101 45 57 54S87 119 140 29" stroke="#fff8ca" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 7"/>
+      <g stroke="#235476" stroke-width="1.6" stroke-linejoin="round">
+        <path d="m118 16 56-13-19 40-11-17Z" fill="#fff9e7"/><path d="m174 3-36 20 2 17 6-13Z" fill="#78bdca"/>
+        <path d="m140 40 6-13 4 7Z" fill="#277482"/><path d="m126 14 8 4 8-2" stroke="#f87554" stroke-width="3"/>
+      </g>
+    </svg>
+  </div>
   <section class="front" aria-labelledby="lead-title">
     <div class="front-art">
       <img class="far-island" src="/sky/cape.webp" alt>
-      <img class="mill-art" src="/sky/mill.webp" fetchpriority="high" alt width="560" height="560">
+      <div class="windmill" aria-hidden="true">
+        <img class="mill-art" src="/sky/mill-base.webp" fetchpriority="high" alt width="896" height="896">
+        <svg class="rotor" viewbox="-150 -150 300 300">
+          <defs>
+            <g id="mill-sail" stroke-linejoin="round">
+              <path d="M32 0V-16L131-30V0Z" fill="#fff2ce" stroke="#a05239" stroke-width="3"/>
+              <path d="M0 0h136" stroke="#613841" stroke-width="7" stroke-linecap="round"/>
+              <path d="M34-2v-14m16 14v-16m16 16v-19m16 19v-21m16 21v-23m32 23v-27" stroke="#ae6246" stroke-width="2"/>
+              <path d="M114-2v-25" stroke="#d74e44" stroke-width="6"/>
+            </g>
+          </defs>
+          <g class="sails"><use href="#mill-sail"/><use href="#mill-sail" transform="rotate(90)"/><use href="#mill-sail" transform="rotate(180)"/><use href="#mill-sail" transform="rotate(270)"/></g>
+          <circle r="13" fill="#72434a"/><circle r="9" fill="#ffcd64"/><circle cx="-2" cy="-3" r="4" fill="#fff0ae"/>
+        </svg>
+        <span class="waterfall"></span><span class="hearth-light"></span>
+        <span class="orchard-petals"><b></b><b></b><b></b><b></b><b></b></span>
+      </div>
       <button class="messenger" aria-label="让小芽推荐一篇文章" title="让小芽推荐一篇文章" hidden><img src="/sky/courier.webp" alt width="324" height="324"></button>
       <i></i><i></i><i></i>
     </div>
@@ -264,12 +293,29 @@
       </button>
       <div class="front-actions" aria-label="主菜单">
         <button class="explore" hidden aria-controls="sky" aria-haspopup="dialog"><img src="/sky/compass.svg" alt width="32" height="32"><span>开始冒险</span><kbd>Enter</kbd></button>
-        <a href="#journal"><svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>风铃图书馆<small>71 篇</small></a>
-        <button class="route-key" hidden aria-haspopup="dialog"><svg aria-hidden="true"><use href="/sky/ui.svg#list"/></svg>小镇地图<small>自动寻路</small></button>
+        <a href="#journal"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#journal"/></svg>风铃图书馆<small>71 篇</small></a>
+        <button class="route-key" hidden aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#atlas"/></svg>小镇地图</button>
+        <a class="nest-key" href="#nest" hidden aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#town"/></svg>我的小屋</a>
       </div>
-      <div class="travel-record" hidden><img src="/sky/star.svg" width="21" height="21" alt="星星"><span data-stars></span><span data-level></span><span data-count></span><span data-wallet></span></div>
+      <div class="travel-record" hidden>
+        <span><img src="/sky/star.svg" width="22" height="22" alt="星星"><span data-stars></span></span>
+        <span><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#sprig"/></svg><span data-level></span></span>
+        <span><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#stamp"/></svg><span data-count></span></span>
+        <span><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#sand"/></svg><span data-wallet></span></span>
+      </div>
     </div>
   </section>
+  <div class="news-dock">
+    
+      <a class="town-letter" href="/2026/11/15/Agent-error-406/">
+        <svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#stamp"/></svg>
+        <span>最新来信 <time datetime="2026-11-15">11.15</time></span>
+        <strong>调用第三方大模型api接口被一个406报错卡了半天，最后发现是Accept头的顺序问题</strong>
+        <svg class="letter-arrow" aria-hidden="true"><use href="/sky/ui.svg#next"/></svg>
+      </a>
+    
+    <a class="browse-key" href="#journal">浏览文章<svg aria-hidden="true"><use href="/sky/ui.svg#next"/></svg></a>
+  </div>
 </div>
 
 <dialog class="sky" id="sky" aria-label="星芽小镇" data-css="/css/town.css">
@@ -300,22 +346,59 @@
     <div class="town-hint"><span>WASD 移动　拖动转向　点击路牌寻路</span><span>左手移动 · 右手转向 · 点路牌寻路</span></div>
   </div>
   <div class="town-tools">
-    <button class="town-read" aria-haspopup="dialog"><svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>文章</button>
+    <button class="town-read" aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#journal"/></svg>文章</button>
     <button class="town-time" aria-label="切换昼夜"><svg><use class="moon" href="/sky/ui.svg#moon"/><use class="sun" href="/sky/ui.svg#sun"/></svg></button>
     <button class="help-key" aria-label="玩法说明" aria-haspopup="dialog">?</button>
   </div>
   <button class="return-blog play-key"><svg aria-hidden="true"><use href="/sky/ui.svg#prev"/></svg>主菜单</button>
   <div class="town-storefront">
-    <button class="town-shop" aria-haspopup="dialog">商店<small data-wallet></small></button>
-    <button class="town-weather" aria-haspopup="dialog">天气<small>切换</small></button>
+    <button class="town-character" aria-haspopup="dialog" aria-label="角色与背包 (B)" title="角色与背包 (B)"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#bag"/></svg><span>角色<small data-worn-title="背包">背包</small></span></button>
+    <button class="town-shop" aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/gear.svg#store"/></svg><span>商店<small data-wallet></small></span></button>
+    <button class="town-weather" aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#weather"/></svg><span>天气<small>切换</small></span></button>
   </div>
+  <button class="town-chat" aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#chat"/></svg>广场频道</button>
 </dialog>
 <dialog class="game-dialog" id="town-sheet" aria-labelledby="town-title">
-  <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
-  <div class="sheet-crest">星芽小镇</div>
-  <h2 id="town-title"></h2>
+  <header class="window-head">
+    <svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#journal"/></svg>
+    <h2 id="town-title"></h2>
+    <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  </header>
   <div class="sheet-body"></div>
+  <template id="character-profile">
+    <div class="character">
+      <section class="character-pass" aria-label="角色信息">
+        <div class="character-mirror">
+          <canvas class="shop-model" role="img"></canvas>
+          <span>左右拖动转身</span>
+        </div>
+        <div class="character-stats">
+          <div class="character-name"><strong data-worn-title></strong><b data-level></b></div>
+          <div class="character-progress">
+            <span data-count></span>
+            <div class="level-track" aria-hidden="true"><i></i></div>
+            <span data-next></span>
+          </div>
+          <div class="character-loot">
+            <span><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#sand"/></svg><span data-wallet></span></span>
+            <span><img src="/sky/star.svg" width="20" height="20" alt="星星"><span data-found></span></span>
+          </div>
+        </div>
+      </section>
+      <div class="shop-tabs" role="group" aria-label="背包分类">
+        <button data-pocket="gear">装备背包</button>
+        <button data-pocket="titles">成就称号</button>
+        <button data-pocket="gifts">纪念品</button>
+      </div>
+      <div class="character-pocket">
+        <div class="pocket-head"><b></b><button></button></div>
+        <div class="pocket-items"></div>
+        <div class="pocket-hint" role="status"></div>
+      </div>
+    </div>
+  </template>
   <template id="guide">
+    <p>点「角色」或按 B 打开背包，免费换穿已有装备、佩戴阅读成就称号，或看看朋友送的纪念品。</p>
     <p>左下摇杆移动，拖动画面转向；右下可冲刺和跳跃。也可以点地面走过去。</p>
     <p>键盘用 WASD 或方向键移动，Q / E 转向，Shift 冲刺，空格跳跃，F 互动，M 打开地图。</p>
     <p>点路牌或在地图上选地点，小芽会自动带路。想直接阅读，点右上角的「文章」。</p>
@@ -323,7 +406,8 @@
     <p>和居民一起读今天的推荐，读到文末可得 1 星砂，每天一次。点亮书页上的星星，就能在博客收藏和小镇长椅上重读。</p>
     <p>地图里的「拾光道具」可以带路。去集市翻新刊、在井边捞一篇未读文章，或转动图书馆的地球仪挑选主题。</p>
     <p>沿金色门垫走进风铃图书馆、星砂服装店和居民小屋。走到书桌、试衣镜或炉火旁，点提示或按 F 互动。走到门口、点「回到街道」或按 Esc 出门。</p>
-    <p>在图书馆翻开文章，找到段落间的宝箱。合上书就能继续逛小镇。阅读手帐里可以查看每日任务和阅读成就。</p>
+    <p>在地图选「我的小屋」。左边的书架收着读完的文章，右边的展示柜可以摆放知己赠礼。走近中间的木匠桌，用星砂兑换家具。</p>
+    <p>在图书馆翻开文章，找到段落间的宝箱。合上书就能继续逛小镇。小芽手账里可以查看每日任务和阅读成就。</p>
     <p>开宝箱或结交朋友获得星砂，去商店试穿帽子、翅膀和服装。左右拖动试衣镜可转身。天气面板可以切换晴雨、晚霞和萤火虫。</p>
     <p>沿途拾取五颗星，点亮灯塔，唤醒星灵。点左上角的星星可自动追踪。读到文末获得印章，每三篇升一级。</p>
     <button class="play-key sound-toggle"></button>
@@ -333,7 +417,7 @@
 <div class="journal-layout" id="journal">
   <section class="journal">
     <div class="journal-heading">
-      <h2 class="list-heading"><svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>风铃图书馆 <small>71 篇</small></h2>
+      <h2 class="list-heading"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#journal"/></svg>风铃图书馆 <small>71 篇</small></h2>
       <a class="play-key" href="#start">返回主菜单</a>
       <div class="passport" hidden>
         <b data-level></b>
@@ -816,8 +900,11 @@
 
 
   <dialog class="game-dialog" id="search-popup" aria-labelledby="search-title" data-path="/search.xml">
-  <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
-  <h2 id="search-title">搜索文章</h2>
+  <header class="window-head">
+    <svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#atlas"/></svg>
+    <h2 id="search-title">搜索文章</h2>
+    <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  </header>
   <form class="search-form" role="search">
     <input type="search" aria-label="搜索关键词" placeholder="搜索文章..." required autofocus>
     <button class="play-key">搜索</button>
@@ -830,7 +917,7 @@
 
 <div class="quick-actions" role="group" aria-label="快捷工具">
   
-    <button class="tool-key back-to-top" aria-label="返回顶部" hidden>↑</button>
+    <button class="tool-key back-to-top" aria-label="返回顶部" hidden><svg aria-hidden="true"><use href="/sky/ui.svg#up"/></svg></button>
   
   
 </div>

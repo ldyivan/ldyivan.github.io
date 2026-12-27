@@ -86,7 +86,7 @@ export function createWeather({sky,sheet,body,show,element,button,wake}) {
   sync()
 
   function open() {
-    show('小镇天气')
+    show('小镇天气','weather')
     const grid=element('div','','weather-options')
     for(const [id,name] of Object.entries(names)) {
       const choice=button(name,()=>{

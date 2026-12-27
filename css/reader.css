@@ -56,6 +56,9 @@
 .article-content .code-box pre::before { display:none; }
 .article-content .code-box pre code { color:inherit; padding:0; margin:0; font-size:inherit; }
 @media(max-width:860px) {
+  .article-inner > .finish-log { justify-content:center; margin-block:24px 16px; padding-top:16px; }
+  .article-inner > .finish-log :is(.finish-level,.play-key) { display:none; }
+  .article-inner > .finish-log img { width:24px; height:24px; }
   .quick-actions.reading-dock {
     bottom:calc(12px + env(safe-area-inset-bottom)); right:max(10px,env(safe-area-inset-right));
     display:flex; align-items:center; gap:3px; padding:5px; max-width:calc(100vw - 20px);

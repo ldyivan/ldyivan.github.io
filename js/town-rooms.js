@@ -23,12 +23,26 @@ export const rooms={
     furniture:[item('hearth',0,-4.69,3.45,1.34),item('books',-3.87,-4.84,3.44,.86),
       item('bed',4.16,-2.6,2.32,3.78),item('tea',-3.31,.29,2.32,1.34),item('seat',-3.31,1.67,2.45,.6),
       item('fern',4.53,2.58,1.08,1.08),item('fern',-4.89,3.78,1.08,1.08)]
+  },
+  nest:{
+    accent:0x227579, wall:0xffe4b1,
+    focus:{x:0,z:-2.14,name:'木匠桌',topic:'布置小屋',action:'decorate'},
+    furniture:[item('desk',0,-3.54,2.93,1.21),item('shelf',-3.82,-4.8,3.44,.86),
+      item('cabinet',3.82,-4.68,3.37,1.1),item('fern',-4.97,4.53,1.02,1.02),item('fern',4.97,4.53,1.02,1.02)]
   }
 }
 
+// Each purchase has one spot. Collision, inset map and rendering share its footprint.
+export const furnishings=[
+  {...item('starlamp',-4.62,-1.86,1.19,1.19),name:'星穗落地灯',area:'书架旁',price:1},
+  {...item('sofa',4.24,-1.61,2.69,1.45),name:'云朵沙发',area:'展示柜前',price:2},
+  {...item('blossom',-4.11,1.56,1.44,1.44),name:'春樱盆栽',area:'左窗下',price:2},
+  {...item('scope',4.06,1.68,1.88,1.62),name:'黄铜望远镜',area:'右窗下',price:3}
+]
+
 const {sin,cos,PI}=Math
 const ink=0x3c2b41,wood=0x75404a,oak=0xb96949,honey=0xdf9454,gold=0xffc765,ivory=0xffefcb
-const glass=0x8ce1e9,green=0x2d8a75,blue=0x3a5897,berry=0xd24b67
+const glass=0x8ce1e9,mint=0x73ead0,green=0x2d8a75,blue=0x3a5897,berry=0xd24b67
 const dyes=[berry,blue,green,0xff9262,0x8b63ae,0x4caec4,0xf5cb76]
 
 export function roomArt(key,{models,face,place,disc,range,paint}) {
@@ -134,18 +148,18 @@ export function roomArt(key,{models,face,place,disc,range,paint}) {
     for(const a of sides) for(const b of sides) pillar(wood,a*(w/2-.16),0,b*(d/2-.14),.11,h,.074,8)
     box(wood,0,h-.12,0,w,.14,d);box(honey,0,h-.04,0,w+.05,.08,d+.05)
   }
-  function books() {
+  function spine(i,j) {
+    const x=(i-7)*.207,y=.17+j*.75,h=.39+((i*7+j*3)%11)*.023
+    box(dyes[(i*5+j*j)%7],x,y+.078+h/2,.079,.19,h,.55)
+    box(gold,x,y+h,.36,.158,.037,.023)
+  }
+  function books(empty) {
     box(ink,0,2,-.34,3.42,4,.14)
     for(const k of sides) box(wood,k*1.65,2,0,.14,4,.82)
     for(let j=0;j<=5;j++) {
       const y=.17+j*.75
       box(wood,0,y,0,3.42,.15,.86);box(honey,0,y+.053,.44,3.42,.05,.05)
-      if(j===5)break
-      for(let i=0;i<15;i++) {
-        const x=(i-7)*.207,h=.39+((i*7+j*3)%11)*.023
-        box(dyes[(i*5+j*j)%7],x,y+.078+h/2,.079,.19,h,.55)
-        box(gold,x,y+h,.36,.158,.037,.023)
-      }
+      if(!empty && j<5)for(let i=0;i<15;i++)spine(i,j)
     }
     box(oak,0,4,0,3.58,.15,.94);jewel(0,4.096,.45,.22,gold)
   }
@@ -163,7 +177,60 @@ export function roomArt(key,{models,face,place,disc,range,paint}) {
     }
   }
   function furnish({type,x,w,d}) {
-    if(type==='books') books()
+    if(type==='books'||type==='shelf')books(type==='shelf')
+    if(type==='cabinet') {
+      box(wood,0,1.8,-.46,w,3.6,.15)
+      box(0x255269,0,1.94,-.35,w-.13,3.14,.09)
+      for(const k of [-1,0,1])box(wood,k*1.62,1.84,0,.14,3.56,1.05)
+      for(const y of [.34,1.96,3.58]) {
+        box(oak,0,y,0,w+.15,.19,1.15);box(gold,0,y,.59,w+.16,.042,.035)
+      }
+      for(const k of sides)for(const y of [.46,2.08]) {
+        pillar(honey,k*.81,y,0,.51,.12,.46,12);pillar(ivory,k*.81,y+.1,0,.44,.048)
+        paint(4);box(gold,k*.81,y+1.37,0,.85,.06,.41);paint(0)
+      }
+      jewel(0,3.79,.36,.24,mint)
+    }
+    if(type==='starlamp') {
+      pillar(wood,0,0,0,.55,.18,.45);pillar(gold,0,.16,0,.13,2.44,.069)
+      for(const k of [-1,0,1]) {
+        const u=k*.43,h=2.61-Math.abs(k)*.44
+        rod(wood,[0,2.37,0],[u,h+.51,0],.056);rod(gold,[u,h+.5,0],[u,h,0],.029)
+        paint(4);jewel(u,h,0,k ? .24 : .4,0xffdc77);paint(0)
+        ball(gold,u,h-.35,0,.064)
+      }
+    }
+    if(type==='sofa') {
+      for(const k of sides)for(const m of sides) pillar(wood,k*1.01,0,m*.51,.097,.34)
+      box(green,0,.47,0,2.4,.47,1.28)
+      for(const k of [-1,0,1])ball(0x6bcabd,k*.73,1.08,-.49,.67,k ? .64 : .85,.34,12)
+      for(const k of sides) {
+        ball(0xb5ead4,k*.54,.75,.1,.65,.19,.61,12);ball(green,k*1.19,.79,0,.24,.42,.74,10)
+        ball(k>0 ? berry : honey,k*.65,1.07,-.09,.36,.33,.23);jewel(k*.65,1.07,.14,.117,ivory)
+      }
+    }
+    if(type==='blossom') {
+      pillar(blue,0,0,0,.4,.75,.64,10);pillar(gold,0,.64,0,.66,.12,.67,10)
+      rod(wood,[0,.68,0],[.15,2.6,0],.154,.056)
+      for(let j=0;j<10;j++) {
+        const u=.66*sin(j*2.4),z=.57*cos(j*2.4),h=1.84+j*.122
+        rod(wood,[0,1.14+j*.1,0],[u,h,z],.075,.035)
+        ball(j%2 ? 0xf887a0 : 0xfaa1c7,u,h,z,.56,.39,.54,8)
+        ball(0xffcedc,u-.11,h+.18,z+.1,.39,.32,.45,7)
+        jewel(u,h,z+.53,.12,ivory)
+      }
+    }
+    if(type==='scope') {
+      for(let i=0;i<3;i++) {
+        const a=i*PI*2/3
+        rod(oak,[.84*sin(a),.06,.84*cos(a)],[0,1.65,0],.088,.071)
+      }
+      ball(gold,0,1.64,0,.21)
+      const axis=t=>[t*.8,1.95+t*.55,-t*.37]
+      rod(wood,axis(-1.1),axis(-.42),.12,.18);rod(honey,axis(-.61),axis(.98),.2,.37)
+      for(const t of [-.65,0,.83])rod(gold,axis(t),axis(t+.18),.3+t*.13,.31+t*.13)
+      rod(glass,axis(1),axis(1.05),.32)
+    }
     if(type==='desk'||type==='reading') {
       table(w,d,1);lamp(.97,1.51,-.12)
       for(let i=0;i<4;i++) box(dyes[i],-.94,1.08+i*.137,sin(i)*.08,.51,.124,.66)
@@ -246,7 +313,43 @@ export function roomArt(key,{models,face,place,disc,range,paint}) {
     }
     if(type==='fern') fern(0,0,0)
   }
-  const props=furniture.map(item=>({...range(()=>{place(item.x,0,item.z,item.yaw);furnish(item)}),...item}))
+  const pieces=key==='nest' ? [...furniture,...furnishings] : furniture
+  const props=pieces.map(item=>{
+    place(item.x,0,item.z,item.yaw)
+    const part={...range(()=>furnish(item)),...item}
+    if(item.type==='shelf') {
+      // The spines are contiguous: one draw call even when all five rows are full.
+      const volumes=range(()=>{for(let j=0;j<5;j++)for(let i=0;i<15;i++)spine(i,j)})
+      part.volumes={...volumes,perBook:volumes.count/75}
+    }
+    if(item.type==='cabinet') {
+      part.gifts={
+        fox:range(()=>{
+          pillar(berry,-.81,2.23,0,.38,.18);pillar(gold,-.81,2.41,0,.34,.13,.17)
+          pillar(wood,-.81,2.54,0,.13,.31);ball(honey,-.81,2.94,0,.237);jewel(-.81,2.94,.24,.1,gold)
+        }),
+        rabbit:range(()=>{
+          box(ink,.81,2.72,0,.92,.96,.17);box(glass,.81,2.72,.1,.76,.58,.05)
+          for(let j=0;j<5;j++) {
+            for(const y of [2.33,3.11])box(ivory,.49+j*.16,y,.11,.093,.08,.028)
+            ball(0xff95af,.81+.146*sin(j*1.26),2.72+.146*cos(j*1.26),.16,.1)
+          }
+          ball(gold,.81,2.72,.21,.088)
+        }),
+        cat:range(()=>{
+          box(blue,-.81,1.12,0,.53,1.04,.12)
+          for(const k of sides)box(gold,-.81+k*.21,1.12,.076,.023,1.04,.03)
+          ball(gold,-.81,1.37,.19,.153);pillar(gold,-.81,1.01,.19,.233,.32,.121);ball(ivory,-.81,.98,.19,.085)
+        }),
+        bear:range(()=>{
+          ball(honey,.81,1.05,0,.454,.454,.11,18);ball(blue,.81,1.05,.056,.379,.379,.092,18)
+          ball(gold,.81,1.54,0,.102);jewel(.81,1.05,.16,.32,ivory)
+          face(berry,[.69,1.04,.19],[.97,1.38,.19],[.93,1.06,.19])
+        })
+      }
+    }
+    return part
+  })
   place();paint(0)
   return {base,walls,props}
 }

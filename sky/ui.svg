@@ -21,4 +21,49 @@
   <symbol id="comment-dollar" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-5 4v-4H3zM14 8h-3a1 1 0 0 0 0 2h2a1.5 1.5 0 0 1 0 3h-3m2-6v1m0 5v1"/></symbol>
   <symbol id="user-astronaut" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="M8 7h8v4H8zM5 21a7 5 0 0 1 14 0"/></symbol>
   <symbol id="pad" viewBox="0 0 24 24"><path d="M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5ZM6 11h4M8 9v4m7-1h0m3-2h0"/></symbol>
+  <!-- Painted tokens for the travel log and town controls. -->
+  <symbol id="journal" viewBox="0 0 32 32" fill="none" stroke="#573e38" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M5 24V7q0-4 4-4h17v25H9q-4 0-4-4Z" fill="#197877"/><path d="M26 22H9q-6 3 0 6h17" fill="#ffefbf"/>
+    <path d="M10 4v17M6 7v12" stroke="#86e1c4"/><path d="M17 23v7l3-2 3 2v-7" fill="#ee795b"/>
+    <path d="m18 5 2 5 5 2-5 2-2 6-2-6-5-2 5-2z" fill="#ffd268" stroke="#fff4c7"/>
+  </symbol>
+  <symbol id="sand" viewBox="0 0 32 32" stroke-linejoin="round" stroke-width="1.55" stroke="#69412b">
+    <path fill="#cf8251" d="M11 2h10l-1 6h-8z"/><path fill="#d5f7ef" d="M11 6h10v5l6 6q5 13-11 13T5 17l6-6z"/>
+    <path fill="#ffb339" stroke="none" d="M6 18q4-3 9 0t11-1q5 12-10 12T6 18"/><rect x="9" y="6" width="14" height="4" rx="2" fill="#ffd875"/>
+    <path d="m16 12 2 6 5 2-5 2-2 6-2-6-5-2 5-2Z" fill="#fff8d0" stroke="#df8b24"/><path d="m24 3 1.6 3.4 3.4 1.4-3.4 1.3L24 13l-1.4-3.9-3.1-1.3 3.1-1.4z" fill="#ffe981" stroke="#fff4ce"/>
+  </symbol>
+  <symbol id="stamp" viewBox="0 0 32 32" stroke="#643e33" stroke-width="1.6" stroke-linejoin="round">
+    <path fill="#af4045" d="M11 9 6 30l7-4 3 3 3-3 7 4-5-21z"/><path fill="#ffd06e" d="m16 2 4 2 5 1 1 5 2 4-3 4-1 4-5 1-3 2-4-2-5-1-1-4-2-4 2-4 1-5 5-1Z"/>
+    <circle cx="16" cy="13" r="8" fill="#dc6453" stroke="#fff3b2"/><path fill="#fff2b8" stroke="none" d="m16 6 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+  </symbol>
+  <symbol id="sprig" viewBox="0 0 32 32" stroke="#2b514a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 26Q18 10 5 11M15 23l9-14" fill="none"/><path fill="#72cf9e" d="M15 19Q3 21 2 9q12-1 13 10Z"/><path fill="#a5e171" d="M17 16Q15 3 30 3q-1 14-13 13Z"/>
+    <path d="m15 20 2.3 4 4.7.7-3.4 3.3.6 3-4.2-2-4.2 2 .6-3L8 24.7l4.7-.7Z" fill="#ffda73"/>
+  </symbol>
+  <symbol id="crown" viewBox="0 0 32 32" stroke="#71432e" stroke-width="1.6" stroke-linejoin="round">
+    <path fill="#ffca53" d="M2 7l8 7 6-11 6 11 8-7-4 18H6Z"/><path fill="#ffed9a" d="M6 21h20v5H6z"/><path fill="#45c5ba" d="m16 11 3.5 4.5L16 20l-3.5-4.5Z"/>
+    <g fill="#fff2b1"><circle cx="16" cy="4" r="2"/><circle cx="3" cy="8" r="2"/><circle cx="29" cy="8" r="2"/></g>
+  </symbol>
+  <symbol id="town" viewBox="0 0 32 32" stroke="#4d3940" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M5 14h22v14H5z" fill="#ffe7a5"/><path d="M22 4h4v9h-4z" fill="#da9757"/><path d="M2 15 16 3l14 12-3 3L16 9 5 18Z" fill="#f07456"/>
+    <path d="M12 28v-6a4 4 0 0 1 8 0v6Z" fill="#46a9a0"/><path d="M2 28h28" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="atlas" viewBox="0 0 32 32" stroke="#59413a" stroke-width="1.6" stroke-linejoin="round">
+    <path fill="#ffedb0" d="m2 7 10-4 9 4 9-4v22l-9 4-9-4-10 4z"/><path d="m12 4 9 4v20l-9-4Z" fill="#f2c474" stroke="none"/>
+    <path d="M5 22Q10 9 17 19t10-7" stroke="#218579" stroke-dasharray="3 2" stroke-width="2.6" fill="none"/><path d="M24 17q-11-13 0-14 11 1 0 14Z" fill="#f67860"/><circle cx="24" cy="9" r="1.8" fill="#ffefb4" stroke="none"/>
+  </symbol>
+  <symbol id="bag" viewBox="0 0 32 32" stroke="#523b38" stroke-width="1.7" stroke-linejoin="round">
+    <rect fill="#bf7951" x="10" y="2" width="12" height="10" rx="4"/><path d="M4 15Q3 6 9 6h14q6 0 5 9v10q0 4-4 4H8q-4 0-4-4Z" fill="#c57347"/>
+    <path fill="#39a197" d="M3 11q0-5 6-5h14q6 0 6 5v5l-13 5-13-5Z"/><path fill="#ffdc75" d="M12 15h8v8h-8z"/><path d="M14 18h4"/>
+  </symbol>
+  <symbol id="weather" viewBox="0 0 32 32" stroke="#314656" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <path stroke="#ffce6e" d="M13 1v3m0 18v3M1 13h3m18 0h3M5 5l2 2m12 12 2 2M5 21l2-2M19 7l2-2"/><circle cx="13" cy="13" r="7" fill="#ffcd5f" stroke="#fff1b8"/>
+    <path d="M11 27C3 26 5 17 12 18c1-9 13-10 14 0 6 0 6 9-1 9Z" fill="#d4f8ff"/><path d="M13 23h11" stroke="#85c8e3"/>
+  </symbol>
+  <symbol id="chat" viewBox="0 0 32 32" stroke="#263d50" stroke-width="1.7" stroke-linejoin="round">
+    <path fill="#ffce6a" d="M18 10h7q5 0 5 5v5q0 5-5 5v5l-7-5h-3q-5 0-5-5v-5q0-5 8-5Z"/>
+    <path fill="#afeada" d="M7 4h11q5 0 5 5v6q0 5-5 5h-5l-6 5v-5q-5 0-5-5V9q0-5 5-5Z"/><path d="M7 10h11M7 14h7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="check" viewBox="0 0 20 20"><path d="m4 10 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="m5 13 7-7 7 7m-7-6v13M4 3h16"/></symbol>
 </svg>

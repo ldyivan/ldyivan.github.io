@@ -9,23 +9,34 @@ html.in-town { overflow: hidden; }
   background: url('../sky/horizon.svg') center / cover, var(--sky); user-select: none; -webkit-user-select: none;
 }
 .sky::backdrop { background: #174469; }
-.sky:not(.live) .town-world, .sky:not(.live) .town-tools { display: none; }
+.sky:not(.live) :is(.town-world,.town-tools,.town-chat,.town-storefront) { display: none; }
 .town-loading { position:absolute; inset:0; display:grid; place-content:center; text-align:center; background:#102f54aa; }
 .town-loading img { margin: 0 auto 12px; }
 .town-loading p { max-width: 18em; }
 .return-blog { position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); }
 /* Reading works independently of the game controls. */
 .journal-heading, .entry-meta, .entry-tags { display: flex; align-items: center; flex-wrap: wrap; }
-.journal-heading { justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+.journal-heading { justify-content: space-between; gap: 12px; margin-bottom: 22px; padding: 0 0 15px; border-bottom: 1px dashed var(--border-color); }
+.journal-heading .play-key { order:1; font-size:14px; min-height:40px; padding-inline:17px; }
+.journal-heading .passport { padding:6px 10px; border-radius:20px; background:var(--tint); }
 .list-heading { font: 750 clamp(21px,2.15vw,28px)/1.4 var(--display); margin: 0; gap: 12px; }
 .list-heading svg { width: 26px; height: 26px; color: var(--accent); }
 .list-heading small { font: 500 14px system-ui; color: var(--muted); }
 .passport { font-weight: 600; color: var(--muted); font-size: 14px; gap: 10px; }
 .passport b { font: 700 17px Georgia,serif; color: var(--accent); }
-.level-track { background: var(--tint); height: 7px; width: 82px; border-radius: 5px; overflow: hidden; }
-.level-track i { display: block; height: 100%; background: #4db9a4; }
-.entry { display: flex; align-items: stretch; margin-bottom: 18px; transition: transform .2s, box-shadow .2s; }
-.entry:hover { transform: translateY(-3px); box-shadow: 0 8px 28px var(--shade); }
+.level-track { width: 82px; }
+.entry { display: flex; align-items: stretch; margin-bottom: 20px; transition: transform .22s, box-shadow .22s, border-color .22s; }
+.entry .postcard img { transition: transform .6s cubic-bezier(.2,.76,.2,1); }
+.entry .postcard::after { content:''; position:absolute; inset:0; transform:translateX(-130%); background:linear-gradient(115deg,transparent 22%,#fffc 45%,transparent 68%); opacity:.35; }
+.entry .post-link { background: linear-gradient(var(--accent),var(--accent)) no-repeat left bottom / 0 2px; transition:background-size .32s; }
+.entry .stamped { padding:1px 8px; border-radius:6px; background:var(--tint); }
+.entry:is(:hover,:focus-within) { border-color:var(--border-color); box-shadow: 0 8px 28px var(--shade); }
+.entry:is(:hover,:focus-within) .post-link { background-size:100% 2px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .entry:hover { transform:translateY(-3px); }
+  .entry:hover .postcard img { transform:scale(1.075); }
+  .entry:hover .postcard::after { transform:translateX(120%); transition:transform .7s ease-out; }
+}
 .postcard { position: relative; overflow: hidden; background: var(--sky); }
 .postcard { flex: none; width: 28%; min-height: 164px; }
 .postcard img { position: absolute; inset: 0; object-fit: cover; width: 100%; height: 100%; }

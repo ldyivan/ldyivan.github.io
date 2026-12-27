@@ -8,6 +8,10 @@
   --paper: #ffffff;
   --sea: #f3f8f8;
   --port-height: 73px;
+  --enamel: linear-gradient(115deg,#20656b,#163e56 78%);
+  --gilt: #f1c57a;
+  --folio: #fffcf3;
+  --hud-shadow: 0 0 0 2px #194255, 0 5px 0 #112f42, 0 16px 44px #081d3e55;
   --shade: #26466614;
   --tint: #e0f1ef;
   --accent: #0a706d;
@@ -17,6 +21,7 @@
 }
 html[data-theme="dark"] {
   color-scheme: dark;
+  --folio: #20354d;
   --ink: #edf6ff;
   --line: #3a516e;
   --muted: #b2c7df;
@@ -74,7 +79,8 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   background: var(--paper); border-bottom: 1px solid var(--line);
 }
 .port-bar, .port-menu, .port-brand, .port-tools, .port-menu a { display: flex; align-items: center; }
-.port-bar { min-height: 72px; width: min(94%, 1280px); margin: auto; justify-content: space-between; gap: 1.5vw; }
+.port-tools { gap: 8px; }
+.port-bar { position: relative; min-height: 72px; width: min(94%, 1280px); margin: auto; justify-content: space-between; gap: 1.5vw; }
 .port-brand { gap: 11px; min-width: 0; font: 800 clamp(19px, 1.7vw, 26px) var(--display); }
 .port-brand span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .port-brand img { flex-shrink: 0; transition: transform .2s; }
@@ -103,6 +109,37 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .menu-toggle, [data-theme="light"] .sun, [data-theme="dark"] .moon { display: none; }
 .dark-mode-toggle { background: var(--tint); }
 .quick-actions { position: fixed; bottom: 24px; right: 22px; display: grid; gap: 12px; z-index: 50; }
+/* Anchor to the centred bar: its edge is the edge of the menu key, even on wide screens. */
+.menu-heading { display: none; }
+.port-menu.open {
+  position: absolute; right: 0; top: 100%; display: grid; align-items: stretch;
+  width: min(308px, 100%); max-height: calc(100dvh - var(--port-height) - 22px - env(safe-area-inset-bottom));
+  overflow: auto; overscroll-behavior: contain; grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--folio); border: 2px solid var(--gilt); border-radius: 16px;
+  box-shadow: var(--hud-shadow); padding: 0 10px 12px; gap: 6px;
+  animation: pop .16s ease-out; transform-origin: calc(100% - 20px) 0;
+}
+.port-menu.open .menu-heading {
+  display: flex; align-items: center; justify-content: center; gap: 8px; grid-column: 1/-1;
+  margin: 0 -10px 5px; padding: 9px; border-bottom: 2px solid var(--gilt);
+  background: var(--enamel); color: #fff3ce; font: 800 18px/1.5 var(--display); letter-spacing: .08em;
+}
+.port-menu.open a {
+  min-height: 44px; justify-content: center; gap: 9px; padding: 6px; white-space: normal;
+  border-radius: 10px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 2px var(--line);
+}
+.port-menu.open a :is(svg,img,i) { display: block; flex: none; color: var(--accent); }
+.port-menu.open a:is(:hover,:focus-visible) { background: var(--tint); border-color: var(--accent); }
+.port-menu.open a[aria-current] { color: #5f3b18; background: #ffe3a2; border-color: #dfa857; box-shadow: 0 2px #cf9346; }
+.port-menu.open a[aria-current] :is(svg,i) { color: inherit; }
+.port-tools .tool-key:not(.keeper-key), .quick-actions:not(.reading-dock) .tool-key, .close-key {
+  color: #fff2c8; background: var(--enamel); border: 1px solid #ffefa6;
+  box-shadow: 0 2px 0 #13354c, 0 3px 8px #12374d33, inset 0 0 0 3px #173b5080, inset 0 0 0 4px #f4cf7f88;
+}
+.port-tools .menu-toggle[aria-expanded=true], .tool-key.active {
+  background: linear-gradient(#fff2bf,#f5bb60); color: #183f53; transform: none;
+}
+svg.relic { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: middle; flex: none; }
 /* Journal layout and the island keeper */
 .journal-layout {
   display: grid; grid-template-columns: minmax(0, 1fr) clamp(255px, 25vw, 306px);
@@ -183,16 +220,35 @@ html:has(.keeper-drawer[open]) { overflow:hidden; }
 /* Navigation buttons, game windows and search */
 .play-key { display: inline-flex; align-items: center; justify-content: center; padding: 8px 20px; min-height: 44px; border-radius: 28px; font-weight: 700; white-space: nowrap; }
 .play-key:hover { background: #166c6e; color: white; transform: translateY(-2px); }
-.game-dialog {
-  width: min(420px, 91vw); padding: 28px; max-height: 85vh; color: var(--ink);
-  background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
-  box-shadow: 0 15px 45px #142b4b45; overscroll-behavior: contain;
+.game-dialog, #quest-book {
+  width: min(440px, 92vw); max-width: none; max-height: 88dvh; margin: auto;
+  padding: clamp(18px, 4vw, 26px); color: var(--ink); background: var(--folio);
+  border: 2px solid var(--gilt); border-radius: 19px; box-shadow: var(--hud-shadow);
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; font-variant-numeric: tabular-nums;
 }
-.game-dialog::backdrop { background: #0e214987; }
-.game-dialog[open] { animation: pop .16s ease-out; }
+.game-dialog::backdrop, #quest-book::backdrop { background: #09203e99; backdrop-filter: blur(4px); }
+.game-dialog[open], #quest-book[open] { animation: pop .16s ease-out; }
 @keyframes pop { from { opacity: .2; transform: translateY(12px) scale(.97); } }
 .close-key { position: absolute; top: 16px; right: 16px; z-index: 2; font: 700 24px/1 system-ui; width: 34px; height: 34px; }
-.game-dialog h2 { font-size: 22px; line-height: 1.4; margin: 0 32px 16px 0; }
+.game-dialog h2 { font: 800 22px/1.4 var(--display); margin: 0 32px 16px 0; }
+/* The title and close control stay together while long inventories scroll. */
+#town-sheet, #quest-book, #search-popup {
+  --frame-pad: clamp(12px,4vw,22px); padding: 0 var(--frame-pad) var(--frame-pad);
+  scroll-padding-top: 76px;
+}
+.window-head {
+  display: flex; align-items: center; gap: 10px; position: sticky; z-index: 3; top: 0;
+  padding: 10px var(--frame-pad); margin: 0 calc(-1 * var(--frame-pad)) var(--frame-pad);
+  color: #fff6d6; background: var(--enamel); border-bottom: 2px solid var(--gilt);
+  box-shadow: inset 0 2px #ffffff24, 0 3px 8px #142c461c;
+}
+.window-head > svg.relic { width: 32px; height: 32px; filter: drop-shadow(0 2px 1px #0c243966); }
+.window-head h2 { flex: 1; min-width: 0; margin: 0; color: inherit; font: 800 clamp(18px,5vw,22px)/1.4 var(--display); }
+.window-head .close-key { position: static; width: 38px; height: 38px; background: #143448; color: #fff1bf; }
+.window-head .close-key:hover { background: #8b4033; }
+.level-track { position: relative; overflow: hidden; height: 9px; border-radius: 6px; background: #153e52; border: 1px solid #2d5263; }
+.level-track i { display: block; height: 100%; background: linear-gradient(#abf5c3,#34bdaa); transition: width .25s; }
+.level-track::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 2px),#153e52 calc(33.33% - 2px) 33.33%); }
 .game-dialog p { font-size: 15px; line-height: 1.8; color: var(--muted); }
 #search-popup { width: min(580px, 92vw); }
 .search-form { display: flex; gap: 10px; margin-bottom: 12px; }
@@ -231,6 +287,7 @@ html[data-theme] .pagination :is(.current,a:hover) { color: #fff; background: #1
 .content-inner .post-list { grid-template-columns: 1fr; padding: 0; gap: 20px; }
 .content-inner .has-stamp::after { content: '  ✓'; color: var(--accent); }
 .finish-log { display: flex; gap: 12px; align-items: center; margin: 32px 0 24px; padding-top: 22px; border-top: 2px dashed var(--border-color); }
+.finish-level:not(:empty) { padding: 2px 10px; color: #ffe29c; background: var(--enamel); border: 1px solid var(--gilt); border-radius: 20px; font-weight: 750; }
 .finish-log .play-key { margin-left: auto; }
 .finish-log strong { color: var(--accent); font-size: 15px; }
 .earned strong { animation: pop .35s; }
@@ -245,15 +302,7 @@ html[data-theme] .pagination :is(.current,a:hover) { color: #fff; background: #1
   .port-tools { gap: 7px; }
   .tool-key { width: 36px; height: 36px; }
   .menu-toggle { display: grid; }
-  .port-menu {
-    display: none; position: absolute; right: 3.5%; top: calc(100% + 10px);
-    grid-template-columns: repeat(2, 1fr); width: min(300px, 93%); padding: 12px; gap: 8px;
-    background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px var(--shade);
-    max-height: 75vh; overflow: auto;
-  }
-  .port-menu.open { display: grid; }
-  .port-menu a :is(svg,img,i) { display: block; }
-  .port-menu a { justify-content: center; padding: 8px; }
+  .port-menu:not(.open) { display: none; }
   .port-brand { gap: 7px; }
   .port-brand img { width: 34px; height: 34px; }
   .quick-actions { bottom: 16px; right: 12px; }

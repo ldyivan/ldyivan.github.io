@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="starlamp" viewBox="0 0 48 48" stroke="#714530" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M23 8h3v31h-3zM13 42q10-10 23 0Z" fill="#c67846"/>
+    <path d="M8 17V9Q26 3 40 9v8" stroke-linecap="round" fill="none"/>
+    <path d="m24 3 4 9 8 3-8 4-4 9-4-9-8-4 8-3Z" fill="#ffd65e"/>
+    <path d="m8 14 5 7-5 9-5-9Zm32 0 5 7-5 9-5-9Z" fill="#ffdf91"/>
+    <path d="M24 8v12m-5-5h10" stroke="#fff9c9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="sofa" viewBox="0 0 48 48" stroke="#2c4651" stroke-width="1.9" stroke-linejoin="round">
+    <path d="M9 36v5m30-5v5" stroke-width="4"/>
+    <path d="M6 30V17q0-8 10-6 8-10 16 0 10-2 10 6v13" fill="#64cbb6"/>
+    <rect x="7" y="23" width="34" height="10" rx="5" fill="#b7ebcf"/><path d="M24 23v9"/>
+    <path d="M3 34V23q4-6 8 0v8h26v-8q4-6 8 0v11q0 4-5 4H8q-5 0-5-4Z" fill="#269b91"/>
+    <path d="m16 14 6 4-4 7-7-5Z" fill="#fac061"/><path d="m32 14-6 4 4 7 7-5Z" fill="#f18379"/>
+  </symbol>
+  <symbol id="blossom" viewBox="0 0 48 48" stroke="#773c4f" stroke-width="1.9" stroke-linejoin="round">
+    <path d="M23 37q5-17-13-22m14 12 12-13M24 23l2-14" fill="none" stroke-width="3"/>
+    <path d="M8 22q-9-11 5-12Q14 2 22 6q8-6 11 3 15-1 9 10 3 7-8 7-9-1-7-7-9 8-12 3-4 4-7 0Z" fill="#f391ae"/>
+    <path d="M10 16q6-8 12-3m3-3 6 3m2 5 6-3" fill="none" stroke="#ffd0cf" stroke-width="4" stroke-linecap="round"/>
+    <path d="m13 32 4 11h14l4-11Z" fill="#5a7abe"/><rect x="11" y="30" width="26" height="5" rx="2" fill="#ffce75"/>
+  </symbol>
+  <symbol id="scope" viewBox="0 0 48 48" stroke="#553944" stroke-width="2" stroke-linejoin="round">
+    <path d="m12 42 12-20 11 20m-11-19v21" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="m5 26 17-12 5 8-19 9Z" fill="#4c6b8a"/><path d="M12 18 34 4l8 14-25 8Z" fill="#e4974e"/>
+    <path d="m30 6 5-3 9 15-6 3ZM10 19l4-3 6 10-5 2Z" fill="#ffdb6e"/><path d="m18 17 11-6" stroke="#fff3bc"/>
+    <circle cx="24" cy="24" r="4" fill="#ffe58e"/>
+  </symbol>
+</svg>

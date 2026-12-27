@@ -140,6 +140,7 @@
       <span>吖远zzyの博客</span>
     </a>
     <nav class="port-menu" id="site-menu" aria-label="站点导航">
+  <div class="menu-heading" aria-hidden="true"><img src="/sky/compass.svg" width="28" height="28" alt>快捷菜单</div>
   
     <a data-menu="home" href="/" aria-current="page">
       
@@ -272,22 +273,59 @@
     <div class="town-hint"><span>WASD 移动　拖动转向　点击路牌寻路</span><span>左手移动 · 右手转向 · 点路牌寻路</span></div>
   </div>
   <div class="town-tools">
-    <button class="town-read" aria-haspopup="dialog"><svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>文章</button>
+    <button class="town-read" aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#journal"/></svg>文章</button>
     <button class="town-time" aria-label="切换昼夜"><svg><use class="moon" href="/sky/ui.svg#moon"/><use class="sun" href="/sky/ui.svg#sun"/></svg></button>
     <button class="help-key" aria-label="玩法说明" aria-haspopup="dialog">?</button>
   </div>
   <button class="return-blog play-key"><svg aria-hidden="true"><use href="/sky/ui.svg#prev"/></svg>主菜单</button>
   <div class="town-storefront">
-    <button class="town-shop" aria-haspopup="dialog">商店<small data-wallet></small></button>
-    <button class="town-weather" aria-haspopup="dialog">天气<small>切换</small></button>
+    <button class="town-character" aria-haspopup="dialog" aria-label="角色与背包 (B)" title="角色与背包 (B)"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#bag"/></svg><span>角色<small data-worn-title="背包">背包</small></span></button>
+    <button class="town-shop" aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/gear.svg#store"/></svg><span>商店<small data-wallet></small></span></button>
+    <button class="town-weather" aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#weather"/></svg><span>天气<small>切换</small></span></button>
   </div>
+  <button class="town-chat" aria-haspopup="dialog"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#chat"/></svg>广场频道</button>
 </dialog>
 <dialog class="game-dialog" id="town-sheet" aria-labelledby="town-title">
-  <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
-  <div class="sheet-crest">星芽小镇</div>
-  <h2 id="town-title"></h2>
+  <header class="window-head">
+    <svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#journal"/></svg>
+    <h2 id="town-title"></h2>
+    <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  </header>
   <div class="sheet-body"></div>
+  <template id="character-profile">
+    <div class="character">
+      <section class="character-pass" aria-label="角色信息">
+        <div class="character-mirror">
+          <canvas class="shop-model" role="img"></canvas>
+          <span>左右拖动转身</span>
+        </div>
+        <div class="character-stats">
+          <div class="character-name"><strong data-worn-title></strong><b data-level></b></div>
+          <div class="character-progress">
+            <span data-count></span>
+            <div class="level-track" aria-hidden="true"><i></i></div>
+            <span data-next></span>
+          </div>
+          <div class="character-loot">
+            <span><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#sand"/></svg><span data-wallet></span></span>
+            <span><img src="/sky/star.svg" width="20" height="20" alt="星星"><span data-found></span></span>
+          </div>
+        </div>
+      </section>
+      <div class="shop-tabs" role="group" aria-label="背包分类">
+        <button data-pocket="gear">装备背包</button>
+        <button data-pocket="titles">成就称号</button>
+        <button data-pocket="gifts">纪念品</button>
+      </div>
+      <div class="character-pocket">
+        <div class="pocket-head"><b></b><button></button></div>
+        <div class="pocket-items"></div>
+        <div class="pocket-hint" role="status"></div>
+      </div>
+    </div>
+  </template>
   <template id="guide">
+    <p>点「角色」或按 B 打开背包，免费换穿已有装备、佩戴阅读成就称号，或看看朋友送的纪念品。</p>
     <p>左下摇杆移动，拖动画面转向；右下可冲刺和跳跃。也可以点地面走过去。</p>
     <p>键盘用 WASD 或方向键移动，Q / E 转向，Shift 冲刺，空格跳跃，F 互动，M 打开地图。</p>
     <p>点路牌或在地图上选地点，小芽会自动带路。想直接阅读，点右上角的「文章」。</p>
@@ -295,7 +333,8 @@
     <p>和居民一起读今天的推荐，读到文末可得 1 星砂，每天一次。点亮书页上的星星，就能在博客收藏和小镇长椅上重读。</p>
     <p>地图里的「拾光道具」可以带路。去集市翻新刊、在井边捞一篇未读文章，或转动图书馆的地球仪挑选主题。</p>
     <p>沿金色门垫走进风铃图书馆、星砂服装店和居民小屋。走到书桌、试衣镜或炉火旁，点提示或按 F 互动。走到门口、点「回到街道」或按 Esc 出门。</p>
-    <p>在图书馆翻开文章，找到段落间的宝箱。合上书就能继续逛小镇。阅读手帐里可以查看每日任务和阅读成就。</p>
+    <p>在地图选「我的小屋」。左边的书架收着读完的文章，右边的展示柜可以摆放知己赠礼。走近中间的木匠桌，用星砂兑换家具。</p>
+    <p>在图书馆翻开文章，找到段落间的宝箱。合上书就能继续逛小镇。小芽手账里可以查看每日任务和阅读成就。</p>
     <p>开宝箱或结交朋友获得星砂，去商店试穿帽子、翅膀和服装。左右拖动试衣镜可转身。天气面板可以切换晴雨、晚霞和萤火虫。</p>
     <p>沿途拾取五颗星，点亮灯塔，唤醒星灵。点左上角的星星可自动追踪。读到文末获得印章，每三篇升一级。</p>
     <button class="play-key sound-toggle"></button>
@@ -305,7 +344,7 @@
 <div class="journal-layout" id="journal">
   <section class="journal">
     <div class="journal-heading">
-      <h2 class="list-heading"><svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>风铃图书馆 <small>71 篇</small></h2>
+      <h2 class="list-heading"><svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#journal"/></svg>风铃图书馆 <small>71 篇</small></h2>
       <a class="play-key" href="/">返回主菜单</a>
       <div class="passport" hidden>
         <b data-level></b>
@@ -788,8 +827,11 @@
 
 
   <dialog class="game-dialog" id="search-popup" aria-labelledby="search-title" data-path="/search.xml">
-  <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
-  <h2 id="search-title">搜索文章</h2>
+  <header class="window-head">
+    <svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#atlas"/></svg>
+    <h2 id="search-title">搜索文章</h2>
+    <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  </header>
   <form class="search-form" role="search">
     <input type="search" aria-label="搜索关键词" placeholder="搜索文章..." required autofocus>
     <button class="play-key">搜索</button>
@@ -802,7 +844,7 @@
 
 <div class="quick-actions" role="group" aria-label="快捷工具">
   
-    <button class="tool-key back-to-top" aria-label="返回顶部" hidden>↑</button>
+    <button class="tool-key back-to-top" aria-label="返回顶部" hidden><svg aria-hidden="true"><use href="/sky/ui.svg#up"/></svg></button>
   
   
 </div>

@@ -3,7 +3,9 @@ import { halfWidth, halfDepth, exit } from './town-rooms.js'
 import { constrain, constrainRoom, pathTo, dist } from './town-path.js'
 import { createScene } from './town-scene.js'
 import { createPeople, walkPeople, localChat } from './town-social.js'
+import { createHome } from './town-home.js'
 import { createShop } from './town-shop.js'
+import { openCharacter } from './town-character.js'
 import { createWeather } from './town-weather.js'
 
 const {hypot,abs,sin,cos,atan2,PI,min,max}=Math
@@ -73,6 +75,13 @@ export function start(sky,fail) {
   const chat=localChat({...panel,people,
     go:site=>{sheet.close();navigate(site)},visit:p=>{sheet.close();visit(p)},
     recommend:person=>library({source:'daily',name:`${person.name}的今日荐读`,person})})
+  const home=createHome({...panel,chat,arrange:(pieces,gifts)=>{
+    scene.arrange(pieces,gifts)
+    if(sheet.open)chart()
+  }})
+  const house=sites.find(site=>site.key==='nest')
+  const plan=()=>inside===house ? home.room : inside?.room
+  function goHome() {navigate(house)}
   for(const p of people) {
     p.pin=button(p.name,()=>visit(p),'local-person');p.pin.dataset.kind=p.kind
     p.pin.append(element('small',p.kind));p.pin.hidden=true;q('.town-pins').append(p.pin)
@@ -102,7 +111,7 @@ export function start(sky,fail) {
       ctx.beginPath();ctx.arc(160+x*scale,160+z*scale,r,0,PI*2);ctx.fillStyle=color;ctx.fill()
     }
     if(inside) {
-      const {furniture,focus}=inside.room
+      const {furniture,focus}=plan()
       function tile(x,z,w,d,color) {
         ctx.fillStyle=color;ctx.fillRect(160+(x-w/2)*scale,160+(z-d/2)*scale,w*scale,d*scale)
       }
@@ -145,6 +154,7 @@ export function start(sky,fail) {
   }
   function changePlace(site,pose) {
     inside=site
+    if(site===house)home.refresh()
     reset();path=[];seeking=near=destination=burst=null;velocity=0
     Object.assign(player,pose,{room:site?.key,y:0,dash:0,gait:0})
     note.hidden=approaching.hidden=roomPin.hidden=true
@@ -178,13 +188,18 @@ export function start(sky,fail) {
     if(!path.length) return
     path=[];destination=null;chart()
   }
-  function show(title) {
+  function show(title,icon='town') {
     pause();stopRoute()
+    sheet.querySelector('.window-head use').setAttribute('href',`${document.body.dataset.root}sky/ui.svg#${icon}`)
     sheet.querySelector('h2').textContent=title;body.replaceChildren()
     if(!sheet.open) sheet.showModal()
     sheet.scrollTop=0
   }
-  const shop=createShop({...panel,preview:tryOn})
+  const shop=createShop({...panel,preview:tryOn,character})
+  function character() {
+    spin=-.37
+    openCharacter({...panel,shop,chat,preview:tryOn,starCount:collected.size})
+  }
   let spin=-.37, sample, drag
   function paintTown() {
     const restrained=still || document.documentElement.dataset.mood==='memorial'
@@ -209,11 +224,12 @@ export function start(sky,fail) {
   })
   body.addEventListener('lostpointercapture',()=>{drag=null})
   const shopKey=q('.town-shop'), weatherKey=q('.town-weather')
+  q('.town-character').onclick=character
   shopKey.onclick=()=>{spin=-.37;shop.open()}
   weatherKey.onclick=()=>weather.open()
   window.addEventListener('resize',()=>{if(sheet.open && sample)tryOn(sample)})
   function mapPanel() {
-    show(inside ? inside.name : '选择目的地')
+    show(inside ? inside.name : '选择目的地','atlas')
     if(inside) {
       const controls=element('div',null,'room-directions')
       for(const point of [inside.room.focus,exit]) controls.append(button(point.topic,()=>{sheet.close();navigate(point)},'play-key'))
@@ -228,7 +244,7 @@ export function start(sky,fail) {
       const key=button(prop.name,()=>{sheet.close();navigate(prop)})
       key.append(element('small',prop.topic));key.dataset.prop=prop.source;tools.append(key)
     }
-    body.append(element('small','拾光道具'),tools)
+    body.append(element('small',inside===house ? '我的收藏' : '拾光道具'),tools)
     const list=element('div',null,'site-list')
     sites.forEach((site,i)=>{
       const item=button('',()=>{sheet.close();navigate(site)})
@@ -240,7 +256,7 @@ export function start(sky,fail) {
     body.append(list,element('p','选择地点自动前往，移动摇杆或按方向键可中断。'))
   }
   async function library(discovery) {
-    show(discovery?.name || sites[0].name)
+    show(discovery?.name || sites[0].name,'journal')
     const loading=element('p','正在整理书架…')
     body.append(loading)
     try {
@@ -263,21 +279,23 @@ export function start(sky,fail) {
     if(site.action==='exit')return leave()
     if(site.action==='read')return library()
     if(site.action==='shop')return shopKey.onclick()
+    if(site.action==='decorate'||site.action==='display')return home.open(site.action==='display')
     if(site.action==='discover')return library(site)
     if(site.action==='talk') {
-      const home=people.filter(p=>p.room==='cottage').sort((a,b)=>dist(a,site)-dist(b,site))
-      if(home.length)return chat.open(home[0])
+      const residents=people.filter(p=>p.room==='cottage').sort((a,b)=>dist(a,site)-dist(b,site))
+      if(residents.length)return chat.open(residents[0])
       show('壁炉上的便笺')
       body.append(element('p','我送信去了，茶桌上放着你读过的故事。晚上七点，炉边见！　—— 枫叶'),
         button('去茶桌选书',()=>{sheet.close();navigate(props.find(p=>p.source==='tea'))},'play-key'),
         button('去找枫叶',()=>{sheet.close();visit(people[0])},'sheet-back'))
       return
     }
-    show(site.name)
+    show(site.name,site.key==='guild' ? 'crown' : 'town')
     if(site.key==='guild') {
-      const passport=document.querySelector('.passport')
-      body.append(button('星砂商店',shopKey.onclick,'play-key'),button('阅读手帐',window.sproutReading.openJournal,'sheet-back'))
-      body.append(element('p',`${passport?.querySelector('[data-level]').textContent}　${passport?.querySelector('[data-count]').textContent} · ${passport?.title}`),element('p',collected.size===stars.length?'灯塔已点亮 · 星灵已加入队伍':`再找 ${stars.length-collected.size} 颗星，点亮白帆港的灯塔。`),button('去读文章',()=>library(),'play-key'))
+      const rank=document.querySelector('#quest-book .quest-rank').cloneNode(true)
+      window.sproutReading.fillPassport(rank)
+      body.append(rank,element('p',collected.size===stars.length?'灯塔已点亮 · 星灵已加入队伍':`再找 ${stars.length-collected.size} 颗星，点亮白帆港的灯塔。`),
+        button('角色与背包',character,'play-key'),button('小芽手账',window.sproutReading.openJournal,'play-key'),button('星砂商店',shopKey.onclick,'play-key'),button('去读文章',()=>library(),'sheet-back'))
     } else if(site.link) {
       const link=element('a',`打开${site.link.textContent.trim()||site.topic}`,'play-key');link.href=site.link.href
       body.append(link)
@@ -285,8 +303,8 @@ export function start(sky,fail) {
     body.append(button('小镇地图',mapPanel,'sheet-back'))
   }
   function guide() {
-    show('小芽的旅行手册');body.append(sheet.querySelector('#guide').content.cloneNode(true))
-    body.prepend(button('阅读手帐',window.sproutReading.openJournal,'play-key'),button('天气',weatherKey.onclick,'sheet-back'))
+    show('小芽的旅行手册','journal');body.append(sheet.querySelector('#guide').content.cloneNode(true))
+    body.prepend(button('小芽手账',window.sproutReading.openJournal,'play-key'),button('天气',weatherKey.onclick,'sheet-back'))
     const toggle=body.querySelector('.sound-toggle')
     function label(){toggle.textContent=sound?'关闭拾星音效':'开启拾星音效'}
     toggle.onclick=()=>{sound=!sound;label()};label()
@@ -322,7 +340,7 @@ export function start(sky,fail) {
     if(target.key)leave()
     if(dist(player,target)<1 && (target.key||target.action)) return interact(target)
     reset();destination=target
-    path=pathTo(player,target,inside?.room)
+    path=pathTo(player,target,plan())
     if(!path.length) {seeking=destination=null;report('这里过不去，换个方向试试')}
     else if(target.key||target.source)report(person ? `去${target.name}找${person.name}` : `前往${target.name}`)
     chart();wake()
@@ -333,11 +351,12 @@ export function start(sky,fail) {
   const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
   sky.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||sheet.open) return
-    if(![...keys,'KeyQ','KeyE','KeyF','KeyM','Space','ShiftLeft','ShiftRight','Enter'].includes(e.code)) return
+    if(![...keys,'KeyQ','KeyE','KeyF','KeyM','KeyB','Space','ShiftLeft','ShiftRight','Enter'].includes(e.code)) return
     if(e.target.closest('button') && (e.code==='Enter'||e.code==='Space')) return
     e.preventDefault();if(e.repeat)return
     unlock();wake()
     if(e.code==='KeyM') return mapPanel()
+    if(e.code==='KeyB') return character()
     if(e.code==='KeyF'||e.code==='Enter') return interact(near)
     if(e.code==='Space') return jump()
     if(e.code.startsWith('Shift'))return dash()
@@ -373,7 +392,7 @@ export function start(sky,fail) {
       look=null
       if(tap) {
         const ground=scene.ground(e.clientX,e.clientY)
-        if(ground) navigate(inside ? constrainRoom(ground,inside.room) : constrain(ground))
+        if(ground) navigate(inside ? constrainRoom(ground,plan()) : constrain(ground))
       }
     }
   }
@@ -398,7 +417,7 @@ export function start(sky,fail) {
     const step=moving ? min(goal ? d : Infinity,speed*dt) : 0
     if(moving) {
       p.x+=dx*step/d;p.z+=dz*step/d
-      if(inside)constrainRoom(p,inside.room)
+      if(inside)constrainRoom(p,plan())
       else constrain(p)
       p.facing=rotate(p.facing,atan2(dx,dz),dt*16)
       p.stride+=step*3.1
@@ -413,7 +432,7 @@ export function start(sky,fail) {
     let place
     if(inside) {
       if(p.z>4.71 && abs(p.x)<1.04) {leave();return true}
-      const {focus,furniture}=inside.room
+      const {focus,furniture}=plan()
       const byFurniture=furniture.some(item=>{
         if(!['books','reading','desk','dress','rack','mirror'].includes(item.type))return false
         if(item.type==='books' && inside.key!=='archives')return false
@@ -464,7 +483,7 @@ export function start(sky,fail) {
     arrow.style.transform=`translate(-50%,-50%) rotate(${PI-player.facing}rad)`
     const used=[],limit=w<600 ? 2 : 3
     // Reserve space for the two rows of controls (stacked on phones).
-    const underTools=(x,y)=>h<=500 ? y<123 && x>w-298 : w<=615 ? y<226 && x>w-136 : y<162 && x>w-350
+    const underTools=(x,y)=>h<=500 ? y<128 && x>w-426 : w<=740 ? y<292 && x>w-150 : y<162 && x>w-475
     const overlaps=(x,top)=>used.some(pt=>abs(x-pt.x)<122 && abs(top-pt.top)<46)
     function marker(pin,x,top) {
       used.push({x,top});pin.style.transform=`translate3d(${Math.round(x)}px,${Math.round(top)}px,0) translate(-50%,-50%)`
@@ -549,5 +568,5 @@ export function start(sky,fail) {
   window.addEventListener('pagehide',pause)
   window.addEventListener('pageshow',resume)
   chart()
-  return {pause,resume,mapPanel}
+  return {pause,resume,mapPanel,character,goHome}
 }

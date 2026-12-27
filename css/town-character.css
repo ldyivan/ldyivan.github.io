@@ -1,0 +1,96 @@
+/* A gilt portrait frame above the three pockets of the courier's satchel. */
+.character { font-size:14px; line-height:1.45; }
+.character-pass {
+  display:grid; grid-template-columns:46% minmax(0,1fr); align-items:center; overflow:hidden;
+  border-radius:14px; border:1px solid var(--gilt); color:#fff4d5;
+  background:radial-gradient(ellipse at top right,#397877,transparent 72%),#153c52;
+  box-shadow:0 2px #103348,inset 0 0 0 3px #18394e,inset 0 0 0 4px #deb76c8c;
+}
+.character-mirror {
+  position:relative; margin:10px 0 10px 10px; background:#bfe3e3;
+  border:2px solid #ffe3a0; border-radius:50% 50% 10px 10px / 35% 35% 10px 10px;
+  box-shadow:0 0 0 2px #132d44; overflow:hidden; isolation:isolate;
+}
+.character-mirror::after {
+  content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  background:url('../sky/star.svg') 12% 32%/13px no-repeat,url('../sky/star.svg') 90% 72%/10px no-repeat,
+    radial-gradient(ellipse at center,transparent 47%,#38889352),linear-gradient(0deg,#174458 0%,transparent 24%);
+  box-shadow:inset 0 0 12px #1442515c;
+}
+.character-mirror .shop-model { height:clamp(132px,21dvh,178px); }
+.character-mirror span {
+  position:absolute; bottom:0; left:0; width:100%; z-index:1; pointer-events:none;
+  font-size:11px; font-weight:650; letter-spacing:.06em; text-align:center; color:white; text-shadow:0 1px 3px #14354b;
+}
+.character-stats { display:grid; gap:12px; padding:15px clamp(12px,3.4vw,20px); }
+.character-name,.character-loot,.character-loot>span { display:flex; align-items:center; flex-wrap:wrap; gap:3px; }
+.character-name,.character-loot { justify-content:space-between; }
+.character-name strong { font:800 clamp(17px,4.8vw,22px)/1.3 var(--display); text-shadow:0 2px #12354a; }
+.character-name b { color:#ffe090; font:bold 18px/1.3 Georgia,serif; }
+.character-progress { font-size:13px; }
+.character-progress [data-next] { color:#c3ece4; font-size:12px; }
+.character-progress .level-track { display:block; width:100%; margin:5px 0; border-color:#0d3045; background:#0f3144; }
+.character-loot { color:#ffdf92; font-weight:700; font-size:13px; }
+.character-loot>span { white-space:nowrap; }
+.character .shop-tabs { margin-top:16px; }
+.character .shop-tabs button,.pocket-head button { min-height:42px; border-radius:10px; font-weight:700; }
+.pocket-head { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 0; }
+.pocket-head b { font-size:15px; }
+.pocket-head button { color:var(--accent); padding-inline:10px; }
+.pocket-head button:hover { background:var(--tint); }
+.pocket-items { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.gear-slot { display:grid; align-content:start; gap:8px; text-align:center; }
+.gear-slot h3 { margin:0; color:var(--muted); font-size:13px; }
+.pocket-items button,.keepsake {
+  position:relative; display:grid; justify-items:center; align-content:start; gap:3px;
+  border-radius:12px; padding:8px 2px 7px; background:var(--paper);
+  box-shadow:0 2px var(--line); border:1px solid var(--border-color);
+}
+.pocket-items svg,.shop-cards svg { display:block; width:38px; height:38px; filter:drop-shadow(0 2px 1px #203e532b); }
+.shop-cards svg { margin:0 auto 5px; width:32px; height:32px; }
+.pocket-items button small { font-size:12px; font-weight:600; }
+.pocket-items button[aria-pressed=true],.keepsake:not(.locked) {
+  background:radial-gradient(ellipse at top,#ffdf895e,transparent 90%),var(--paper); border-color:#dfa957;
+  box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px #dfa95777,0 2px #b6803f;
+}
+.pocket-items button[aria-pressed=true]::after {
+  position:absolute; top:4px; right:4px; content:'✓'; color:#fff6cc; background:#11685f;
+  width:18px; line-height:18px; font-size:12px; font-weight:800; border-radius:50%;
+}
+.pocket-items button:disabled,.pocket-items .locked { cursor:default; background:var(--sea); color:var(--muted); }
+.pocket-items :is(.locked,:disabled) small { color:var(--muted); }
+.pocket-items :is(.locked,:disabled) svg { opacity:.55; filter:grayscale(1); }
+.pocket-items button:enabled:hover { border-color:var(--accent); }
+.pocket-items button:enabled svg { transition:transform .18s; }
+.pocket-items button:enabled:is(:hover,:focus-visible) svg { transform:translateY(-2px) rotate(-7deg); }
+.pocket-items[data-view=gifts] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.keepsake { text-align:center; padding-block:12px; }
+.keepsake small { font-size:12px; }
+.pocket-hint { color:var(--muted); margin-top:14px; font-size:13px; text-align:center; }
+.shop-fitting .shop-pack {
+  position:absolute; top:6px; right:6px; padding:0 10px; min-height:36px; border-radius:20px;
+  background:#193754eb; border:1px solid #ffda88; color:#ffedba; font-size:13px;
+}
+@media (max-width:380px),(max-height:700px) {
+  .character { font-size:13px; }
+  .character-stats { gap:7px; padding:12px 10px; }
+  .character-name b { font-size:15px; }
+  .character-loot { font-size:12px; }
+  .pocket-items { gap:6px; }
+  .pocket-items svg { width:32px; height:32px; }
+  .pocket-items button { padding:6px 1px; gap:1px; }
+  .character .shop-tabs { margin-top:12px; }
+  .pocket-hint { margin-top:10px; }
+}
+@media (min-width:720px) {
+  #town-sheet:has(.character) { width:min(760px,94vw); }
+  .character { display:grid; grid-template-columns:32% minmax(0,1fr); grid-template-rows:auto 1fr; gap:0 22px; }
+  .character .shop-tabs { margin:0; }
+  .character-pass { grid-row:span 2; grid-template-columns:1fr; align-self:start; }
+  .character-mirror { margin:14px 14px 0; }
+  .character-mirror .shop-model { height:202px; }
+  .character-stats { padding:20px; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .shop-fitting .shop-pack { top:auto; bottom:4px; right:4px; font-size:12px; }
+}

@@ -217,6 +217,7 @@ export function shelf({sky,sheet,body,cards,archive,element,button,discovery,bac
       well:['井底的漂流瓶','优先捞起没有印章的文章。'],
       bench:['随身书签','这里收着你在博客和小镇点亮的星星。'],
       globe:['转一转，去别处看看','选一个分类或标签，翻到它的文章。'],
+      shelf:['盖过章的故事','读完一篇博客文章，小屋的书架就会多一本藏书。'],
       tea:['温一壶旧时光','泡一壶茶，重读盖过印章的文章。'],
       sewing:['用星砂缝一件新衣','这些文章里还有宝箱，第一次打开可得到 1 星砂。'],
       daily:['每日共读',[
@@ -249,7 +250,10 @@ export function shelf({sky,sheet,body,cards,archive,element,button,discovery,bac
           list.append(button('再捞一篇',()=>{drawn=choices[Math.floor(Math.random()*choices.length)];refresh()},'sheet-back'))
         }
       } else if(source==='stall')rows=posts.slice(0,5)
-      else if(source==='tea')rows=posts.filter(stamped)
+      else if(source==='tea'||source==='shelf') {
+        rows=posts.filter(stamped)
+        if(source==='shelf')hint.textContent=`藏书 ${rows.length} 本`
+      }
       else if(source==='bench')rows=reading.favorites().map(p=>({...p,date:'星标收藏',topics:[]}))
       else if(source==='globe' && topic)rows=posts.filter(p=>p.topics.includes(topic))
       else if(source==='sewing') {
@@ -257,7 +261,7 @@ export function shelf({sky,sheet,body,cards,archive,element,button,discovery,bac
         rows=posts.filter(p=>!found.has(p.path))
       }
       if(!rows.length) {
-        const empty={bench:'还没有书签。翻开任意文章，点标题旁的「收藏文章」。',tea:'还没有印章，读到文末再来喝杯茶吧。',sewing:'宝箱都找齐了，去试衣镜看看吧！'}
+        const empty={shelf:'书架还是空的。打开完整书架，读到文末就能收下第一本。',bench:'还没有书签。翻开任意文章，点标题旁的「收藏文章」。',tea:'还没有印章，读到文末再来喝杯茶吧。',sewing:'宝箱都找齐了，去试衣镜看看吧！'}
         list.append(element('p',empty[source] || '书架正等着第一篇文章。'))
       }
       for(const post of rows.slice(0,limit)) {

@@ -249,7 +249,17 @@ export function createScene(canvas) {
     return texture
   }
   const cobbles=floorTexture(paving())
-  for(const room of Object.values(art.interiors))room.floor=floorTexture(floorShadows(room))
+  const nest=art.interiors.nest, pieces=nest.props
+  for(const room of Object.values(art.interiors))if(room!==nest)room.floor=floorTexture(floorShadows(room))
+  // Geometry is baked once. Repaint only the small shadow tile when a footprint changes.
+  function arrange(furniture,gifts) {
+    nest.gifts=gifts
+    const visible=pieces.filter(part=>furniture.some(item=>item.type===part.type))
+    if(nest.floor && visible.length===nest.props.length && visible.every((p,i)=>p===nest.props[i]))return
+    nest.props=visible
+    if(nest.floor)gl.deleteTexture(nest.floor)
+    nest.floor=floorTexture(floorShadows(nest))
+  }
   gl.useProgram(scene.p);gl.uniform1i(scene.u.stone,1)
   let w,h,f,sy,cy,sp,cp,ex,ey,ez,time,night,n
   function camera({p,u}) {
@@ -285,10 +295,16 @@ export function createScene(canvas) {
       const dx=prop.x-ex,dz=prop.z-ez
       if(dx*sy-dz*cy<distance-.53 && Math.abs(dx*cy+dz*sy)<(prop.w*Math.abs(cy)+prop.d*Math.abs(sy))*.5+.24)continue
       draw(prop)
+      if(prop.volumes) {
+        const {first,count,perBook}=prop.volumes
+        const length=Math.min(count,window.sproutReading.count()*perBook)
+        if(length)gl.drawArrays(gl.TRIANGLES,first,length)
+      }
+      if(prop.gifts)for(const id of room.gifts)draw(prop.gifts[id])
     }
   }
   return {
-    screen,
+    screen,arrange,
     // The scene is paused while the shop is open. Render a portrait in a small
     // viewport, copy it synchronously, then restore the town before compositing.
     portrait(target,outfit,angle) {
@@ -386,6 +402,12 @@ export function createScene(canvas) {
         for(let i=0;i<33;i++) {
           const a=time*.36+i*2.4
           glow(4*sin(i*4.57)+.38*sin(a),2+.9*sin(a*.93),3.4*cos(i*3.9),1,.83,.52,.062+.02*sin(a),.74)
+        }
+        if(room===nest) {
+          for(const prop of room.props)if(prop.type==='starlamp') {
+            glow(prop.x,2.64,prop.z,1,.78,.26,3.2+.16*sin(time*2),.79)
+            glow(prop.x,.12,prop.z,1,.66,.24,3.8,.34)
+          }
         }
         if(player.room==='cottage') {
           glow(0,.94,-3.97,1,.32,.036,3.1+.22*sin(time*5),.94)

@@ -14,7 +14,7 @@ html[data-festival^='万圣'] { --ribbon:#472654; --trim:#ffca73; --flake:#ff991
 .season-strip { display:flex; align-items:center; justify-content:center; gap:14px; background:var(--ribbon); color:var(--trim); }
 .season-strip::before,.season-strip::after { content:''; height:1px; width:min(18vw,140px); background:linear-gradient(90deg,transparent,currentColor); opacity:.56; }
 .season-strip::after { transform:scaleX(-1); }
-body:has(#start):not(:has(#journal:target)) .season-strip { display:none; }
+body:has(#start) .season-strip { display:none; }
 .season-badge { display:block; padding:6px 14px; background:var(--ribbon); color:var(--trim); font:700 14px/1.45 system-ui,sans-serif; letter-spacing:.08em; text-align:center; }
 button.season-badge::after { content:'  ›'; }
 button.season-badge:hover { color:white; }

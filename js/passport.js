@@ -12,20 +12,20 @@
     try { stamps = new Set(JSON.parse(localStorage.getItem(key) || '[]')) } catch (_) {}
   }
 
+  function fillPassport(panel) {
+    const n = stamps.size, left = 3 - n % 3
+    panel.querySelector('[data-level]').textContent = `Lv.${Math.floor(n / 3) + 1}`
+    panel.querySelector('[data-count]').textContent = `${n} 枚印章`
+    panel.title = `再读 ${left} 篇即可升级`
+    const bar = panel.querySelector('.level-track i')
+    if (bar) bar.style.width = `${n % 3 / 3 * 100}%`
+    const hint = panel.querySelector('[data-next]')
+    if (hint) hint.textContent = panel.title
+  }
+
   function render() {
-    const level = Math.floor(stamps.size / 3) + 1
-    if (passport) {
-      passport.hidden = false
-      passport.querySelector('[data-level]').textContent = `Lv.${level}`
-      passport.querySelector('[data-count]').textContent = `${stamps.size} 枚印章`
-      passport.querySelector('i').style.width = `${stamps.size % 3 / 3 * 100}%`
-      passport.title = `再读 ${3 - stamps.size % 3} 篇即可升级`
-      if (record) {
-        record.querySelector('[data-level]').textContent = `Lv.${level}`
-        record.querySelector('[data-count]').textContent = passport.querySelector('[data-count]').textContent
-        record.title = passport.title
-      }
-    }
+    if (passport) { passport.hidden = false; fillPassport(passport) }
+    if (record) fillPassport(record)
     for (const link of links) {
       const read = stamps.has(link.pathname)
       link.classList.toggle('has-stamp', read)
@@ -52,7 +52,9 @@
     }
     if (!stamps.has(path)) return
     finish.classList.toggle('earned', fresh)
-    finish.querySelector('strong').textContent = `${fresh ? '获得印章 +1' : '已盖章'} · Lv.${Math.floor(stamps.size / 3) + 1}`
+    finish.querySelector('strong').textContent = fresh ? '获得印章 +1' : '已盖章'
+    const level = finish.querySelector('[data-level]')
+    if (level) level.textContent = `Lv.${Math.floor(stamps.size / 3) + 1}`
   }
-  window.sproutReading = { stamp, hasStamp: path => stamps.has(path), count: () => stamps.size }
+  window.sproutReading = { stamp, fillPassport, hasStamp: path => stamps.has(path), count: () => stamps.size }
 })()

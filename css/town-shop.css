@@ -5,10 +5,11 @@
 .shop-tabs,.shop-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .shop-tabs { background:var(--tint); padding:3px; border-radius:12px; }
 .shop-fitting button { touch-action:manipulation; min-height:42px; font-size:14px; font-weight:700; border-radius:10px; }
-.shop-tabs button[aria-pressed=true] { color:var(--accent); background:var(--paper); box-shadow:0 2px 5px #12365320; }
-.shop-cards button { padding:10px 1px; background:var(--paper); border:2px solid var(--line); }
+.shop-tabs button[aria-pressed=true] { color:#fff7d4; background:var(--enamel); box-shadow:0 2px 4px #12365342,inset 0 0 0 2px var(--gilt); }
+.shop-cards button { position:relative; padding:10px 1px; background:var(--paper); border:2px solid var(--line); box-shadow:0 2px var(--line); }
 .shop-cards small { display:block; margin-top:3px; }
-.shop-cards button[aria-pressed=true] { border-color:var(--accent); background:var(--tint); }
+.shop-cards button[aria-pressed=true] { border-color:var(--gilt); background:var(--tint); box-shadow:0 2px #a67638; }
+.shop-cards button[aria-pressed=true]::before { content:''; position:absolute; top:-6px; left:calc(50% - 5px); width:10px; height:10px; transform:rotate(45deg); background:#ffd983; border:2px solid #a67638; }
 .shop-action { background:var(--accent); color:var(--paper); }
 .shop-action:disabled { background:var(--tint); color:var(--muted); cursor:default; }
 .shop-hint { font-size:13px; color:var(--muted); line-height:1.5; }

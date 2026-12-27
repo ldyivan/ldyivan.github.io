@@ -144,6 +144,7 @@
       <span>吖远zzyの博客</span>
     </a>
     <nav class="port-menu" id="site-menu" aria-label="站点导航">
+  <div class="menu-heading" aria-hidden="true"><img src="/sky/compass.svg" width="28" height="28" alt>快捷菜单</div>
   
     <a data-menu="home" href="/">
       
@@ -480,8 +481,11 @@
 
 
   <dialog class="game-dialog" id="search-popup" aria-labelledby="search-title" data-path="/search.xml">
-  <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
-  <h2 id="search-title">搜索文章</h2>
+  <header class="window-head">
+    <svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#atlas"/></svg>
+    <h2 id="search-title">搜索文章</h2>
+    <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  </header>
   <form class="search-form" role="search">
     <input type="search" aria-label="搜索关键词" placeholder="搜索文章..." required autofocus>
     <button class="play-key">搜索</button>
@@ -494,7 +498,7 @@
 
 <div class="quick-actions" role="group" aria-label="快捷工具">
   
-    <button class="tool-key back-to-top" aria-label="返回顶部" hidden>↑</button>
+    <button class="tool-key back-to-top" aria-label="返回顶部" hidden><svg aria-hidden="true"><use href="/sky/ui.svg#up"/></svg></button>
   
   
 </div>

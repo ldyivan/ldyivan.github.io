@@ -103,24 +103,30 @@ if ('ResizeObserver' in window) {
 const menuButton = document.getElementById('menu-toggle')
 const menu = document.getElementById('site-menu')
 // Move the actual controls, so keyboard focus and dialog handlers survive rotation.
+const compactNav = matchMedia('(max-width: 860px)')
 const dock = document.querySelector('.reading-dock')
 if (dock) {
-  const small = matchMedia('(max-width: 860px)')
   const controls = [...document.querySelectorAll('.port-tools .tool-key:not(.menu-toggle)')]
   const position = () => {
-    if (small.matches) dock.prepend(...controls)
+    if (compactNav.matches) dock.prepend(...controls)
     else menuButton.before(...controls)
   }
   position()
-  small.addEventListener('change', position)
+  compactNav.addEventListener('change', position)
 }
 function toggleMenu(open) {
   menuButton.setAttribute('aria-expanded', String(open))
   menu.classList.toggle('open', open)
 }
-menuButton.addEventListener('click', () => toggleMenu(!menu.classList.contains('open')))
+compactNav.addEventListener('change', () => toggleMenu(false))
+menuButton.addEventListener('click', event => {
+  const open = !menu.classList.contains('open')
+  toggleMenu(open)
+  if (open && !event.detail) menu.querySelector('a')?.focus({preventScroll:true})
+})
 document.addEventListener('click', event => {
-  if (menu.classList.contains('open') && !menuButton.contains(event.target)) toggleMenu(false)
+  if (menu.classList.contains('open') && !menuButton.contains(event.target) &&
+      (!menu.contains(event.target) || event.target.closest('a'))) toggleMenu(false)
 })
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && menu.classList.contains('open')) {

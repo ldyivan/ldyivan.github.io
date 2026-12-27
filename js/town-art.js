@@ -15,7 +15,8 @@ export const sites = [
   ['photos','花镜庭院','相册',0xea897c], ['guild','冒险者协会','成就',0xb44550],
   ['friends','白帆港','友链',0x4287af], ['random','月见占星屋','随机阅读',0x665094],
   ['about','风车小屋','关于',0xc94c44], ['guestbook','红叶邮局','留言',0xd95641],
-  ['tailor','星砂服装店','试穿与换装',0xd34c76,1.5], ['cottage','居民小屋','炉边闲谈',0x41876a,6.5]
+  ['tailor','星砂服装店','试穿与换装',0xd34c76,1.5], ['cottage','居民小屋','炉边闲谈',0x41876a,6.5],
+  ['nest','我的小屋','藏书与布置',0x248789,3.5]
 ].map(([key,name,topic,color,spoke], i) => {
   const a = (spoke ?? i)*step, room=rooms[key], r=room ? 14.56 : 13.25
   return {key,name,topic,color,a,room,sideStreet:spoke!=null,x:r*sin(a),z:-r*cos(a)}
@@ -35,6 +36,7 @@ for(let i=0;i<8;i++) {
 // Props retain a point on the object for its marker and a clear spot for the visitor.
 const discoveries={
   stall:['新刊摊','浏览新文',3.25],well:['许愿井','捞一篇未读',3.34],bench:['星标长椅','翻开收藏',1.66],
+  shelf:['我的书架','翻阅藏书',4.28],cabinet:['展示柜','摆放纪念品',3.89],
   globe:['地球仪','按主题选读',2.64],tea:['茶桌','重读旧文',1.76],sewing:['线轴台','寻找宝箱',2.14]
 }
 export const props=[]
@@ -43,8 +45,8 @@ function addProp(object,roomKey) {
   if(!info)return
   const [name,topic,height]=info
   const {x,z,a}=object
-  const spot=roomKey ? {x:x+object.w/2+.74,z} : {x:6.64*sin(a)+.98*cos(a),z:-6.64*cos(a)+.98*sin(a)}
-  props.push({...spot,object,roomKey,height,name,topic,source:object.type,action:'discover'})
+  const spot=roomKey==='nest' ? {x,z:z+object.d/2+.83} : roomKey ? {x:x+object.w/2+.74,z} : {x:6.64*sin(a)+.98*cos(a),z:-6.64*cos(a)+.98*sin(a)}
+  props.push({...spot,object,roomKey,height,name,topic,source:object.type,action:object.type==='cabinet' ? 'display' : 'discover'})
 }
 for(const object of obstacles)addProp(object)
 for(const [key,room] of Object.entries(rooms))for(const object of room.furniture)addProp(object,key)
@@ -234,6 +236,18 @@ export function townArt() {
       }
       rod(white,[-.55,y-.29,2.814],[.55,y-.29,2.814],.046)
       rod(white,[0,y+.13,2.814],[0,y+.41,2.814],.049);ball(gold,0,y+.42,2.83,.112)
+    } else if(key==='nest') {
+      // A sprouting star over the front door and flowering vines on both pillars.
+      jewel(0,y-.14,2.837,.4,gold)
+      for(const k of [-1,1]) {
+        ball(mint,k*.22,y+.27,2.85,.23,.136,.07,7)
+        rod(pine,[0,y,2.85],[k*.33,y+.32,2.85],.025)
+        for(let j=0;j<11;j++) {
+          const u=k*(2.97+.16*sin(1.2*j)),v=4.35-.34*j
+          ball(j%2 ? leaf : pine,u,v,2.68,.23,.29,.21,6)
+          if(j%2)ball(j%3 ? pink : white,u,v,2.865,.145,.147,.098,6)
+        }
+      }
     } else if(key==='cottage') {
       ball(chalk,0,y-.05,2.816,.36,.31,.067)
       for(let i=-1;i<=1;i++) ball(chalk,i*.348,y+.377-.12*Math.abs(i),2.816,.122,.167,.069)

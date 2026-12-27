@@ -49,6 +49,9 @@
   background:var(--tint);
   margin:4px 0;
 }
+.bond-meter { display:inline-flex; gap:3px; align-items:center; font:16px/1.25 system-ui; }
+.bond-meter i { font-style:normal; color:var(--border-color); }
+.bond-meter i.filled { color:#e36b63; text-shadow:0 1px #a43940; }
 .chat-roster small { display:block; font-size:12px; }
 #town-sheet .chat-log:has(~ .bond-panel) { height:clamp(115px,21dvh,190px); }
 @media (max-width:480px), (max-height:600px) {

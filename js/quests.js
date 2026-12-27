@@ -5,24 +5,48 @@
   const key = prefix + 'quests'
   const reading = window.sproutReading
   const tasks = ['翻开一篇文章', '找到段落间的小宝箱', '读到文末的印章处']
+  const icon = name => `<svg class="relic" aria-hidden="true"><use href="${root}sky/ui.svg#${name}"/></svg>`
   const buddy = document.createElement('button')
   buddy.className = 'quest-buddy'
   buddy.type = 'button'
   buddy.setAttribute('aria-haspopup', 'dialog')
   buddy.setAttribute('aria-controls', 'quest-book')
-  buddy.innerHTML = '<img alt="" width="58" height="58"><span>✦</span>'
+  buddy.innerHTML = '<img alt="" width="58" height="58"><span></span>'
   buddy.querySelector('img').src = root + 'sky/courier.webp'
 
   const book = document.createElement('dialog')
   book.id = 'quest-book'
   book.setAttribute('aria-labelledby', 'quest-title')
   book.innerHTML = `
-    <header><div><small>风铃图书馆</small><h2 id="quest-title">小芽的阅读手帐</h2></div>
-      <button type="button" aria-label="关闭手帐" autofocus>×</button></header>
+    <header class="window-head">${icon('journal')}<h2 id="quest-title">小芽手账</h2>
+      <div class="quest-purse">${icon('sand')}<span data-wallet></span></div>
+      <button class="close-key" type="button" aria-label="关闭手账" autofocus>×</button></header>
+    <div class="quest-pass">
+      <img alt="" src="${root}sky/courier.webp" width="62" height="62">
+      <div class="quest-rank">
+        <div><span data-worn-title>游客</span> <b data-level></b><span data-count></span></div>
+        <div class="level-track" aria-hidden="true"><i></i></div>
+        <small data-next></small>
+      </div>
+    </div>
     <section><h3>每日任务 <span></span></h3><ul></ul><small></small></section>
-    <h3>阅读成就 <span></span></h3><ul class="quest-medals"></ul>
+    <h3>阅读成就 <span></span><a class="quest-bag" href="${root}#bag">${icon('bag')}角色背包</a></h3>
+    <ul class="quest-medals"></ul>
     <footer><button type="button"></button><small></small></footer>`
+  book.querySelector('.quest-bag').onclick = () => book.close()
   document.body.append(buddy, book)
+
+  // Move the post's actual link. Town book pages have their own close controls.
+  const finishLog = document.querySelector('.article-inner > .finish-log')
+  const townLink = finishLog?.querySelector('a.play-key')
+  if (townLink) {
+    const mobile = matchMedia('(max-width: 860px)')
+    const pass = book.querySelector('.quest-pass')
+    const position = () => (mobile.matches ? pass : finishLog).append(townLink)
+    townLink.insertAdjacentHTML('afterbegin', icon('town'))
+    mobile.addEventListener('change', position)
+    position()
+  }
 
   // Stay off the title screen, including on short landscape displays.
   const journal = document.querySelector('#journal')
@@ -30,7 +54,7 @@
     buddy.hidden = true
     new IntersectionObserver(([entry]) => {
       buddy.hidden = !entry.isIntersecting
-    }, { rootMargin: '0px 0px -100px' }).observe(journal)
+    }, { root: document, rootMargin: '0px 0px -100px' }).observe(journal)
   }
 
   const chests = new Map()
@@ -58,12 +82,13 @@
     record('visit')
     let observer
     if ('IntersectionObserver' in window) {
+      // Follow the actual reading viewport: the post document or the scrollable town page.
       observer = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting || !finish.isConnected || !chests.has(chest)) return
         reading.stamp(finish, path, true)
         record('read')
         onFinish?.(finish)
-      })
+      }, { root: container })
       observer.observe(finish)
     }
     return () => { observer?.disconnect(); chests.delete(chest); chest.remove() }
@@ -86,20 +111,36 @@
       read: saved.day === day && !!saved.read,
       chests: Array.isArray(saved.chests) ? saved.chests : [],
       days: Number.isSafeInteger(saved.days) ? saved.days : 0,
+      title: saved.title,
       folded: !!saved.folded
     }
   }
+  // The journal and wardrobe use the same lifetime progress, not the spendable balance.
+  function achievements(s = state()) {
+    const stamps = reading.count(), finds = s.chests.length
+    return [
+      ['sprig', '初次靠岸', '印章', stamps, 1], ['journal', '书海漫游', '印章', stamps, 3],
+      ['crown', '图书馆长', '印章', stamps, 10], ['sand', '拾星人', '宝箱', finds, 1],
+      ['bag', '寻宝大师', '宝箱', finds, 5], ['stamp', '常驻旅人', '全勤', s.days, 3]
+    ].map(([badge, title, type, value, goal]) => ({
+      badge, title, type, value, goal, unlocked: value >= goal, equipped: value >= goal && badge === s.title
+    }))
+  }
   const complete = s => s.visited && s.opened.length > 0 && s.read
-  function record(action, path) {
+  function record(action, item) {
     const s = state()
     const wasComplete = complete(s)
     if (action === 'fold') s.folded = !s.folded
-    else {
+    else if (action === 'title') {
+      const medal = achievements(s).find(m => m.badge === item && m.unlocked)
+      if (!medal) return
+      s.title = medal.equipped ? '' : medal.badge
+    } else {
       s.visited = true
       if (action === 'read') s.read = true
       if (action === 'chest') {
-        if (!s.chests.includes(path)) s.chests.push(path)
-        if (!s.opened.includes(path)) s.opened.push(path)
+        if (!s.chests.includes(item)) s.chests.push(item)
+        if (!s.opened.includes(item)) s.opened.push(item)
       }
     }
     if (!wasComplete && complete(s)) s.days++
@@ -115,9 +156,9 @@
     const done = [s.visited, s.opened.length > 0, s.read]
     const count = done.filter(Boolean).length
     buddy.classList.toggle('is-folded', s.folded)
-    buddy.title = `阅读手帐 · 每日任务 ${count}/3`
+    buddy.title = `小芽手账 · 每日任务 ${count}/3`
     buddy.setAttribute('aria-label', buddy.title)
-    buddy.querySelector('span').textContent = count === 3 ? '✓' : '✦'
+    buddy.querySelector('span').innerHTML = icon(count === 3 ? 'check' : 'journal')
     for (const [chest, path] of chests) {
       const found = s.chests.includes(path)
       chest.disabled = s.opened.includes(path)
@@ -126,22 +167,24 @@
       chest.querySelector('span').textContent = chest.disabled ? `已开启 · 余额 ${wallet.balance()} 枚星砂` : found ? '再访宝箱' : ''
     }
     fold.textContent = s.folded ? '唤醒小芽' : '收起小芽'
-    if (offline || ledgerMemory) book.querySelector('footer small').textContent = '手帐暂时无法保存'
+    if (offline || ledgerMemory) book.querySelector('footer small').textContent = '手账暂时无法保存'
+    reading.fillPassport(book.querySelector('.quest-rank'))
     book.querySelector('section small').textContent = complete(s)
-      ? `今日全勤！累计完成 ${s.days} 天` : '北京时间零点刷新，重读也算。每篇可收集一枚星砂。'
+      ? `今日全勤！累计完成 ${s.days} 天` : '每日零点刷新（北京时间）。重读也算，首次开箱得 1 星砂。'
     book.querySelector('section ul').innerHTML = tasks.map((task, i) =>
-      `<li class="${done[i] ? 'unlocked' : ''}"><b>${done[i] ? '✓' : '○'}</b>${task}</li>`).join('')
-    const n = reading.count()
-    for (const label of document.querySelectorAll('[data-wallet]')) label.textContent = `${wallet.balance()} 星砂`
-    const medals = [
-      ['初次靠岸', '印章', n, 1], ['书海漫游', '印章', n, 3], ['图书馆长', '印章', n, 10],
-      ['拾星人', '星砂', s.chests.length, 1], ['寻宝大师', '星砂', s.chests.length, 5], ['常驻旅人', '全勤', s.days, 3]
-    ]
+      `<li class="${done[i] ? 'unlocked' : ''}"><b aria-label="${done[i] ? '已完成' : '未完成'}">${done[i] ? icon('check') : ''}</b>${task}</li>`).join('')
+    const medals = achievements(s)
+    const worn = medals.find(m => m.equipped)
+    for (const label of document.querySelectorAll('[data-worn-title]')) {
+      label.textContent = worn?.title || label.dataset.wornTitle || '游客'
+    }
+    const balance = wallet.balance()
+    for (const label of document.querySelectorAll('[data-wallet]')) label.textContent = `${balance} 星砂`
     const totals = book.querySelectorAll('h3 span')
     totals[0].textContent = `${count} / 3`
-    totals[1].textContent = `${medals.filter(([, , value, goal]) => value >= goal).length} / ${medals.length}`
-    book.querySelector('.quest-medals').innerHTML = medals.map(([title, type, value, goal]) =>
-      `<li class="${value >= goal ? 'unlocked' : ''}"><b>${value >= goal ? '★' : '☆'}</b>${title}<small>${type} ${Math.min(value, goal)}/${goal}</small></li>`).join('')
+    totals[1].textContent = `${medals.filter(m => m.unlocked).length} / ${medals.length}`
+    book.querySelector('.quest-medals').innerHTML = medals.map(({title, type, value, goal, badge, unlocked, equipped}) =>
+      `<li class="${unlocked ? 'unlocked' : ''}">${icon(badge)}<b>${title}</b><small>${equipped ? '佩戴中' : `${type} ${Math.min(value, goal)}/${goal}`}</small></li>`).join('')
   }
 
   // Lifetime finds and gifts fund the purse. Never deduct from achievement counts.
@@ -178,8 +221,7 @@
       return commit(value)
     }
   }
-  book.querySelector('header small').setAttribute('data-wallet', '')
-  buddy.onclick = () => { render(); book.showModal() }
+  buddy.onclick = () => { render(); book.showModal(); book.scrollTop = 0 }
   book.querySelector('header button').onclick = () => book.close()
   fold.onclick = () => { record('fold'); book.close() }
   book.onclick = event => {
@@ -197,6 +239,8 @@
     setTimeout(() => { render(); scheduleReset() }, untilMidnight + 100)
   }
   scheduleReset()
+  reading.achievements = achievements
+  reading.wearTitle = badge => record('title', badge)
   reading.mount = mount
   reading.foundChests = () => state().chests
   reading.openJournal = buddy.onclick

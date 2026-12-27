@@ -70,6 +70,7 @@
       const choices = unread.length ? unread : books
       const book = choices[Math.floor(Math.random() * choices.length)]
       const sheet = document.getElementById('town-sheet')
+      sheet.querySelector('.window-head use').setAttribute('href', `${document.body.dataset.root}sky/ui.svg#journal`)
       sheet.querySelector('h2').textContent = '小芽的推荐信'
       const title = document.createElement('strong')
       title.textContent = book.textContent

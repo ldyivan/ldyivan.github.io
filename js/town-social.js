@@ -136,13 +136,19 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
     const n=progress(p)
     return `好感度 ${n}/4 · ${levels[n]}`
   }
+  function bondMeter(p) {
+    const meter=element('span',null,'bond-meter')
+    meter.setAttribute('aria-hidden','true')
+    for(let i=0;i<4;i++) meter.append(element('i','♥',i<p.path.length ? 'filled' : ''))
+    return meter
+  }
   function album(person) {
-    show('小镇友人册')
+    show('小镇友人册','journal')
     const list=element('div',null,'bond-list')
     for(const p of people) {
       const {gift,mark,chapters}=stories[p.species]
       const card=element('details',null,'bond-card'),head=element('summary')
-      head.append(element('b',`${p.name} · ${p.kind}`),element('small',status(p)))
+      head.append(element('b',`${p.name} · ${p.kind}`),element('small',status(p)),bondMeter(p))
       card.append(head)
       const n=p.path.length
       card.append(element('strong',n===4 ? `${mark} ${gift}` : n<2 ? '成为朋友后解锁合作互动' : '成为知己后收到专属纪念品'))
@@ -159,7 +165,7 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
   function bondPanel(p,panel,notice='') {
     const {chapters,gift,mark}=stories[p.species],n=progress(p)
     const heading=element('div',null,'bond-heading')
-    heading.append(element('b',status(p)),button('友人册 ›',()=>album(p)))
+    heading.append(element('b',status(p)),bondMeter(p),button('友人册 ›',()=>album(p)))
     panel.replaceChildren(heading)
     const hint=solemn()?'静静相伴':today.festival || (night()?'夜话':'闲谈')
     if(temporary)notice+=' 友人册暂时无法保存'
@@ -204,8 +210,7 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
   }
   const square=[],publicChannel={}
   let turn=0,elapsed=0,view
-  const toggle=button('广场频道',()=>open(),'town-chat')
-  toggle.setAttribute('aria-haspopup','dialog');sky.append(toggle)
+  sky.querySelector('.town-chat').onclick=()=>open()
   function post(history,who,text) {
     history.push([who,text]);if(history.length>40)history.shift()
     if(view?.history===history && view.log.isConnected && body.closest('dialog').open) render()
@@ -245,7 +250,7 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
     if(view?.person && view.panel.isConnected)bondPanel(view.person,view.panel)
   })
   function open(person) {
-    show(person ? `和${person.name}交谈` : '广场频道')
+    show(person ? `和${person.name}交谈` : '广场频道','chat')
     const history=person ? person.history : square,channel=person||publicChannel
     const log=element('div',null,'chat-log'),form=element('form',null,'chat-form'),input=element('input')
     log.setAttribute('role','log');log.setAttribute('aria-label',person ? `与${person.name}的对话` : '广场频道')
@@ -273,7 +278,7 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
       const roster=element('div',null,'chat-roster')
       for(const p of people) {
         const item=button(`${p.name} · ${p.kind}`,()=>visit(p))
-        item.append(element('small',whereabouts(p)),element('small',status(p)))
+        item.append(element('small',whereabouts(p)),element('small',status(p)),bondMeter(p))
         item.dataset.friend=p.species;roster.append(item)
       }
       body.append(element('small','点名字走近交谈'),roster,button('友人册 · 查看纪念品',()=>album(),'sheet-back'))
@@ -282,7 +287,14 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
   }
   const lines=['今天的信都送完了。我去白帆港看船。','我在花镜庭院拍到了一只小蝴蝶。','读完文章记得翻到末尾，那里可以盖章。','在冒险者协会可以查看收集进度。']
   let line=0
-  return {open,tick(dt){
+  function souvenirs() {
+    return people.map(p=>{
+      const {gift,chapters}=stories[p.species], n=progress(p)
+      const inscription=n===chapters.length ? chapters[n-1][1+Number(p.path[n-1])][0] : ''
+      return {species:p.species,from:p.name,gift,inscription,n,goal:chapters.length}
+    })
+  }
+  return {open,album,souvenirs,tick(dt){
     if(solemn() || (elapsed+=dt)<19)return
     elapsed=0
     post(square,people[line],lines[line]);line=(line+1)%people.length
