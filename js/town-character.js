@@ -2,7 +2,7 @@ import { wardrobe, stars } from './town-art.js'
 import { labels, itemIcon } from './town-shop.js'
 
 // The pack has no second inventory: read the shop, journal and friend book on open.
-export function openCharacter({sheet,body,show,element,button,shop,chat,preview,starCount,perform,sitting}) {
+export function openCharacter({sheet,body,show,element,button,shop,chat,preview,starCount,perform,sitting,photo}) {
   show('角色与背包','bag')
   body.append(sheet.querySelector('#character-profile').content.cloneNode(true))
   const q=selector=>body.querySelector(selector)
@@ -20,6 +20,7 @@ export function openCharacter({sheet,body,show,element,button,shop,chat,preview,
     const key=button(label,()=>perform(id,label))
     key.dataset.action=id;actions.append(key)
   }
+  actions.append(button('拍照 · 邀请伙伴',()=>photo(),'photo-invite'))
   q('.character-pass').append(actions)
 
   function portrait() {

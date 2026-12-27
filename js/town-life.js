@@ -47,6 +47,12 @@ export function workTools({box,ball,rod,pillar,jewel},face,range,paint) {
       rod(cream,[.46,1.32,2.54],[.46,-1.39,2.54],.011)
       ball(red,.46,-1.35,2.54,.09,.16,.09);pillar(cream,.46,-1.37,2.54,.097,.05)
     }),
+    tea:range(()=>{
+      pillar(cream,0,-.16,0,.16,.31,.22);pillar(gold,0,.14,0,.23,.038)
+      pillar(wood,0,.178,0,.188,.008)
+      for(const k of [-1,1])rod(gold,[.18,k*.105,0],[.31,0,0],.034)
+      jewel(0,.014,.21,.085,teal)
+    }),
     scope:range(()=>{
       const axis=t=>[.15,.25+t*.35,t]
       rod(navy,axis(-.14),axis(1.15),.12,.25)
@@ -69,17 +75,25 @@ export function animateActor(gl,u,p,time) {
   const t=time ? time+(p.index||0)*1.72 : 0
   const beat=sin(t*3),blink=time ? Math.max(0,1-Math.abs(t%4.6-3.4)*11) : 0
   let left=0,right=0,reach=0,sit=0,eyes=blink,blush=0,lean=0,lift=0
-  const job=!act&&!p.visiting&&!p.steps?.length&&p.gait<.12&&jobs[p.goal?.activity]
+  const job=act==='tea' ? 'tea' : !act&&!p.visiting&&!p.steps?.length&&p.gait<.12&&jobs[p.goal?.activity]
   if(act==='wave') {
     right=1.96+.36*sin(t*10);lean=-.075
   } else if(act==='happy') {
     left=right=1.76+.22*beat;eyes=1;blush=.8;lift=.27*Math.abs(sin(t*6))
   } else if(act==='shy') {
     left=right=-.57;reach=2.04;eyes=.76;blush=1;lean=.115+.055*beat
+  } else if(act==='sleep') {
+    eyes=1;left=right=-.39;reach=1.16
+  } else if(act==='aquarium') {
+    lean=.09*sin(t*1.25);right=.97+.08*beat
   } else if(act==='sit') {
     sit=1;left=right=-.42;reach=.92
   } else if(job) {
     left=right=-.6;reach=1.25;let tilt=0,phase=0
+    if(job==='tea') {
+      const sip=Math.max(0,sin(t*1.6))
+      reach=1.09+.85*sip;tilt=-.43*sip;eyes=Math.max(eyes,sip*sip)
+    }
     if(job==='mail') {tilt=.15*beat;reach+=.21*beat}
     if(job==='book'||job==='map') {tilt=.28+.09*beat;lean=.045*sin(t*1.7)}
     if(job==='photo') {phase=Math.max(0,sin(t*2));reach+=.85*phase;phase=Math.max(0,phase*24-23)}
@@ -90,6 +104,7 @@ export function animateActor(gl,u,p,time) {
     const grip=job==='dough' ? 1 : reach
     gl.uniform4f(u.tool,-.38-.65*cos(grip)+.16*sin(grip),.65*sin(grip)+.16*cos(grip)+.18,tilt,phase)
   }
+  gl.uniform1f(u.sleeping,Number(act==='sleep'))
   gl.uniform4f(u.pose,left,right,reach,sit)
   gl.uniform4f(u.expression,eyes,blush,lean,lift)
   return job

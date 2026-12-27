@@ -3,7 +3,8 @@ import { halfWidth, halfDepth, exit } from './town-rooms.js'
 import { constrain, constrainRoom, pathTo, dist } from './town-path.js'
 import { createScene } from './town-scene.js'
 import { createPeople, walkPeople, localChat } from './town-social.js'
-import { createHome } from './town-home.js'
+import { createHome, furnitureStops, furnitureView } from './town-home.js'
+import { photoMode } from './town-photo.js'
 import { createShop } from './town-shop.js'
 import { openCharacter } from './town-character.js'
 import { createWeather } from './town-weather.js'
@@ -66,17 +67,18 @@ export function start(sky,fail) {
   const weather=createWeather(panel)
   const people=createPeople()
   const doors=sites.filter(site=>site.room)
-  let inside,street,seeking
-  const nearbyProps=()=>props.filter(prop=>prop.roomKey===player.room)
+  let inside,street,seeking,mode,stops=[]
+  const nearbyProps=()=>props.filter(prop=>prop.roomKey===player.room).concat(stops)
   function updatePeople(dt) {
     walkPeople(people,player,seeking||destination,dt,sky.dataset.routine,still)
   }
   updatePeople(0)
-  const chat=localChat({...panel,people,
+  const chat=localChat({...panel,people,photo,
     go:site=>{sheet.close();navigate(site)},visit:p=>{sheet.close();visit(p)},
     recommend:person=>library({source:'daily',name:`${person.name}的今日荐读`,person})})
   const home=createHome({...panel,player,chat,library,arrange:(pieces,gifts,finishes,vase)=>{
     scene.arrange(pieces,gifts,finishes,vase)
+    if(sheet.open)refreshStops()
     if(sheet.open) {chart();paintTown()}
   }})
   const house=sites.find(site=>site.key==='nest')
@@ -93,11 +95,17 @@ export function start(sky,fail) {
     pin.prepend(element('b',String(i+1)))
     pin.hidden=true;q('.town-pins').append(pin);return pin
   })
-  for(const prop of props) {
+  function pinFor(prop) {
     const pin=prop.pin=button(prop.name,()=>navigate(prop),'prop-pin')
     pin.dataset.prop=prop.source;pin.hidden=true
     pin.setAttribute('aria-label',`${prop.name} · ${prop.topic}`)
     q('.town-pins').append(pin)
+  }
+  props.forEach(pinFor)
+  function refreshStops() {
+    for(const stop of stops)stop.pin?.remove()
+    stops=player.room==='nest' ? furnitureStops(home.room,player,chat.guest) : []
+    for(const stop of stops)if(!stop.blocked)pinFor(stop)
   }
   const roomPin=button('',()=>navigate(inside.room.focus),'town-pin room-pin')
   const back=button('回到街道',leave,'objective room-back')
@@ -176,6 +184,7 @@ export function start(sky,fail) {
       const friend=chat.welcomeGuest(spot)
       if(friend)report(`${friend.name}来家里做客了！`)
     }
+    refreshStops()
     if(!still)sky.classList.add('changing')
     chart();wake()
   }
@@ -190,7 +199,8 @@ export function start(sky,fail) {
     if(inside)changePlace(null,street)
   }
   sky.addEventListener('cancel',event=>{
-    if(inside) {event.preventDefault();leave()}
+    if(mode) {event.preventDefault();finishMode()}
+    else if(inside) {event.preventDefault();leave()}
   })
   function stopRoute() {
     seeking=null
@@ -207,7 +217,7 @@ export function start(sky,fail) {
   const shop=createShop({...panel,preview:tryOn,character})
   function character() {
     spin=-.37
-    openCharacter({...panel,shop,chat,preview:tryOn,starCount:collected.size,
+    openCharacter({...panel,shop,chat,photo,preview:tryOn,starCount:collected.size,
       sitting:player.action==='sit',perform(action,label) {
         player.action=action==='sit'&&player.action==='sit' ? null : action
         player.actionTime=2.6
@@ -216,9 +226,31 @@ export function start(sky,fail) {
       }})
   }
   let spin=-.37, sample, drag
+  const controls=element('div',null,'moment-controls')
+  sky.append(controls)
+  function beginMode(id,label) {
+    stopRoute();reset();note.hidden=true
+    sky.dataset.moment=id
+    const top=element('div',null,'moment-head')
+    top.append(element('b',label),button('退出 ×',finishMode,'moment-close'))
+    controls.replaceChildren(top)
+    controls.append(element('small','拖动画面调整视角','moment-tip'))
+    if(sheet.open)sheet.close()
+    canvas.focus({preventScroll:true});wake()
+  }
+  function finishMode() {
+    mode=null;delete sky.dataset.moment;controls.replaceChildren();reset()
+    if(sky.open){canvas.focus({preventScroll:true});wake()}
+  }
+  sky.addEventListener('close',()=>{if(mode)finishMode()})
+  function photo(partner) {
+    beginMode('photo','小镇合影')
+    mode=photoMode({...panel,controls,canvas,player,partner,people,paint:paintTown})
+  }
   function paintTown() {
     const restrained=still || document.documentElement.dataset.mood==='memorial'
-    scene.render(player,collected,restrained ? 0 : clock,restrained ? null : burst,people,shop.outfit,home.growth)
+    const [actor,cast]=mode?.frame ? mode.frame() : [mode?.camera||player,people]
+    scene.render(actor,collected,restrained ? 0 : clock,restrained||mode ? null : burst,cast,shop.outfit,home.growth)
   }
   function tryOn(outfit) {
     const portrait=body.querySelector('.shop-model')
@@ -257,7 +289,8 @@ export function start(sky,fail) {
     }
     for(const prop of closest.values()) {
       const key=button(prop.name,()=>{sheet.close();navigate(prop)})
-      key.append(element('small',prop.topic));key.dataset.prop=prop.source;tools.append(key)
+      key.append(element('small',prop.blocked?'请挪出空位':prop.topic));key.dataset.prop=prop.source
+      key.disabled=!!prop.blocked;tools.append(key)
     }
     body.append(element('small',inside===house ? '我的收藏' : '拾光道具'),tools)
     const list=element('div',null,'site-list')
@@ -296,6 +329,12 @@ export function start(sky,fail) {
     if(site.action==='shop')return shopKey.onclick()
     if(site.action==='decorate'||site.action==='display')return home.open(site.action==='display')
     if(site.action==='garden')return home.garden()
+    if(site.action==='use') {
+      if(dist(player,site)>.12)return navigate(site)
+      beginMode(site.source,`${site.name} · ${site.topic}`)
+      mode={camera:furnitureView(site,player,house)}
+      return
+    }
     if(site.action==='discover')return library(site)
     if(site.action==='talk') {
       const residents=people.filter(p=>p.room==='cottage').sort((a,b)=>dist(a,site)-dist(b,site))
@@ -354,7 +393,7 @@ export function start(sky,fail) {
     seeking=person
     if(inside && target===inside)target=inside.room.focus
     if(target.key)leave()
-    if(dist(player,target)<1 && (target.key||target.action)) return interact(target)
+    if(dist(player,target)<1 && (target.key||target.action)&&target.action!=='use') return interact(target)
     reset();destination=target
     path=pathTo(player,target,plan())
     if(!path.length) {seeking=destination=null;report('这里过不去，换个方向试试')}
@@ -367,6 +406,10 @@ export function start(sky,fail) {
   const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
   sky.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||sheet.open) return
+    if(mode) {
+      if(e.code==='KeyF'||(!mode.camera.photo&&keys.includes(e.code))) {e.preventDefault();finishMode()}
+      return
+    }
     if(![...keys,'KeyQ','KeyE','KeyF','KeyM','KeyB','Space','ShiftLeft','ShiftRight','Enter'].includes(e.code)) return
     if(e.target.closest('button') && (e.code==='Enter'||e.code==='Space')) return
     e.preventDefault();if(e.repeat)return
@@ -399,14 +442,16 @@ export function start(sky,fail) {
     if(e.pointerId!==look?.id)return
     const dx=e.clientX-look.x,dy=e.clientY-look.y
     look.travel+=abs(dx)+abs(dy);look.x=e.clientX;look.y=e.clientY
-    player.yaw-=dx*3.15/min(850,w);player.pitch=clamp(player.pitch-dy*1.67/h,inside ? .2 : .034,.774)
+    const camera=mode?.camera||player
+    camera.yaw-=dx*3.15/min(850,w);camera.pitch=clamp(camera.pitch-dy*1.67/h,mode ? .02 : inside ? .2 : .034,.774)
+    wake()
   })
   function release(e) {
     if(e.pointerId===joy) {joy=null;jx=jz=0;nub.style.transform='';stick.classList.remove('held')}
     if(e.pointerId===look?.id) {
       const tap=e.type==='pointerup' && look.travel<7
       look=null
-      if(tap) {
+      if(tap&&!mode) {
         const ground=scene.ground(e.clientX,e.clientY)
         if(ground) navigate(inside ? constrainRoom(ground,plan()) : constrain(ground))
       }
@@ -468,8 +513,11 @@ export function start(sky,fail) {
       })
       place=sites.find(site=>dist(p,site)<2.32)
     }
-    const prop=nearbyProps().find(({object:o})=>o.r ? dist(p,o)<o.r+1.49 :
-      hypot(max(0,abs(p.x-o.x)-o.w/2),max(0,abs(p.z-o.z)-o.d/2))<1.21)
+    const prop=nearbyProps().find(site=>{
+      if(site.action==='use')return !site.blocked&&dist(p,site)<1.18
+      const o=site.object
+      return o.r ? dist(p,o)<o.r+1.49 : hypot(max(0,abs(p.x-o.x)-o.w/2),max(0,abs(p.z-o.z)-o.d/2))<1.21
+    })
     const person=people.filter(friend=>friend.room===p.room && dist(friend,p)<2.3).sort((a,b)=>dist(p,a)-dist(p,b))[0]
     if(place!==exit)place=prop || place || person
     chat.tick(dt)
@@ -482,8 +530,10 @@ export function start(sky,fail) {
       if(!path.length) {
         const target=destination;destination=null
         if(target?.action) {
-          p.yaw=target.object ? atan2(target.object.x-p.x,p.z-target.object.z) : 0
-          p.facing=PI-p.yaw
+          if(target.action!=='use') {
+            p.yaw=target.object ? atan2(target.object.x-p.x,p.z-target.object.z) : 0
+            p.facing=PI-p.yaw
+          }
           interact(target)
         } else if(target?.key||target?.kind) {
           p.yaw=target.kind ? atan2(target.x-p.x,p.z-target.z) : target.a;p.facing=PI-p.yaw
@@ -514,6 +564,7 @@ export function start(sky,fail) {
       if(!roomPin.hidden)marker(roomPin,x,top)
     }
     for(const prop of nearbyProps()) {
+      if(prop.blocked)continue
       const {pin,object}=prop,{x,y,depth}=scene.screen(object.x,prop.height,object.z)
       pin.hidden=near===prop || depth<4.9 || depth>14 || x<51 || x>w-51 || y<(h<500 ? 97 : 144) || y>h*.72 ||
         underTools(x,y) || overlaps(x,y) || used.length>=limit
@@ -521,6 +572,9 @@ export function start(sky,fail) {
     }
     for(const person of people) {
       const {pin}=person,{x,y,depth}=scene.screen(person.x,2.14,person.z)
+      const label=person.saying||person.activity||(person.visiting?'来做客':person.kind)
+      if(pin.lastChild.textContent!==label)pin.lastChild.textContent=label
+      pin.classList.toggle('talking',!!person.saying)
       pin.hidden=!person.visible || underTools(x,y) || depth<3 || depth>15 || x<55 || x>w-55 || y<(h<500 ? 94 : 135) || y>h*.7 ||
         used.length>=limit+1 || overlaps(x,y)
       if(!pin.hidden)marker(pin,x,y)
@@ -557,7 +611,7 @@ export function start(sky,fail) {
     last=now
     const dt=min(.065,elapsed/1000)
     clock+=dt
-    const busy=move(dt)
+    const busy=mode ? !!look : move(dt)
     if(!active)return
     quiet=busy ? 0 : quiet+dt
     // Drop resolution on sustained slow frames, never scale touch coordinates.
@@ -565,7 +619,7 @@ export function start(sky,fail) {
       slow=elapsed>34 ? slow+1 : max(0,slow-1)
       if(slow>16) {quality*=.79;slow=0;scene.resize(w,h,quality)}
     }
-    paintTown();hud()
+    paintTown();if(!mode)hud()
     if(!frame && (!still || quiet<.25)) frame=requestAnimationFrame(tick)
   }
   function pause() {

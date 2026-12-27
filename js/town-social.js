@@ -1,4 +1,4 @@
-import {sites} from './town-art.js'
+import {sites,edge} from './town-art.js'
 import {exchanges} from './town-keepsakes.js'
 import {rooms,exit} from './town-rooms.js'
 import {dist,pathTo} from './town-path.js'
@@ -40,6 +40,7 @@ export function createPeople() {
 
 export function whereabouts(p) {
   if(p.visiting)return '我的小屋 · 做客'
+  if(p.meeting)return `和${p.partner.name}${p.activity}`
   const place=p.room ? doors[p.room].name : '街上'
   if(p.room!==p.goal.room)return p.room ? `${place} · 准备出门` : `前往${doors[p.goal.room].name}`
   return `${place} · ${p.mode==='rain' ? '避雨' : p.goal.activity}`
@@ -59,8 +60,68 @@ function arrive(p) {
     plan(p)
   } else if(!p.room) p.wait=2.8+p.index*.63
 }
-export function walkPeople(people,player,following,dt,mode,still=false) {
+// A short shared detour belongs to both walkers. Their individual goals stay intact.
+const smallTalk={
+  fox:['有你的信！','帮我捎句谢谢。'],rabbit:['一起拍张照？','等我理理头发！'],
+  cat:['借你一本书。','下次一起读吧！'],bear:['去海边走走？','等潮水退了就去。'],
+  deer:['花圃开花了！','闻到花香啦。'],panda:['尝尝新面包？','给我留一块！'],
+  pup:['海风真舒服！','下回带我出海吧。'],owl:['今晚看星星？','屋顶见！']
+}
+function partWays(pair) {
+  for(const p of pair.members) {
+    p.meeting=p.partner=p.action=null;p.activity=p.saying='';p.breakTime=18+p.index
+    if(pair.moved) {p.wait=0;plan(p)}
+  }
+}
+function encounters(people,player,following,dt,mode,still) {
+  const free=p=>!still&&p.goal&&!p.visiting&&p.mode===mode&&p.room===p.goal.room&&p!==following&&
+    !(p.room===player.room&&dist(player,p)<2.3)&&!(p.cheer>0)
   for(const p of people) {
+    if(p.breakTime>0)p.breakTime-=dt
+    if(!p.meeting||p.meeting.members[0]!==p)continue
+    const pair=p.meeting,q=p.partner
+    if(!free(p)||!free(q)) {partWays(pair);continue}
+    const t=pair.elapsed+=dt
+    const walking=pair.stroll&&t>1.6&&t<4.6,chatAt=pair.stroll ? 4.6 : 1.6
+    if(t>chatAt+5.8) {partWays(pair);continue}
+    for(const [i,actor] of pair.members.entries()) {
+      const other=actor.partner
+      const angle=walking ? Math.atan2(pair.dx,pair.dz) : Math.atan2(other.x-actor.x,other.z-actor.z)
+      actor.facing+=Math.atan2(Math.sin(angle-actor.facing),Math.cos(angle-actor.facing))*Math.min(1,dt*9)
+      actor.gait+=(Number(walking)-actor.gait)*Math.min(1,dt*10)
+      actor.action=walking ? 'walk' : t<chatAt ? 'wave' : 'sit'
+      actor.activity=walking ? '散步' : t<chatAt ? '打招呼' : '闲聊'
+      actor.saying=t<chatAt ? '' : (t-chatAt<2.9?0:1)===i ? smallTalk[p.species][i] : ''
+      if(walking) {
+        const k=(t-1.6)/3
+        actor.x=pair.start[i].x+pair.dx*k;actor.z=pair.start[i].z+pair.dz*k
+        actor.stride+=dt*4;pair.moved=true
+      }
+    }
+  }
+  for(const p of people) {
+    if(p.meeting||p.breakTime>0||!free(p)||people.some(q=>q.room===p.room&&q.meeting))continue
+    const q=people.find(q=>q.index>p.index&&!q.meeting&&!(q.breakTime>0)&&q.room===p.room&&free(q)&&dist(p,q)>1.38&&dist(p,q)<3.28)
+    if(!q)continue
+    p.breakTime=2
+    if(pathTo(p,q,rooms[p.room]).length!==1)continue
+    const pair={members:[p,q],elapsed:0,start:[{x:p.x,z:p.z},{x:q.x,z:q.z}]}
+    // Parallel segments preserve separation. Never walk through a stall or off the island.
+    if(!p.room)for(const sign of [1,-1]) {
+      const k=sign*3/dist(p,q),dx=(p.z-q.z)*k,dz=(q.x-p.x)*k
+      if(pair.members.every(a=>{
+        const end={x:a.x+dx,z:a.z+dz}
+        return Math.hypot(end.x,end.z)<edge-.7&&(player.room||dist(player,end)>2.5)&&pathTo(a,end).length===1
+      })) {Object.assign(pair,{dx,dz,stroll:true});break}
+    }
+    p.meeting=q.meeting=pair;p.partner=q;q.partner=p
+    p.activity=q.activity='打招呼'
+  }
+}
+export function walkPeople(people,player,following,dt,mode,still=false) {
+  encounters(people,player,following,dt,mode,still)
+  for(const p of people) {
+    if(p.meeting)continue
     if(p.cheer>0)p.cheer=Math.max(0,p.cheer-dt)
     if(p.visiting) {
       p.facing=Math.atan2(player.x-p.x,player.z-p.z)
@@ -161,7 +222,7 @@ const stories={
 }
 const levels=['初见','相识','朋友','默契','知己']
 
-export function localChat({sky,body,show,button,element,people,go,visit,recommend}) {
+export function localChat({sky,body,show,button,element,people,go,visit,recommend,photo}) {
   const reading=window.sproutReading
   const handmade=['纸帆船','蜂蜜饼','刺绣手帕']
   // Favourites are derived from the existing gift history, including older saves.
@@ -392,7 +453,7 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
       panel.setAttribute('aria-live','polite')
       const pick=button(`${person.name}的今日荐读`,()=>recommend(person),'reading-invite')
       pick.append(element('small','一起读到文末 ›'))
-      body.append(pick,giftPanel(person),panel,button(`带我去${person.site.name}`,()=>go(person.site),'play-key'),button('广场频道',()=>open(),'sheet-back'))
+      body.append(pick,giftPanel(person),panel,button(`和${person.name}合影`,()=>photo(person),'photo-invite'),button(`带我去${person.site.name}`,()=>go(person.site),'play-key'),button('广场频道',()=>open(),'sheet-back'))
       bondPanel(person,panel)
     } else {
       const roster=element('div',null,'chat-roster')
@@ -431,6 +492,7 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
     try {localStorage.setItem(visitKey,String(visits))} catch (_) {}
     if(turn%2)return
     guest=friends[(turn/2)%friends.length]
+    if(guest.meeting)partWays(guest.meeting)
     const {x,z,room,facing,gait}=guest
     away={x,z,room,facing,gait}
     Object.assign(guest,{...spot,room:'nest',gait:0,facing:0,visiting:true})
@@ -457,7 +519,12 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
     guest=null
   }
   return {open,album,souvenirs,welcomeGuest,farewell,get guest(){return guest},tick(dt){
-    if(solemn() || (elapsed+=dt)<19)return
+    if(solemn())return
+    for(const p of people)if(p.saying!==p.spoken) {
+      p.spoken=p.saying
+      if(p.saying)post(square,p,`对${p.partner.name}说：${p.saying}`)
+    }
+    if((elapsed+=dt)<19)return
     elapsed=0
     post(square,people[line],lines[line]);line=(line+1)%people.length
   }}

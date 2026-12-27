@@ -1,4 +1,5 @@
-import { rooms, furnishings } from './town-rooms.js'
+import { dist, pathTo } from './town-path.js'
+import { rooms, furnishings, halfWidth, halfDepth } from './town-rooms.js'
 import { flowers } from './town-art.js'
 import { positioned, layoutError, editLayout, decorate } from './town-layout.js'
 import { itemIcon } from './town-shop.js'
@@ -215,4 +216,37 @@ export function createHome({show,element,body,button,player,chat,arrange,library
   }
   restore()
   return {room,refresh,open,garden,grow,growth}
+}
+
+// Keep collision and navigation on the floor, even while the model rests on the bed.
+// The shader rotates a placed piece in XZ, so its front is (-sin(yaw), cos(yaw)).
+const uses={sofa:['坐一会儿',2.12],bed:['躺下休息',2.32],tea:['喝杯茶',1.97],aquarium:['看金鱼',2.58],scope:['眺望小镇',3.12]}
+export function furnitureStops(room,player,guest) {
+  const stops=[]
+  for(const object of room.furniture) {
+    const {type,turn,x,z,yaw,w,d,name}=object
+    if(!object.price||!uses[type])continue
+    const [topic,height]=uses[type],s=Math.sin(yaw),c=Math.cos(yaw)
+    const front=(turn%2?w:d)/2+.57,side=(turn%2?d:w)/2+.57
+    const candidates=[[0,front],[side,0],[-side,0],[0,-front]]
+    const spot=candidates.map(([u,v])=>({x:x+u*c-v*s,z:z+u*s+v*c})).find(p=>
+      Math.abs(p.x)<=halfWidth-.34&&Math.abs(p.z)<=halfDepth-.34&&(!guest||dist(p,guest)>.8)&&pathTo(player,p,room).length)
+    stops.push({...spot,blocked:!spot,source:type,name,topic,height,object,action:'use'})
+  }
+  return stops
+}
+
+export function furnitureView(stop,player,house) {
+  const {object,source}=stop,{x,z,yaw}=object
+  const view={...player,action:source,using:source,gait:0,dash:0,y:0,pitch:.23}
+  if(source==='scope') {
+    return {...view,x:house.x*.88,z:house.z*.88,room:undefined,yaw:Math.PI+house.a,pitch:.19}
+  }
+  if(source==='sofa'||source==='bed') {
+    const sofa=source==='sofa',offset=sofa ? .29 : .12
+    return {...view,x:x-Math.sin(yaw)*offset,z:z+Math.cos(yaw)*offset,facing:-yaw,
+      action:sofa?'sit':'sleep',height:sofa ? .73 : 1.51,yaw:yaw+(sofa ? .36 : 1.32),pitch:sofa ? .21 : .61}
+  }
+  const facing=Math.atan2(x-player.x,z-player.z)
+  return {...view,facing,yaw:Math.PI-facing+(source==='tea'?1.94:.53),pitch:source==='tea' ? .26 : .16}
 }

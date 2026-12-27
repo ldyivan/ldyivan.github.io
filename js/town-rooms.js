@@ -257,9 +257,10 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
       for(const k of sides) {
         for(const j of sides)pillar(gold,k*.91,.96,j*.41,.05,1.13)
         const y=1.55+.19*k
+        paint(k>0?31:32)
         ball(k>0?0xff9043:ivory,k*.34,y,0,.29,.155,.107)
         face(berry,[k*.53,y,0],[k*.79,y-.19,0],[k*.79,y+.21,0])
-        ball(ink,k*.19,y+.048,.103,.036)
+        ball(ink,k*.19,y+.048,.103,.036);paint(0)
         for(let i=0;i<3;i++) {
           ball(glass,k*(.09+.05*sin(i)),y+.1+.093*i,.12,.035)
           loft(green,[[k*.72,1,i*.12,0],[k*(.66+i*.04),1.21,i*.12,.08,.05],[k*(.56+i*.1),1.4+.19*i,i*.12,0]],6)

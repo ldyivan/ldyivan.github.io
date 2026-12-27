@@ -22,7 +22,7 @@ const sceneVertex = projection + `
   uniform vec4 actor; // world position, yaw
   uniform vec4 pose, expression, tool;
   uniform vec4 motion; // stride, gait, jump, dash
-  uniform float pass, indoors;
+  uniform float pass, indoors, sleeping;
   varying vec3 world;
   varying lowp vec4 color;
   varying mediump float kind;
@@ -30,6 +30,11 @@ const sceneVertex = projection + `
     vec3 p=pos, rgb=paint.rgb/255.;
     kind=paint.w;
     if(pass<-.5){
+      if(kind==31. || kind==32.) {
+        float phase=kind==31. ? time*1.4 : time*1.15+2.8;
+        p.x+=sin(phase)*.126;
+        p.y+=cos(phase*1.8)*.073;
+      }
       p.xz=turn(actor.w)*p.xz;
       p+=actor.xyz;
     } else if(pass>1.5){
@@ -78,6 +83,7 @@ const sceneVertex = projection + `
       p.y+=expression.w-.72*pose.w;
       p.z+=p.y*(.039*motion.y+.093*motion.w);
       p.y+=.138*gait*gait+.024*sin(time*3.)*smoothstep(.1,1.6,p.y);
+      if(sleeping>.5)p.yz=vec2(p.z,-p.y);
       p.xz=turn(-actor.w)*p.xz;
       p=p*.465+actor.xyz;
       rgb+=vec3(.055,.046,.025)*smoothstep(1.,2.,p.y-actor.y);
@@ -348,7 +354,7 @@ export function createScene(canvas) {
       draw(items[outfit?.[slot]] || items.base)
     }
   }
-  function drawRoom(room,distance) {
+  function drawRoom(room,distance,subject) {
     if(room===nest)gl.uniform3fv(scene.u.finishes,room.finishes)
     draw(room.base)
     draw(room.rugs[room.rug||0])
@@ -360,7 +366,9 @@ export function createScene(canvas) {
     for(const prop of room.props) {
       if(!prop.count)continue
       const dx=prop.x-ex,dz=prop.z-ez
-      if(dx*sy-dz*cy<distance-.53 && Math.abs(dx*cy+dz*sy)<(prop.w*Math.abs(cy)+prop.d*Math.abs(sy))*.5+.24)continue
+      const clearance=subject.photo ? 1.22 : .24
+      if(prop.type!==subject.using && dx*sy-dz*cy<distance-(subject.photo ? 0 : .53) &&
+        Math.abs(dx*cy+dz*sy)<(prop.w*Math.abs(cy)+prop.d*Math.abs(sy))*.5+clearance)continue
       if(prop.price) {
         gl.uniform1f(scene.u.pass,-1)
         gl.uniform4f(scene.u.actor,prop.x,0,prop.z,prop.yaw)
@@ -401,7 +409,7 @@ export function createScene(canvas) {
       gl.uniform4f(u.view,0,1,0,1);gl.uniform2f(u.lens,2*zoom/width,2*zoom/height)
       gl.uniform3f(u.eye,0,1,4.7);gl.uniform1f(u.time,0);gl.uniform1f(u.night,0)
       gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,0,0,0,angle);gl.uniform4f(u.motion,0,0,0,0)
-      gl.uniform4f(u.pose,0,0,0,0);gl.uniform4f(u.expression,0,0,0,0)
+      gl.uniform1f(u.sleeping,0);gl.uniform4f(u.pose,0,0,0,0);gl.uniform4f(u.expression,0,0,0,0)
       courier(outfit)
       target.getContext('2d').drawImage(canvas,0,canvas.height-height,width,height,0,0,width,height)
       gl.viewport(0,0,canvas.width,canvas.height)
@@ -427,9 +435,15 @@ export function createScene(canvas) {
       if(weather.weather==='snow')night=Math.max(night,.14)
       sy=sin(yaw);cy=cos(yaw);sp=sin(pitch);cp=cos(pitch)
       f=Math.min(h*.94,Math.max(h*.724,w*.69))*(1-.079*dash)
-      const distance=(room ? 5.4 : w<h ? 5.75 : 6.03)*cp
+      const scope=player.using==='scope',center=player.center||player
+      const distance=scope ? 0 : (room ? 5.4 : w<h ? 5.75 : 6.03)*cp
       if(room)f*=.88
-      ex=x-sy*distance;ez=z+cy*distance;ey=(room ? 1.54 : 2.061)+distance*sp/cp+y*.43
+      if(player.photo)f=Math.min(w/(people.length ? 3.8 : 2.8),h/4.65)*distance/cp*player.zoom
+      if(scope)f*=2.18
+      if(player.using==='aquarium')f=Math.min(w/3.6,h/3.9)*distance/cp
+      ex=center.x-sy*distance;ez=center.z+cy*distance
+      const height=player.photo ? (player.action==='sit' ? .85 : 1.16) : player.using ? 1.27 : room ? 1.54 : 2.061
+      ey=scope ? 6.6 : height+distance*sp/cp+y*.43
       if(room) {
         gl.clearColor(.163,.105,.212,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
       } else {
@@ -445,24 +459,29 @@ export function createScene(canvas) {
       gl.bindTexture(gl.TEXTURE_2D,room ? room.floor : cobbles)
       gl.uniform1f(u.indoors,room ? 1 : 0)
       gl.uniform3f(u.player,x,y,z);gl.uniform1f(u.pass,0)
-      if(room)drawRoom(room,distance)
+      if(room)drawRoom(room,distance,player)
       else {
         draw(art.base)
         for(const part of art.sections) {
           const dx=part.x-ex,dz=part.z-ez, forward=dx*sy-dz*cy,right=dx*cy+dz*sy
           if(forward < -part.r || Math.abs(right)>Math.max(0,forward)*w/(2*f)+part.r*1.7+2) continue
           // Cut away only intervening scenery, not the town beyond the character.
-          if(forward<distance-.31 && Math.abs(right)<part.r*.81+.28) continue
+          if(forward<distance-.31 && Math.abs(right)<part.r*.81+(player.photo ? 1.3 : .28)) continue
           draw(part)
           if(part.garden)for(let i=0;i<growth.length;i++)if(growth[i])draw(art.garden[i][growth[i]-1])
         }
       }
-      animateActor(gl,u,player,time)
-      gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,x,y+.045,z,facing);gl.uniform4f(u.motion,stride,gait,y,dash);courier(outfit)
+      gl.uniform1f(u.pass,1)
+      if(!scope) {
+        const prop=animateActor(gl,u,player,time)
+        gl.uniform4f(u.actor,x,y+.045+(player.height||0),z,facing)
+        gl.uniform4f(u.motion,stride,gait,y,dash);courier(outfit)
+        if(prop)draw(art.tools[prop])
+      }
       for(const friend of people) {
         if(friend.room!==player.room) {friend.visible=false;continue}
         const dx=friend.x-ex,dz=friend.z-ez,forward=dx*sy-dz*cy,right=dx*cy+dz*sy
-        friend.visible=forward>1 && !(forward<distance && Math.abs(right)<.64)
+        friend.visible=player.photo || (forward>1 && !(forward<distance && Math.abs(right)<.64))
         if(!friend.visible)continue
         gl.uniform4f(u.actor,friend.x,.052,friend.z,friend.facing)
         gl.uniform4f(u.motion,friend.stride,friend.gait,0,0)
@@ -503,7 +522,7 @@ export function createScene(canvas) {
         }
       } else {
         stars.forEach((p,i)=>{if(!collected.has(i))sparkle(p.x,1.11+.126*sin(time*2.72+i),p.z,i)})
-        if(collected.size===stars.length) {
+        if(collected.size===stars.length&&!scope&&!player.photo) {
           sparkle(x+cy*1.07,1.645+y+.16*sin(time*3.),z+sy*1.07,0)
           glow(beacon.x,6.19,beacon.z,1,.694,.185,8,.9)
           sparkle(beacon.x,8.852,beacon.z,1)
