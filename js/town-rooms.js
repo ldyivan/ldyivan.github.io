@@ -58,6 +58,29 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
   const shop=key==='tailor',home=key==='cottage'
   const W=halfWidth,D=halfDepth
   const sides=[-1,1]
+  // Piped cushions and quilted bedding have broad flat tops and soft corners.
+  function cushion(tint,x,y,z,w,h,d) {
+    for(const [c,from,to] of [[tint,-1,1],[ivory,-.08,.05]]) {
+      const point=(i,t)=>{
+        const a=PI*i/10,r=Math.sqrt(Math.max(.0001,1-t**4))*(c===ivory?1.012:1)
+        const edge=f=>Math.sign(f)*Math.sqrt(Math.abs(f))*r*.5
+        return [x+edge(sin(a))*w,y+h*.5*t,z+edge(cos(a))*d]
+      }
+      const layers=c===ivory?[from,to]:[from,-.9,-.59,0,.59,.9,to]
+      for(let i=0;i<20;i++)for(let j=1;j<layers.length;j++) {
+        const a=layers[j-1],b=layers[j]
+        face(c,point(i,a),point(i+1,a),point(i+1,b),point(i,b))
+      }
+    }
+  }
+  function blossom(x,y,z,r,tint) {
+    for(let i=0;i<5;i++) {
+      const a=i*PI*.4,u=sin(a),v=cos(a)
+      const p=(d,b,h)=>[x+(d*u+b*v)*r,y+(d*v-b*u)*r,z+h*r]
+      face(tint,[x,y,z],p(.63,-.4,.22),p(1,0,.03),p(.63,.4,.22))
+    }
+    jewel(x,y,z+.031,r*.32,gold)
+  }
   function pane(x,y,z,w,h) {
     box(wood,x,y,z,w+.24,h+.2,.16)
     paint(4);box(glass,x,y,z+.09,w,h,.05);paint(0)
@@ -69,7 +92,11 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
       if(key==='nest')paint(12)
       loft(accent,[[u,y-h/2,z+.22,.42,.17],[u,y-.36,z+.22,.17,.14],[u,y+h/2+.17,z+.22,.52,.22]],10,.18)
       paint(0)
-      pillar(gold,u,y-.47,z+.22,.21,.14,.21,8)
+      pillar(gold,u,y-.47,z+.22,.21,.14,.21,12)
+      rod(gold,[u,y-.39,z+.367],[u-.158*k,y-.796,z+.412],.024)
+      jewel(u-.16*k,y-.819,z+.419,.129,gold)
+      rod(ivory,[u,y+h*.445,z+.439],[x,y+h*.329,z+.399],.029)
+      for(let j=0;j<4;j++)ball(gold,u-k*j*w/8,y+h*(.446-j*.029),z+.439,.046)
     }
     rod(gold,[x-w*.72,y+h/2+.16,z+.22],[x+w*.72,y+h/2+.16,z+.22],.073)
   }
@@ -177,11 +204,21 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
   function table(w,d,h) {
     for(const a of sides) for(const b of sides) pillar(wood,a*(w/2-.16),0,b*(d/2-.14),.11,h,.074,8)
     box(wood,0,h-.12,0,w,.14,d);box(honey,0,h-.04,0,w+.05,.08,d+.05)
+    box(gold,0,h-.094,0,w+.027,.032,d+.027)
+    for(const k of sides)for(const j of sides) {
+      const x=k*(w/2-.16),z=j*(d/2-.14)
+      pillar(gold,x,.054,z,.126,.079,.109,9)
+      pillar(oak,x,h-.35,z,.094,.164,.158,9)
+      pillar(gold,x,h-.339,z,.112,.056,.126,9)
+    }
   }
   function spine(i,j) {
     const x=(i-7)*.207,y=.17+j*.75,h=.39+((i*7+j*3)%11)*.023
     box(dyes[(i*5+j*j)%7],x,y+.078+h/2,.079,.19,h,.55)
-    box(gold,x,y+h,.36,.158,.037,.023)
+    // Every spine still occupies the same number of triangles on the shelf.
+    for(const v of [y+h,y+.151])face(gold,[x-.081,v,.359],[x+.081,v,.359],[x+.081,v+.023,.359],[x-.081,v+.023,.359])
+    const v=y+.075+h*.5
+    face(ivory,[x,v-.069,.363],[x+.043,v,.363],[x,v+.069,.363],[x-.043,v,.363])
   }
   function books(empty) {
     box(ink,0,2,-.34,3.42,4,.14)
@@ -192,18 +229,35 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
       if(!empty && j<5)for(let i=0;i<15;i++)spine(i,j)
     }
     box(oak,0,4,0,3.58,.15,.94);jewel(0,4.096,.45,.22,gold)
+    for(const k of sides) {
+      rod(gold,[0,4.28,.441],[k*1.523,4.081,.445],.039,.024)
+      box(gold,k*1.642,2,.419,.028,3.732,.028)
+      for(const y of [.16,3.85])box(honey,k*1.645,y,0,.224,.173,.94)
+    }
   }
   function gown(x,y,z,tint,size) {
     loft(tint,[[x,y,z,size*.72],[x,y+.12,z,size],[x,y+.85,z,size*.48],[x,y+1.27,z,size*.69,.28],[x,y+1.42,z,.16]],12,.14)
     pillar(gold,x,y+.84,z,size*.59,.091,size*.6)
     jewel(x,y+1.18,z+.32,.144,ivory)
-    for(const k of sides) ball(tint,x+k*size*.68,y+1.23,z,.17,.18,.2,7)
+    for(const k of sides) {
+      ball(tint,x+k*size*.68,y+1.23,z,.17,.18,.2,10)
+      rod(ivory,[x+k*size*.488,y+1.29,z+.199],[x,y+1.15,z+.338],.042)
+      ball(berry,x+k*.073,y+1.074,z+.334,.099,.052,.045)
+    }
+    loft(ivory,[[x,y+.065,z,size*.908],[x,y+.139,z,size*1.02]],12,.14)
+    loft(gold,[[x,y+.151,z,size*1.01],[x,y+.191,z,size*.99]],12,.14)
   }
   function fern(x,y,z) {
     pillar(green,x,y,z,.33,.69,.49,9);pillar(gold,x,y+.62,z,.54,.109,.49,9)
     for(let j=0;j<9;j++) {
       const a=j*2.4,dx=.58*sin(a),dz=.58*cos(a),h=y+1.17+(j%3)*.26
-      loft(j%2 ? 0x4aaf61 : 0x8acc64,[[x,y+.56,z,0],[x+dx*.58,h-.19,z+dz*.58,.24,.17],[x+dx,h,z+dz,0]],6)
+      const point=(t,w)=>[x+dx*t-w*dz,y+.58+(h-y-.58)*t+.185*sin(PI*t)-.061*Math.abs(w),z+dz*t+w*dx]
+      const tint=j%2?0x4aaf61:0x8acc64
+      for(const k of sides) {
+        face(tint,point(0,0),point(.36,k*.32),point(.688,k*.23),point(.51,0))
+        face(tint,point(.51,0),point(.688,k*.23),point(1,0))
+      }
+      rod(0xb1d961,point(.21,0),point(.52,0),.016,.011,4);rod(0xb1d961,point(.52,0),point(1,0),.011,.003,4)
     }
   }
   function furnish({type,x,w,d}) {
@@ -220,9 +274,22 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
         paint(4);box(gold,k*.81,y+1.37,0,.85,.06,.41);paint(0)
       }
       jewel(0,3.79,.36,.24,mint)
+      for(const k of sides) {
+        rod(gold,[0,3.91,.49],[k*1.59,3.663,.49],.044,.026)
+        for(const j of [1.17,2.82]) {
+          const x=k*.81
+          for(let i=0;i<8;i++)jewel(x+.578*sin(i*PI/4),j+.553*cos(i*PI/4),-.273,.052,i%2?gold:mint)
+        }
+      }
     }
     if(type==='starlamp') {
       pillar(wood,0,0,0,.55,.18,.45);pillar(gold,0,.16,0,.13,2.44,.069)
+      pillar(gold,0,.134,0,.492,.059,.462);pillar(green,0,.185,0,.331,.337,.123)
+      for(let i=0;i<5;i++) {
+        const a=i*PI*.4
+        rod(gold,[0,2.841,0],[.561*sin(a),2.21,.561*cos(a)],.022)
+        jewel(.561*sin(a),2.188,.561*cos(a),.092,mint)
+      }
       for(const k of [-1,0,1]) {
         const u=k*.43,h=2.61-Math.abs(k)*.44
         rod(wood,[0,2.37,0],[u,h+.51,0],.056);rod(gold,[u,h+.5,0],[u,h,0],.029)
@@ -232,11 +299,12 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
     }
     if(type==='sofa') {
       for(const k of sides)for(const m of sides) pillar(wood,k*1.01,0,m*.51,.097,.34)
-      box(green,0,.47,0,2.4,.47,1.28)
+      cushion(green,0,.47,0,2.4,.47,1.28)
+      for(let i=-2;i<=2;i++)ball(gold,.426*i,1.363-.06*Math.abs(i),-.197,.053)
       for(const k of [-1,0,1])ball(0x6bcabd,k*.73,1.08,-.49,.67,k ? .64 : .85,.34,12)
       for(const k of sides) {
-        ball(0xb5ead4,k*.54,.75,.1,.65,.19,.61,12);ball(green,k*1.19,.79,0,.24,.42,.74,10)
-        ball(k>0 ? berry : honey,k*.65,1.07,-.09,.36,.33,.23);jewel(k*.65,1.07,.14,.117,ivory)
+        cushion(0xb5ead4,k*.523,.75,.1,1.096,.349,1.175);ball(green,k*1.19,.79,0,.24,.42,.74,10)
+        cushion(k>0?berry:honey,k*.714,1.18,-.083,.639,.578,.352);blossom(k*.714,1.18,.101,.173,ivory)
       }
     }
     if(type==='blossom') {
@@ -247,7 +315,7 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
         rod(wood,[0,1.14+j*.1,0],[u,h,z],.075,.035)
         ball(j%2 ? 0xf887a0 : 0xfaa1c7,u,h,z,.56,.39,.54,8)
         ball(0xffcedc,u-.11,h+.18,z+.1,.39,.32,.45,7)
-        jewel(u,h,z+.53,.12,ivory)
+        for(const k of sides)blossom(u+k*.197,h+.096*k,z+.514,.146,ivory)
       }
     }
     if(type==='aquarium') {
@@ -259,12 +327,21 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
         const y=1.55+.19*k
         paint(k>0?31:32)
         ball(k>0?0xff9043:ivory,k*.34,y,0,.29,.155,.107)
-        face(berry,[k*.53,y,0],[k*.79,y-.19,0],[k*.79,y+.21,0])
+        for(const j of sides){
+          face(berry,[k*.513,y,0],[k*.794,y+j*.215,0],[k*.731,y+j*.036,.082])
+          face(0xffb66a,[k*.277,y,.091],[k*.469,y+.109*j,.066],[k*.493,y+.179*j,.107])
+        }
+        ball(ivory,k*.194,y+.051,.091,.055,.056,.021)
         ball(ink,k*.19,y+.048,.103,.036);paint(0)
         for(let i=0;i<3;i++) {
           ball(glass,k*(.09+.05*sin(i)),y+.1+.093*i,.12,.035)
           loft(green,[[k*.72,1,i*.12,0],[k*(.66+i*.04),1.21,i*.12,.08,.05],[k*(.56+i*.1),1.4+.19*i,i*.12,0]],6)
         }
+      }
+      for(let i=-5;i<=5;i++)ball(i%2?ivory:honey,i*.157,1.046,.221+.093*sin(i),.118,.076,.106,8)
+      for(const k of sides) {
+        rod(berry,[k*.56,1.039,.234],[k*.557,1.364,.253],.037,.025)
+        for(const j of sides)rod(0xff8878,[k*.563,1.229,.245],[k*.564+j*.107,1.336,.241],.03,.021)
       }
       box(wood,0,2.14,0,w,.14,d);box(glass,0,2.04,0,w-.08,.047,d-.09)
     }
@@ -277,7 +354,10 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
       const axis=t=>[t*.8,1.95+t*.55,-t*.37]
       rod(wood,axis(-1.1),axis(-.42),.12,.18);rod(honey,axis(-.61),axis(.98),.2,.37)
       for(const t of [-.65,0,.83])rod(gold,axis(t),axis(t+.18),.3+t*.13,.31+t*.13)
-      rod(glass,axis(1),axis(1.05),.32)
+      rod(glass,axis(1),axis(1.05),.32,.32,18)
+      rod(ink,axis(-1.16),axis(-1.057),.158,.179,12)
+      for(const t of [-.39,.221,.66])rod(gold,axis(t),axis(t+.041),.287+.139*t,.292+.139*t,14)
+      ball(ivory,.894,2.474,-.264,.068)
     }
     if(type==='desk'||type==='reading') {
       table(w,d,1);lamp(.97,1.51,-.12)
@@ -287,10 +367,14 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
         for(let j=0;j<4;j++) rod(oak,[k*.1,1.09,.15-j*.107],[k*.423,1.16,.15-j*.107],.009,.009,4)
       }
       box(berry,.06,1.066,.37,.083,.012,.33)
+      pillar(ink,.664,1.011,.173,.123,.178,.097);pillar(gold,.664,1.164,.173,.106,.029)
+      rod(ivory,[.664,1.165,.173],[.515,1.798,.083],.013,.021)
+      loft(ivory,[[.618,1.307,.15,0],[.528,1.593,.114,.091,.038],[.466,1.893,.053,0]],8)
     }
     if(type==='globe') {
       pillar(wood,0,0,0,.53,.25,.24);pillar(gold,0,.19,0,.11,1.21,.079)
-      ball(blue,0,1.47,0,.69,.69,.69,14)
+      ball(blue,0,1.47,0,.69,.69,.69,24)
+      for(let i=-1;i<=1;i++)pillar(gold,0,1.461+i*.341,0,i?.61:.699,.019,i?.61:.699,24)
       for(let j=0;j<8;j++) {
         const a=j*2.39
         ball(green,.56*sin(a),1.52+.25*cos(j),.56*cos(a),.21,.23,.21,7)
@@ -308,7 +392,11 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
       box(wood,0,.15,0,3.06,.28,1.06)
       for(const [r,c,z] of [[1.4,wood,0],[1.32,gold,.072],[1.2,glass,.134]]) ball(c,0,2.37,z,r,r*1.55,.196,24)
       for(let i=0;i<18;i++) {const a=i*PI/9;ball(ivory,1.27*sin(a),2.37+1.97*cos(a),.282,.06)}
-      for(const k of sides) jewel(k*.61,2.65+k*.59,.34,.29,ivory)
+      for(const k of sides) {
+        jewel(k*.61,2.65+k*.59,.34,.29,ivory)
+        for(let i=0;i<4;i++)blossom(k*(.35+i*.238),4.353-.146*i,.35,.161,i%2?ivory:berry)
+      }
+      for(const v of [.08,.22])face(0xcffcff,[-.69,2.307+v,.342],[.627,3.39+v,.342],[.67,3.334+v,.342],[-.654,2.241+v,.342])
     }
     if(type==='rack') {
       for(const k of sides) pillar(wood,k*1.49,0,0,.078,2.97)
@@ -327,7 +415,7 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
       table(w,d,.89)
       for(let j=-2;j<=2;j++) {
         const u=j*w*.18,h=.25+(j+2)%3*.21+(type==='rolls' ? .81 : 0)
-        pillar(dyes[j+3],u,.9,0,w*.08,h);pillar(ivory,u,.92+h,0,w*.052,.08)
+        pillar(dyes[j+3],u,.9,0,w*.08,h);pillar(wood,u,.89,0,w*.089,.069);pillar(gold,u,.91+h,0,w*.092,.044);pillar(ivory,u,.92+h,0,w*.052,.08)
       }
     }
     if(type==='hearth') {
@@ -335,6 +423,11 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
       for(const k of sides) for(let j=0;j<6;j++) box(j%2 ? oak : honey,k*1.32,.18+j*.354,0,.66,.337,1.27)
       box(wood,0,2.2,0,w+.15,.27,1.32);box(honey,0,2.37,0,w+.27,.13,1.38)
       for(const k of sides) {lamp(k*1.21,2.9,.34);rod(oak,[k*.84,.17,.46],[-k*.76,.28,.31],.126)}
+      for(const k of sides) {
+        rod(gold,[k*1.01,.129,.587],[k*1.01,1.186,.587],.053);jewel(k*1.01,1.236,.587,.107)
+        for(let i=0;i<4;i++)rod(ink,[k*.242*i,.166,.592],[k*.242*i+.053,.591,.594],.026)
+      }
+      rod(ink,[-1.046,.584,.599],[1.046,.584,.599],.048)
       paint(4)
       for(let j=-3;j<=3;j++) loft(j%2 ? 0xff8437 : gold,[[j*.18,.22,.38,.23],[j*.17,.64,.39,.147],[j*.157+.12,1.47-.15*Math.abs(j),.36,0]],6)
       paint(0);box(gold,0,3.67,-.051,1.96,1.46,.16);box(blue,0,3.67,.04,1.8,1.31,.06)
@@ -344,9 +437,15 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
     }
     if(type==='bed') {
       box(wood,0,.43,0,w,.72,d);box(oak,0,.94,-1.81,w,1.8,.15)
-      box(ivory,0,.86,0,w-.08,.24,d-.07);box(green,0,1,.54,w,.16,2.63)
+      cushion(ivory,0,.86,0,w-.08,.24,d-.07);cushion(green,0,1,.54,w,.158,2.63)
+      for(let j=-3;j<=3;j++) {
+        const x=j*.274
+        jewel(x,1.609,-1.701,j%2?.076:.133,gold)
+        face(ivory,[x-.099,1.085,.149],[x,1.085,.036],[x+.099,1.085,.149],[x,1.085,.261])
+      }
+      cushion(0x5fbaab,0,1.089,-.634,w-.092,.122,.337)
       for(const k of sides) {
-        ball(ivory,k*.5,1.1,-1.26,.48,.19,.33)
+        cushion(ivory,k*.5,1.1,-1.26,.94,.324,.641)
         box(gold,k*.88,1.09,.54,.08,.02,2.6);pillar(wood,k*1.04,0,-1.79,.095,2.06);ball(gold,k*1.04,2.11,-1.79,.14)
       }
       for(const z of [1.27,1.53]) box(ivory,0,1.093,z,w,.023,.14)
@@ -357,7 +456,14 @@ export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
       box(ivory,0,.865,0,1.26,.023,d)
       ball(green,0,1.13,0,.34,.31,.31);pillar(gold,0,1.41,0,.19,.098,.12)
       rod(green,[.19,1.14,0],[.54,1.46,0],.13,.069)
-      for(const k of sides) {disc(ivory,k*.77,.873,.14,.22);pillar(gold,k*.77,.88,.14,.111,.22,.157)}
+      for(const k of sides) {
+        const x=k*.77
+        disc(ivory,x,.873,.14,.223);pillar(ivory,x,.88,.14,.109,.218,.159,16)
+        pillar(gold,x,1.085,.14,.164,.026,.164,16);disc(wood,x,1.113,.14,.137)
+        ball(gold,x+.147*k,1.012,.142,.077,.063,.024);jewel(x,.99,.282,.056,green)
+        rod(green,[-.227,1.151+.156*k,0],[-.489,1.157,0],.049)
+      }
+      jewel(0,1.146,.317,.131,gold)
     }
     if(type==='fern') fern(0,0,0)
   }

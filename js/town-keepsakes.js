@@ -14,6 +14,10 @@ export const exchanges={
 export function keepsake(id,{ball,box,rod,loft,pillar,jewel}) {
   const gold=0xffc45a,ivory=0xffefc7,teal=0x228283,sky=0x93e2ed,red=0xdc4859,ink=0x403554,wood=0x975044,green=0x67a955,pink=0xff8caa,blue=0x526bc1
   const sides=[-1,1]
+  // A dark enamel foot and a scalloped gilt rim frame the collection in the cabinet.
+  pillar(ink,0,-.013,0,.424,.049,.407,18)
+  pillar(gold,0,.027,0,.418,.028,.406,18)
+  for(const k of sides)jewel(.215*k,.052,.353,.055,sky)
   if(id==='fox') {
     pillar(red,0,0,0,.38,.18);pillar(gold,0,.18,0,.34,.13,.17)
     pillar(wood,0,.31,0,.13,.41);ball(wood,0,.71,0,.237);jewel(0,.71,.24,.1)
@@ -23,6 +27,7 @@ export function keepsake(id,{ball,box,rod,loft,pillar,jewel}) {
       if(id==='rabbit')for(const y of [.1,.88])box(ivory,-.32+i*.16,y,.11,.093,.08,.028)
       ball(pink,.146*Math.sin(i*1.26),.49+.146*Math.cos(i*1.26),.16,.1)
     }
+    for(const k of sides)box(gold,k*.404,.49,.091,.023,.937,.032)
     ball(gold,0,.49,.225,.083)
     if(id==='frame')for(const k of sides)jewel(k*.38,.89,.15,.109)
   } else if(id==='cat') {
@@ -31,6 +36,7 @@ export function keepsake(id,{ball,box,rod,loft,pillar,jewel}) {
     ball(gold,0,.77,.153,.123);pillar(gold,0,.41,.1,.233,.32,.121);ball(ivory,0,.38,.16,.085)
   } else if(id==='bear') {
     ball(gold,0,.45,0,.454,.454,.11,18);ball(blue,0,.45,.056,.379,.379,.092,18)
+    for(let i=0;i<12;i++)jewel(.308*Math.sin(i*.524),.45+.308*Math.cos(i*.524),.146,i%3?.029:.055)
     ball(gold,0,.94,0,.102);jewel(0,.45,.16,.32,ivory);jewel(0,.59,.22,.18,red)
   } else if(id==='deer'||id==='watering') {
     pillar(teal,0,0,0,.32,.46,.28);pillar(gold,0,.44,0,.305,.06)
@@ -47,6 +53,7 @@ export function keepsake(id,{ball,box,rod,loft,pillar,jewel}) {
     } else if(id==='cake') {
       pillar(pink,0,0,0,.43,.48);pillar(ivory,0,.46,0,.445,.16)
       for(const k of [-1,0,1])ball(red,k*.22,.73,0,.11,.16,.11)
+      for(let i=0;i<12;i++)ball(ivory,.381*Math.sin(i*.524),.459,.381*Math.cos(i*.524),.092,.107,.092,7)
     } else {
       box(gold,0,.39,0,.69,.73,.34);box(ivory,0,.39,.179,.56,.56,.04)
       for(const k of sides)ball(gold,k*.156,.75,0,.252,.19,.2)
@@ -91,7 +98,11 @@ export function keepsake(id,{ball,box,rod,loft,pillar,jewel}) {
     for(let i=0;i<7;i++)ball(ivory,.26*Math.cos(i*.898),.68+.26*Math.sin(i*.898),0,.154)
     ball(gold,0,.68,.088,.187)
   } else if(id==='orb') {
-    pillar(gold,0,0,0,.34,.21,.23);ball(blue,0,.58,0,.44,.44,.44,14);jewel(0,.58,.44,.24,ivory)
+    pillar(gold,0,0,0,.34,.21,.23);ball(blue,0,.58,0,.44,.44,.44,18);jewel(0,.58,.44,.24,ivory)
+    for(let j=0;j<12;j++) {
+      const p=i=>[.512*Math.sin(i*.524),.58+.193*Math.sin(i*.524),.486*Math.cos(i*.524)]
+      rod(gold,p(j),p(j+1),.017)
+    }
   } else if(id==='crescent') {
     for(let i=-4;i<=4;i++)ball(gold,-.34*Math.cos(i*.56),.53+.382*Math.sin(i*.56),0,.178-Math.abs(i)*.026)
     jewel(.19,.52,0,.213,sky)

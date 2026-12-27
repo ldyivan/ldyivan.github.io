@@ -1,4 +1,4 @@
-// A dedicated close-up mesh for the title. +Y up, +Z towards the lens.
+// One mesh for the title, town, mirror and photos. +Y up, +Z towards the lens.
 // Each smooth section is sampled once on equip; the vertex shader animates it.
 import {shapes} from './archipelago.js'
 const {sin,cos,PI,hypot}=Math, tau=2*PI
@@ -19,7 +19,7 @@ function spline(path) {
   }
 }
 
-export function courierMesh({hat,wings,coat}) {
+export function courierMesh({hat,wings,coat},walking=false) {
   const verts=[],indices=[]
   let bone=0
   // material: 0 silk, 1 skin, 2 gilding, 3 hair, 4 face, 5 glass, 6 leather.
@@ -140,6 +140,13 @@ export function courierMesh({hat,wings,coat}) {
       [k*1.638,-1.65,-.15,.029],[k*1.932,-1.443,-.094,.012],[k*1.965,-1.223,-.05,0]],8,6)
     bone=1
   }
+  // The chase camera sees overlapping nape locks, not the inside of the cap.
+  for(let i=-4;i<=4;i++) {
+    const x=i*.112,z=-.636+x*x*.84
+    sweep(i%2?flax:pearl,3,[[x*.63,.51,-.343,.106,.083],[x,.193,z,.124,.122],
+      [x*1.07,-.161,z+.046,.107,.093],[x,-.473,z+.144,.096,.055],
+      [x+.061,-.72+Math.abs(x)*.275+.046*sin(i*3.7),z+.27,0,0]],10,4)
+  }
   // Unequal swept sections leave a clear line of sight to both eyes.
   for(const [x,y,z,w,part] of [[-.439,-.14,.329,.123,-.19],[-.382,.013,.411,.117,-.113],
     [-.259,.147,.49,.127,-.065],[-.132,.071,.55,.105,-.014],
@@ -180,6 +187,13 @@ export function courierMesh({hat,wings,coat}) {
       star(.393+k*.141,.57,.635-.083*k,.067)
     }
     gem(.391,.575,.598,.182)
+    for(const k of sides) {
+      sweep(red,0,[[0,.518,-.658,.026,.038],[k*.237,.565,-.666,.14,.069],
+        [k*.341,.477,-.648,.12,.053],[k*.113,.455,-.658,.032,.036]])
+      sweep(rose,0,[[0,.484,-.672,.045,.03],[k*.208,.263,-.89,.122,.042],
+        [k*.398,-.13,-.829,.104,.04],[k*.514,-.438,-.71,.075,.03],[k*.462,-.596,-.72,0,0]])
+    }
+    gem(0,.514,-.716,.158);star(0,.514,-.816,.104)
     pipe(gold,.01,[-.977,.842,-.13],[-1,.693,-.086]);star(-1,.604,-.08,.13)
   } else {
     const m=shapes((c,...points)=>panel(c,metal(c),...points.map(([x,y,z])=>[x*.665,.367+(y-.79)*.662+.081*x,z*.69])))
@@ -297,11 +311,20 @@ export function courierMesh({hat,wings,coat}) {
   pipe(gold,.017,...[[-.257,-1.824,.574],[-.137,-1.918,.631],[0,-1.97,.657],[.137,-1.918,.631],[.257,-1.824,.574]].map(([u,y,z])=>pouch([.65+u,y,z])))
   star(.65,-1.969,.69,.102)
 
+  // Back of the shoulder strap, cape clasp and braided edging.
+  sweep(leather,6,[[-.431,-.811,.34,.054,.028],[-.492,-.754,-.036,.055,.029],
+    [-.39,-.908,-.344,.05,.032],[.098,-1.345,-.297,.054,.028],[.463,-1.693,-.186,.049,.03],
+    [.59,-1.794,.138,.052,.028],[.606,-1.895,.382,.051,.031]])
   for(const k of sides) {
-    const back=k<0
+    pipe(gold,.016,[0,-.778,-.381],[k*.226,-.902,-.441],[k*.48,-.821,-.331])
+    star(k*.237,-1.997,-.493,.097)
+  }
+  gem(0,-.897,-.476,.137);star(0,-.898,-.571,.096)
+  for(const k of sides) {
+    const back=!walking && k<0
     bone=back?5:6
-    const x=back?-.46:.216,z=back?.123:.234
-    const shin=(t,r)=>[x+(back?-.957:.117)*t,-3.035-(back?.585:1.291)*t,z-(back?.741:.371)*t,r]
+    const x=back?-.46:k*.216,z=back?.123:walking?.042:.234
+    const shin=(t,r)=>[x+(back?-.957:k*.117)*t,-3.035-(back?.585:1.291)*t,z-(back?.741:walking?.081:.371)*t,r]
     sweep(navy,0,[[k*.237,-1.96,.026,.232],[k*.25,-2.425,.113,.219],[x*.866,-2.842,z,.161],
       [x,-3,z,.133],shin(.054,.129),shin(.186,.146)],16,4)
     sweep(ink,6,[shin(.065,.139),shin(.14,.159),shin(.33,.151),shin(.769,.091),shin(1.02,.104)],16)
@@ -311,7 +334,7 @@ export function courierMesh({hat,wings,coat}) {
     const [u,y,v]=shin(1,.121)
     // The raised boot points back; both soles wrap around a rounded toe.
     const boot=([dx,dy,dz])=>{
-      const angle=back?-.829:.158
+      const angle=walking?0:back?-.829:.158
       return [u+dx*cos(angle)-dy*sin(angle),y+dy*cos(angle)+dx*sin(angle),v+dz]
     }
     form(leather,6,[[0,-.34,.142,.087,.092],[0,-.285,.106,.141,.221],[0,-.219,.078,.146,.231],
@@ -325,17 +348,33 @@ export function courierMesh({hat,wings,coat}) {
   // Sleeves follow the two posed arms. The hand pivots at the glove cuff, not the shoulder.
   for(const k of sides) {
     const giving=k<0
-    const elbow=giving?[-.794,-1.448,.198]:[.958,-1.365,.113]
-    const wrist=giving?[-.865,-1.128,.762]:[1.31,-.774,.348]
+    const elbow=walking?[k*.683,-1.501,.064]:giving?[-.794,-1.448,.198]:[.958,-1.365,.113]
+    const wrist=walking?[k*.788,-2.096,.208]:giving?[-.865,-1.128,.762]:[1.31,-.774,.348]
     const sleeve=coat==='base'||coat==='apron'?cream:dress
-    sweep(sleeve,0,[[k*.422,-.818,.018,.141],[k*.599,-.918,.028,.224],[k*.69,-1.093,.048,.201],[k*(giving?.716:.817),-1.207,.081,.135],[...elbow,.104]],14,4)
+    const upper=[[k*.422,-.818,.018,.141],[k*.599,-.918,.028,.224],[k*.69,-1.093,.048,.201]]
     const joint=(t,r)=>[...elbow.map((v,i)=>v+(wrist[i]-v)*t),r]
-    bone=giving?8:7
-    sweep(sleeve,0,[joint(-.103,.101),joint(.145,.164),joint(.409,.137),joint(.8,.081),joint(1,.08)],15,4)
+    const forearm=[joint(.409,.137),joint(.8,.081),joint(1,.08)]
+    if(!walking && !giving) {
+      // One uninterrupted sleeve around the waving elbow, with a rounded inside fold.
+      bone=7
+      sweep(sleeve,0,[...upper,[.797,-1.214,.074,.148],[.938,-1.302,.113,.131],joint(.27,.143),...forearm],16,5)
+    } else {
+      bone=walking?(giving?10:11):0
+      sweep(sleeve,0,[...upper,[k*(walking?.665:.716),-1.207,.081,.135],[...elbow,.104]],14,4)
+      bone=giving?8:7
+      sweep(sleeve,0,[joint(-.103,.101),joint(.145,.164),...forearm],15,4)
+    }
     sweep(trim,6,[joint(.39,.175),joint(.73,.121),joint(.971,.094)],15)
     for(const [t,r] of [[.39,.187],[.83,.126],[.955,.114]])sweep(gold,2,[joint(t-.042,r),joint(t,r)],15,1)
     const [a,b,d]=joint(.61,0);gem(a,b,d+.133,.077)
-    if(!giving) {
+    if(walking) {
+      sweep(cream,0,[joint(.94,.077),[k*.79,-2.169,.229,.087,.054],[k*.821,-2.248,.24,.099,.061],[k*.832,-2.298,.252,.082,.05]],12)
+      for(let j=0;j<4;j++) {
+        const x=k*(.824+.046*(j-1.5)),y=-2.46+.016*(j-1)**2
+        sweep(white,0,[[x,-2.262,.246,.029],[x,-2.347,.274,.027],[x-k*.028,y,.321,.021],[x-k*.043,y-.012,.348,0]],7,2)
+      }
+      sweep(cream,0,[[k*.779,-2.161,.24,.036],[k*.709,-2.259,.31,.039],[k*.69,-2.326,.363,.025],[k*.699,-2.337,.367,0]],8)
+    } else if(!giving) {
       sweep(cream,0,[joint(.894,.076),[1.329,-.726,.367,.082,.052],[1.345,-.617,.401,.11,.044],[1.353,-.54,.403,.086,.03]],12)
       for(let i=0;i<4;i++) {
         const u=i-1.5,top=[-.356,-.312,-.336,-.405][i],x=1.354+u*.054

@@ -11,15 +11,27 @@ const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1
 const unit = v => { const n = Math.hypot(...v) || 1; return v.map(x => x/n) }
 
 // The offline painter and the town share silhouettes, not a rendering context.
-export function shapes(face) {
+export function shapes(face, smooth=false) {
   // Loft a silhouette from bottom to top, allowing off-centre rings and folded hems.
-  function loft(c, rows, count = 12, fold = 0) {
+  function loft(c, rows, count = 12, fold = 0, radii) {
     let prev
-    for (const [x,y,z,rx,rz=rx] of rows) {
+    for (const [j,[x,y,z,rx,rz=rx]] of rows.entries()) {
       const row = []
       for (let i=0; i<count; i++) {
         const a = tau*i/count, f = 1 + (i%2 ? fold : 0)
-        row.push([x+sin(a)*rx*f, y, z+cos(a)*rz*f])
+        const point=[x+sin(a)*rx*f, y, z+cos(a)*rz*f]
+        // Keep the curved normal independent of triangle count. Flat caps and
+        // deliberately folded fabrics keep their own planar normals.
+        if(smooth && radii) {
+          const b=PI*(j/(rows.length-1)-.5)
+          point.push(sin(a)*cos(b)/radii[0],sin(b)/radii[1],cos(a)*cos(b)/radii[2])
+        } else if(smooth && !fold && count>=9 && rx>0 && rz>0) {
+          const lo=rows[j-1]?.[1]!==y && rows[j-1] || rows[j]
+          const hi=rows[j+1]?.[1]!==y && rows[j+1] || rows[j]
+          const rise=hi[1]-lo[1]
+          if(rise)point.push(sin(a)*rz/rx,(lo[3]-hi[3])/rise,cos(a))
+        }
+        row.push(point)
       }
       if (prev) for (let i=0; i<count; i++) {
         const j = (i+1)%count
@@ -36,7 +48,7 @@ export function shapes(face) {
       const a = PI*(i/steps-.5), k = i===0 || i===steps ? 0 : cos(a)
       rings.push([x,y+h*sin(a),z,w*k,d*k])
     }
-    loft(c,rings,n)
+    loft(c,rings,n,0,[w,h,d])
   }
   function pillar(c,x,y,z,r,h,t=r,n=12) {
     loft(c,[[x,y,z,0],[x,y,z,r],[x,y+h,z,t],[x,y+h,z,0]],n)
@@ -409,6 +421,11 @@ export function shapes(face) {
       pillar(beacon ? rose : timber,0,h,0,r,beacon ? .423 : .094,r-(beacon ? .046 : .01),20)
       box(night,0,h+.533,r-.029,.243,.533,.116)
       box(gold,0,h+.524,r+.036,.136,.377,.035)
+      if(smooth)for(const k of [-1,1]) {
+        box(timber,k*(r-.02),h+.492,0,.087,.48,.25)
+        box(light,k*(r+.034),h+.511,0,.036,.37,.147)
+        box(copper,k*(r+.043),h+.245,0,.143,.065,.342)
+      }
     }
     box(timber,0,.6,1.128,.566,1.09,.127)
     ball(timber,0,1.1,1.126,.284,.249,.105)
@@ -427,6 +444,20 @@ export function shapes(face) {
     pillar(beacon ? night : rose,0,y,0,1.02,1.28,.029,20)
     pillar(timber,0,y-.059,0,1.057,.086)
     ball(gold,0,y+1.271,0,.101)
+    if(smooth) {
+      // Copper ribs, carved balcony corbels and the tower's glazed cupola.
+      for(let j=0;j<8;j++) {
+        const a=j*PI/4,x=sin(a),z=cos(a)
+        rod(gold,[x*1.024,y,z*1.024],[x*.038,y+1.261,z*.038],.037,.014)
+        rod(timber,[x*.92,1.714,z*.92],[x*1.246,2.12,z*1.246],.054,.071)
+        jewel(1.239*x,2.578,1.239*z,.073)
+      }
+      pillar(gold,0,y+.34,0,.783,.045,.752,24)
+      for(const k of [-1,1]) {
+        rod(copper,[k*.269,.039,1.211],[k*.269,1.078,1.211],.032)
+        ball(gold,k*.073,.548,1.219,.043)
+      }
+    }
     if (!beacon) {
       pillar(timber,0,5.46,0,.023,.71)
       face(rose,[0,5.769,0],[1.086,5.82,.185],[0,6.156,0])

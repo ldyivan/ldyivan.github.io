@@ -1,5 +1,5 @@
 // North is -Z. One plan drives the streets, map, camera, collision and destinations.
-import { wardrobe } from './town-wardrobe.js'
+import { companionArt } from './town-companions.js'
 import { workTools } from './town-life.js'
 import { shapes } from './archipelago.js'
 import { rooms, roomArt } from './town-rooms.js'
@@ -7,7 +7,7 @@ import { rooms, roomArt } from './town-rooms.js'
 const {sin, cos, PI, hypot} = Math
 const tau = 2*PI, step = PI/4
 export const edge = 14.85
-export { wardrobe }
+export { wardrobe } from './town-wardrobe.js'
 export const sites = [
   ['archives','风铃图书馆','文章与归档',0x3372a8], ['categories','翡翠城堡','分类',0x209f94],
   ['photos','花镜庭院','相册',0xea897c], ['guild','冒险者协会','成就',0xb44550],
@@ -62,11 +62,15 @@ const chalk=0xfff2d1, white=0xfffcf1, sand=0xe2b589, stone=0x9491a2, slate=0x435
 const wood=0x744148, oak=0xb96645, copper=0xe8884c, gold=0xffc450, glow=0xffdf81, ink=0x273451
 const red=0xe95151, teal=0x158882, mint=0x64e6db, blue=0x3974ae, lilac=0xac94df
 const green=0x7cc754, leaf=0x4aaf61, pine=0x1e7a68, pink=0xff91b0
-const paving=1, water=2, foliage=3, light=4, cloud=5, peaks=6, sail=7, fabric=8, grass=9
+const paving=1, water=2, foliage=3, light=4, cloud=5, peaks=6, sail=7, fabric=8, grass=9, shingles=14, masonry=15
 
+// xyz, albedo + moving part, signed normal + surface finish.
+export const vertexBytes=20
+const metals=new Set([gold,0xffc765,0xffc25c,0xffbd54,0xffc45a,0xffefad])
+const timbers=new Set([wood,oak,copper,0x75404a,0xb96949,0xdf9454,0x75444a,0x98503c,0x975044])
+const glass=new Set([mint,0x8ce1e9,0x73ead0,0x7bedff,0x93e2ed,0x42d8b7])
 export function townArt() {
-  // Pack xyz + RGB and a material/bone byte. No meshes or texture atlases to download.
-  let data = new ArrayBuffer(4608*1024), floats = new Float32Array(data), bytes = new Uint8Array(data)
+  let data=new ArrayBuffer(1050000*vertexBytes),floats=new Float32Array(data),bytes=new Uint8Array(data)
   let count=0, material=0, cx=0, cy=0, cz=0, scale=1, s=0, c=1, seed=227
   const random=()=> (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296
   const pick=xs=>xs[Math.floor(random()*xs.length)]
@@ -74,34 +78,32 @@ export function townArt() {
   function place(x=0,y=0,z=0,yaw=0,k=1) {
     cx=x; cy=y; cz=z; s=sin(yaw); c=cos(yaw); scale=k
   }
-  function vertex(p,r,g,b) {
-    const i=count++ * 4
+  function vertex(p,color,normal,finish,curved) {
+    const i=count++ * 5
     floats[i]=cx+(p[0]*c+p[2]*s)*scale
     floats[i+1]=cy+p[1]*scale
     floats[i+2]=cz+(-p[0]*s+p[2]*c)*scale
     const j=i*4+12
-    bytes[j]=r; bytes[j+1]=g; bytes[j+2]=b; bytes[j+3]=material
+    bytes[j]=color>>16;bytes[j+1]=color>>8;bytes[j+2]=color;bytes[j+3]=material
+    const nx=curved?p[3]:normal[0],ny=curved?p[4]:normal[1],nz=curved?p[5]:normal[2]
+    const q=127/(hypot(nx,ny,nz)||1)
+    bytes[j+4]=Math.round((c*nx+s*nz)*q);bytes[j+5]=Math.round(ny*q)
+    bytes[j+6]=Math.round((c*nz-s*nx)*q);bytes[j+7]=finish
   }
   function face(color,a,b,d,e) {
-    if((count+6)*4>floats.length) {
+    if((count+6)*vertexBytes>bytes.length) {
       data=new ArrayBuffer(data.byteLength*2)
-      const copy=new Uint8Array(data); copy.set(bytes); bytes=copy; floats=new Float32Array(data)
+      const copy=new Uint8Array(data);copy.set(bytes);bytes=copy;floats=new Float32Array(data)
     }
     const x=b[0]-a[0], y=b[1]-a[1], z=b[2]-a[2], u=d[0]-a[0],v=d[1]-a[1],w=d[2]-a[2]
-    const nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u
-    const sun=(-(nx*c+nz*s)*.54+ny-(nz*c-nx*s)*.32)/(hypot(nx,ny,nz)||1)
-    let k=sun>.75 ? 1.06 : sun>.24 ? .99 : sun>-.09 ? .925 : sun>-.48 ? .823 : .705
-    if(material===light || material===paving || material===grass || material===water) k=1
-    if(material===cloud) k=.85+.15*Math.max(0,sun)
-    if(material>=16 && color===0xffd1b3) k=.94
-    const r=Math.min(255,(color>>16)*k+(1-k)*19)
-    const g=Math.min(255,((color>>8)&255)*k+(1-k)*35)
-    const t=Math.min(255,(color&255)*k+(1-k)*99)
-    vertex(a,r,g,t); vertex(b,r,g,t); vertex(d,r,g,t)
-    if(e) {vertex(a,r,g,t); vertex(d,r,g,t); vertex(e,r,g,t)}
+    const n=[y*w-z*v,z*u-x*w,x*v-y*u],cap=!n[0]&&!n[2]
+    const finish=metals.has(color)?1:timbers.has(color)?2:glass.has(color)?3:0
+    const put=p=>vertex(p,color,n,finish,p.length===6&&!cap)
+    put(a);put(b);put(d)
+    if(e){put(a);put(d);put(e)}
   }
-  const models=shapes(face)
-  const {ball,loft,pillar,box,rod,jewel,courier,sails,tower}=models
+  const models=shapes(face,true)
+  const {ball,loft,pillar,box,rod,jewel,sails,tower}=models
   function section(first,x,z,r) {return {first,count:count-first,x,z,r}}
   function disc(color,x,y,z,rx,rz=rx,n=16) {
     for(let i=0;i<n;i++) {
@@ -116,8 +118,29 @@ export function townArt() {
       face(color,p(a,r),p(a,r+width),p(b,r+width),p(b,r))
     }
   }
+  // Folded leaves and petals share a raised centre vein. A blossom has
+  // distinct tips even when the camera looks down on it from the tower.
+  function blade(tint,base,tip,w) {
+    const [x,y,z]=base,dx=tip[0]-x,dy=tip[1]-y,dz=tip[2]-z
+    const q=w/(hypot(dx,dz)||1),mid=[x+.48*dx,y+.48*dy+w*.91,z+.48*dz]
+    for(const k of [-1,1]) {
+      const rim=[x+dx*.52+k*q*dz,y+.52*dy,z+dz*.52-k*q*dx]
+      face(tint,base,rim,mid);face(tint,mid,rim,tip)
+    }
+  }
+  function bloom(tint,x,y,z,r) {
+    const previous=material
+    for(let j=0;j<5;j++) {
+      const a=j*tau/5,u=sin(a),v=cos(a)
+      const p=(d,b,f)=>[x+r*(u*d+v*b),y+r*(v*d-u*b+f*.68),z+r*(f-v*d*.43)]
+      face(tint,p(0,0,0),p(.64,-.39,.29),p(1,0,.154),p(.64,.39,.29))
+      face(tint,p(.64,.39,.29),p(1,0,.154),p(.45,0,.32))
+    }
+    material=previous===foliage?foliage:0
+    jewel(x,y+r*.112,z+r*.312,r*.3,gold);material=previous
+  }
   function needle(x,z,y,h,r,roof) {
-    pillar(chalk,x,y,z,r,h,r*.93,12)
+    material=masonry;pillar(chalk,x,y,z,r,h,r*.93,20);material=0
     pillar(sand,x,y,z,r*1.1,.35,r,12)
     for(let i=0;i<8;i++) {
       const a=tau*i/8
@@ -127,8 +150,13 @@ export function townArt() {
     }
     pillar(wood,x,y+h-.35,z,r,.34,1.13*r)
     pillar(gold,x,y+h-.048,z,1.15*r,.088)
+    material=shingles
     loft(roof,[[x,y+h,z,1.32*r],[x,y+h+r*.53,z,.93*r],[x,y+h+r*1.71,z,.466*r],[x,y+h+r*3,z,0]],16)
-    pillar(gold,x,y+h+1.64*r,z,.5*r,.12,.46*r)
+    material=0
+    for(const [dy,size] of [[.08,1.3],[.54,.95],[1.69,.49]]) {
+      pillar(gold,x,y+h+dy*r,z,size*r,.064,(size-.034)*r,20)
+    }
+    for(let i=0;i<8;i++)jewel(x+r*sin(tau*i/8),y+h-.168,z+r*cos(tau*i/8),.136,mint)
     pillar(wood,x,y+h+2.85*r,z,.056,1.15,.023,6)
     ball(gold,x,y+h+2.96*r,z,.161,.226,.161,6)
     material=fabric
@@ -142,29 +170,59 @@ export function townArt() {
     box(glow,x,y,z+.088,wide*2,1.519,.052)
     ball(glow,x,y+.691,z+.086,wide,.414,.028,8)
     material=0
+    for(let i=-2;i<=2;i++) {
+      const a=i*.52
+      rod(gold,[x,y+.693,z+.145],[x+wide*.95*sin(a),y+.691+.39*cos(a),z+.145],.021,.014,5)
+    }
+    jewel(x,y+.68,z+.172,.126,mint)
+    for(const k of [-1,1]) {
+      const u=x+k*(wide+.119)
+      box(oak,u,y-.144,z+.124,.096,1.426,.095)
+      box(gold,u,y+.526,z+.142,.168,.073,.118)
+      rod(wood,[u,y-1.179,z],[u,y-.931,z+.284],.052,.05,5)
+    }
     box(wood,x,y+.076,z+.142,.081,1.773,.069)
     box(wood,x,y+.186,z+.143,wide*2,.071,.068)
     box(oak,x,y-.889,z+.11,wide*2+.45,.156,.442)
     box(leaf,x,y-.717,z+.22,wide*2+.183,.243,.266)
-    for(let j=-2;j<=2;j++) ball(j%2 ? red : white,x+j*wide*.41,y-.564+random()*.09,z+.28,.127,.114,.11,5)
+    for(let j=-2;j<=2;j++)bloom(j%2 ? red : white,x+j*wide*.41,y-.564+random()*.09,z+.349,.156)
   }
   function cottage(key,roof) {
     const big=key==='archives' || key==='categories'
     const height=big ? 5.95 : 4.35, top=height+2.97
     box(chalk,0,height/2,0,6.3,height,4.8)
-    box(stone,0,.26,0,6.47,.52,4.89)
+    material=masonry;box(stone,0,.283,0,6.47,.566,4.89);material=0
+    box(sand,0,.567,0,6.52,.104,4.957)
+    // Scalloped copper ridge and a pair of enamel finials.
+    for(let j=-4;j<=4;j++){
+      const z=j*.689
+      rod(j%2?wood:oak,[0,top,z-.354],[0,top,z+.354],.222,.187,10)
+    }
+    for(const k of [-1,1]) {
+      pillar(wood,0,top,k*2.978,.099,.458,.054,8)
+      jewel(0,top+.517,k*2.978,.243,gold)
+    }
     for(const y of [3.06,height-.169]) box(wood,0,y,0,6.55,.242,5.06)
     for(const k of [-1,1]) {
       const apex=[0,top,2.94*k], eave=[3.72*k,height-.14,2.94*k]
       face(chalk,[-3.16,height-.19,k*2.4],[3.16,height-.19,k*2.4],[0,top,k*2.4])
       for(let i=0;i<8;i++) {
+        material=shingles
         const x=i*.465*k, y=top-i*.389
         face(roof, [x,y,-2.94*k],[x,y,2.94*k],[x+.466*k,y-.39,2.94*k],[x+.466*k,y-.39,-2.94*k])
+        material=0
+        // Each lip projects a little past the next course of tiles.
         box(i===7 ? wood : roof,x+.45*k,y-.39,0,.145,.142,5.98)
+        box(i===7?gold:ink,x+.509*k,y-.446,0,.036,.046,5.87)
       }
       rod(wood,apex,eave,.197,.178,6)
       rod(wood,[0,top,2.94*k],[-3.72*k,height-.14,2.94*k],.197,.178,6)
       rod(gold,[0,top+.046,3.066],[3.72*k,height-.071,3.066],.065,.052,5)
+      for(let j=-2;j<=2;j++) {
+        const z=j*1.215
+        rod(wood,[k*3.122,height-.81,z],[k*3.687,height-.144,z],.088,.12,6)
+        box(oak,3.487*k,height-.284,z,.728,.129,.165)
+      }
       box(wood,3.053*k,height/2,0,.26,height,4.953)
       for(const z of [-1.24,1.24]) {
         box(oak,k*3.191,1.728,z,.192,1.735,1.16)
@@ -181,7 +239,8 @@ export function townArt() {
       if(!big) for(let j=0;j<6;j++) {
         const x=1.268+j*.294, color=j%2 ? chalk : roof
         face(color,[x*k,3.126,2.49],[(x+.294)*k,3.126,2.49],[(x+.294)*k,2.786,3.31],[x*k,2.786,3.31])
-        box(color,(x+.147)*k,2.693,3.31,.295,.186,.051)
+        box(color,(x+.147)*k,2.731,3.31,.295,.128,.051)
+        ball(color,(x+.147)*k,2.672,3.31,.148,.127,.034,8)
       }
       if(big) {
         needle(k*3.13,-.79,0,k===1 ? 7.66 : 6.68,1.18,roof)
@@ -226,6 +285,27 @@ export function townArt() {
         box(sand,0,k*.077+.104,3.02-k*.199,2.695,.146,.802)
       }
     }
+    // Sunburst over the doorway and a recessed tiled arch.
+    for(let j=0;j<12;j++) {
+      const a=j*PI/12,b=(j+.926)*PI/12
+      const arc=(f,r)=>[cos(f)*r,2.057+sin(f)*r,2.827]
+      face(j%2?sand:chalk,arc(a,1.014),arc(a,1.183),arc(b,1.183),arc(b,1.014))
+      if(j>1&&j<11)rod(wood,[0,2.18,2.81],arc(a,.983),.029,.025,5)
+    }
+    jewel(0,3.142,2.895,.224,gold)
+    for(const k of [-1,1]) {
+      const end=[k*3.312,height+.09,3.182]
+      rod(gold,[k*.149,top-.089,3.122],end,.054,.046)
+      for(let j=1;j<=6;j++) {
+        const x=k*j*.475
+        jewel(x,top-.24-.397*j,3.201,.112,j%2?gold:chalk)
+      }
+      if(key==='guild'||key==='categories') {
+        const x=k*2.153
+        for(const side of [-1,1])rod(gold,[x+.31*side,3.467,2.687],[x-.31*side,4.096,2.687],.049)
+        jewel(x,3.819,2.72,.159,mint)
+      }
+    }
     const y=height+.894
     ball(wood,0,y,2.493,.912,.916,.182,18);ball(gold,0,y,2.563,.817,.818,.161,18)
     ball(big ? chalk : roof,0,y,2.636,.715,.719,.143,18)
@@ -268,7 +348,22 @@ export function townArt() {
       for(const k of [-1,1]) rod(red,[k*.526,y+.323,2.841],[0,y-.079,2.841],.037)
       box(wood,1.68,.625,3.551,.166,1.25,.166);box(red,1.68,1.367,3.551,.839,.683,.629)
       box(ink,1.68,1.47,3.881,.614,.098,.054);box(chalk,1.68,1.249,3.881,.337,.167,.059)
-    } else jewel(0,y,2.839,.593,gold)
+    } else if(key==='guild') {
+      for(const k of [-1,1]) {
+        rod(chalk,[k*.43,y-.404,2.84],[-k*.388,y+.452,2.84],.074,.012)
+        rod(gold,[k*.109,y-.396,2.878],[k*.448,y-.042,2.878],.047)
+      }
+      jewel(0,y,2.903,.235,gold)
+    } else if(key==='categories') {
+      for(const k of [-1,0,1]) {
+        box(chalk,.316*k,y-.114,2.795,.246,.571,.095)
+        jewel(.316*k,y+.238,2.8,.229,mint)
+      }
+    } else {
+      ball(gold,-.066,y,2.789,.482,.487,.098,18)
+      ball(roof,.092,y+.078,2.826,.436,.432,.097,18)
+      jewel(.317,y-.013,2.931,.225,chalk)
+    }
     if(key==='random') {
       ball(roof,0,top-.472,.11,1.682,1.852,1.674,16)
       for(let i=0;i<3;i++) pillar(gold,0,top-.176+i*.447,.11,1.68-i*.171,.092,1.672-i*.171,20)
@@ -279,15 +374,27 @@ export function townArt() {
   }
 
   function tree(h,blossom) {
-    pillar(wood,0,0,0,.276,h*.67,.142,7)
+    loft(wood,[[0,0,0,.49],[.031,h*.088,0,.292],[-.094,h*.233,.063,.235],
+      [.114,h*.39,0,.204],[-.063,h*.513,.142,.166],[0,h*.816,0,.033]],11)
+    for(let i=0;i<6;i++)rod(wood,[0,.94,0],[.571*sin(i*1.05),.05,.571*cos(i*1.05)],.172,.073,6)
     for(let j=0;j<8;j++) {
-      const a=j*2.4, x=sin(a)*h*.223, z=cos(a)*h*.223, y=h*(.59+j*.048)
-      rod(wood,[0,h*.416,0],[x,y,z],.134,.065,5)
+      const a=j*2.4,x=sin(a)*h*.223,z=cos(a)*h*.223,y=h*(.59+j*.048)
+      const split=[x*.537,y*.868,z*.49]
+      rod(wood,[.085,h*(.357+j*.031),0],split,.161,.096,7)
+      rod(wood,split,[x,y,z],.102,.041,6)
+      rod(oak,split,[x*.95+.317,y+.41,z*.634],.074,.017,6)
       material=foliage
-      ball(blossom ? 0xd56291 : pine,x,y,z,h*.274,h*.159,h*.24,7)
+      ball(blossom ? 0xcd5981 : pine,x,y,z,h*.265,h*.164,h*.253,9)
       for(let k=0;k<4;k++) {
         const tint=blossom ? pick([0xffabbe,0xffc5ca,pink,0xffdfd0]) : pick([green,leaf,0xabc951,0x80d774])
-        ball(tint,x+sin(k*1.57)*h*.131,y+h*(.087+random()*.065),z+cos(k*1.57)*h*.127,h*.164,h*.139,h*.162,6)
+        const u=x+sin(k*1.57)*h*.131,v=z+cos(k*1.57)*h*.127
+        ball(tint,u,y+h*(.087+random()*.065),v,h*.164,h*.139,h*.162,8)
+        for(let i=0;i<7;i++) {
+          const a=k*PI*.5+i*.319-.94,b=[u+h*.112*sin(a),y+h*.054,v+h*.109*cos(a)]
+          const tip=[u+h*(.174+.031*cos(i*4.))*sin(a),y+h*(.043+.063*sin(i*4.)),v+h*.185*cos(a)]
+          blade(i%2?tint:blossom?0xffdfd4:0xbddf68,b,tip,.18)
+          if(i===3&&blossom)bloom(white,...tip,.153)
+        }
       }
       material=0
     }
@@ -300,12 +407,23 @@ export function townArt() {
         const a=j*.15, x=k*2*cos(a), y=3+2*sin(a)
         rod(chalk,[x,y,1],[k*2*cos(a+.16),3+2*sin(a+.16),1],.281,.281,6)
         ball(pine,x,y+.251,1,.576,.483,.479,6)
-        for(let m=0;m<3;m++) ball(pick([pink,white,lilac]),x+random()*.483-.241,y+random()*.53,1.466,.176,.178,.172,5)
+        for(let m=0;m<3;m++)bloom(pick([pink,white,lilac]),x+random()*.483-.241,y+random()*.53,1.496,.236)
+        if(j%3===0){rod(gold,[x,y,1.449],[x,y-.626,1.449],.017);jewel(x,y-.7,1.449,.192)}
       }
     }
     pillar(white,0,0,0,1.834,.562,1.988,20)
     material=water; disc(0x60d4ed,0,.58,0,1.847,1.847,20);material=0
     pillar(sand,0,.58,0,.448,1.16,.168); pillar(chalk,0,1.65,0,.282,.32,1.15)
+    for(let i=0;i<12;i++) {
+      const a=i*tau/12,u=sin(a),v=cos(a)
+      jewel(1.842*u,.47,1.842*v,.212,i%2?gold:mint)
+      material=water
+      for(let j=0;j<5;j++) {
+        const p=t=>[u*(.92+.52*t),1.942+.157*t-1.55*t*t,v*(.92+.52*t)]
+        rod(0x93edfa,p(j*.2),p((j+1)*.2),.031,.038,5)
+      }
+      material=0
+    }
     jewel(0,2.565,0,.763,mint)
     place(19.916,0,.1,-PI/2); tree(7.85,true)
   }
@@ -318,10 +436,25 @@ export function townArt() {
       if(j<4) rod(sand,[k*2.7,.814,z],[k*2.7,.814,z+1.66],.066)
     }
     loft(wood,[[0,-1.3,-4.49,2.131,.57],[0,.54,-4.49,5.31,1.804]],10)
+    loft(oak,[[0,-.58,-4.49,3.18,.992],[0,.203,-4.49,4.99,1.66],[0,.653,-4.49,5.35,1.88]],24)
+    pillar(gold,0,.54,-4.49,1,.113,1,16)
+    for(let i=-5;i<=5;i++) {
+      const x=i*.785,z=-4.49+1.88*Math.sqrt(1-x*x/28.62)
+      ball(gold,x,.288,z,.122,.121,.062,10);ball(ink,x,.288,z+.035,.091,.083,.049,10)
+      rod(wood,[x,.59,z],[x,.941,z],.041)
+      if(i!==0)rod(sand,[x,.931,z],[x-Math.sign(i)*.785,.931,-4.49+1.88*Math.sqrt(1-(Math.abs(x)-.785)**2/28.62)],.029)
+    }
     pillar(oak,0,0,-4.62,.141,8.72,.098)
     for(const k of [-1,1]) {
       const p=[k*.15,7.8,-4.5],q=[k*4.53,1.026,-4.49],d=[.15*k,1.058,-4.413]
-      face(white,d,q,p); face(k>0 ? teal : red,q,[k*4.936,1.087,-4.503],p)
+      // Billowing cloth is curved across the mast and gathered at the yard.
+      material=fabric
+      const sheet=(u,t)=>[k*(.15+4.38*(1-t)*u),1.058+6.742*t-.238*sin(PI*u)*(1-t),-4.413+.987*sin(PI*u)*(1-t)]
+      for(let i=0;i<10;i++)for(let j=0;j<4;j++) {
+        const l=i*.1,r=l+.1,b=j*.25
+        face(i===9?(k>0?teal:red):i===8?glow:white,sheet(l,b),sheet(r,b),sheet(r,b+.25),sheet(l,b+.25))
+      }
+      material=0;rod(sand,q,p,.041);rod(wood,q,d,.073);rod(sand,p,[k*4.915,.596,-4.49],.034)
     }
     material=fabric;face(red,[0,7.94,-4.55],[0,8.87,-4.55],[2.86,8.45,-4.55]);material=0
   }
@@ -340,6 +473,12 @@ export function townArt() {
     for(let i=-1;i<=1;i++) {
       const x=i*.79
       if(!i) {
+        rod(gold,[-1.428,2.953,.02],[1.428,2.953,.02],.068)
+        for(const k of [-1,1]) {
+          rod(gold,[k*1.142,2.665,.44],[k*1.142,2.202,.44],.026)
+          jewel(k*1.142,2.113,.44,.173)
+          for(let j=0;j<3;j++)box(j===1?chalk:tint,k*.961,1.173+.067*j,-.321,.534,.058,.338)
+        }
         // A little open journal on a sloping stand, between the fruit trays.
         box(wood,0,1.37,-.16,.73,.54,.19)
         for(const k of [-1,1]) {
@@ -363,9 +502,16 @@ export function townArt() {
       face(teal,[-1.19,2.97,0],[1.19,2.97,0],[1.19,2.28,k*1.09],[-1.19,2.28,k*1.09])
       rod(gold,[-1.19,2.28,k*1.09],[1.19,2.28,k*1.09],.066)
     }
+    for(const k of [-1,1]) {
+      for(let j=0;j<4;j++)rod(wood,[-1.22,2.974-j*.17,k*j*.27],[1.22,2.974-j*.17,k*j*.27],.036)
+      rod(wood,[k*1.146,2.937,0],[k*1.146,2.284,1.086],.065)
+      jewel(k*1.095,2.187,1.08,.177,mint)
+    }
     rod(oak,[-1.07,1.92,0],[1.07,1.92,0],.106);pillar(sand,.12,.74,0,.034,1.15)
-    pillar(stone,0,0,0,1,.72,.96);pillar(chalk,0,.72,0,1.09,.129)
+    material=masonry;pillar(stone,0,0,0,1,.72,.96,24);material=0;pillar(chalk,0,.72,0,1.09,.129)
     material=water;disc(mint,0,.856,0,.88);material=0
+    for(let i=-3;i<=3;i++)rod(sand,[.112*i,1.92,-.039],[.112*i+.055,1.92,-.039],.136,.136,9)
+    for(const k of [-1,1])rod(gold,[.12,1.53,0],[.12+k*.188,1.282,0],.021)
     pillar(wood,.12,.95,0,.159,.34,.216);pillar(gold,.12,1.22,0,.228,.046)
   }
   function bench() {
@@ -373,6 +519,11 @@ export function townArt() {
       box(slate,k*.813,.58,-.311,.127,1.156,.13);box(slate,k*.813,.27,.287,.127,.55,.13)
       box(oak,0,.552,k*.176,2.22,.105,.327);box(oak,0,.942+k*.134,-.319,2.22,.212,.1)
       ball(gold,k*.813,1.21,-.311,.092)
+      rod(slate,[k*.921,.841,-.291],[k*.921,.841,.262],.059)
+      rod(slate,[k*.921,.841,.262],[k*.811,.542,.269],.046)
+      for(const y of [.819,1.07])ball(gold,k*.809,y,-.248,.04)
+      rod(wood,[0,1.289,-.315],[k*1.106,1.117,-.315],.061)
+      jewel(.32*k,1.066,-.241,.098,gold)
     }
   }
   // Sea, distant mountain ridges, high clouds and the outer ring of rooftops.
@@ -425,7 +576,7 @@ export function townArt() {
     if(r>12.4 && sites.some(site=>site.sideStreet && cos(a+site.a)<-.99))continue
     const x=r*sin(a),z=r*cos(a),h=.098+random()*.299
     for(let k=-1;k<=1;k++) face(pick([0xafd961,green,0xd2ee78,leaf]),[x-.052,.012,z],[x+.054,.012,z+.049],[x+k*.202,h*(1-.32*Math.abs(k)),z+.096])
-    if(j%6===0) ball(pick([white,gold,pink,lilac]),x,h,z,.108,.093,.11,4)
+    if(j%6===0)bloom(pick([white,gold,pink,lilac]),x,h,z,.127)
   }
   material=0
   const base=section(0)
@@ -477,7 +628,17 @@ export function townArt() {
     else if(type==='lamp') {
       pillar(slate,0,0,0,.327,.342,.23,8);pillar(wood,0,.312,0,.148,2.31,.086,7)
       pillar(gold,0,2.5,0,.182,.218,.429,6);material=light;pillar(glow,0,2.69,0,.391,.787,.447,6);material=0
-      pillar(slate,0,3.452,0,.637,.593,.08,6);jewel(0,4.054,0,.2)
+      for(let i=0;i<6;i++) {
+        const a=i*PI/3,u=sin(a),v=cos(a)
+        rod(slate,[u*.394,2.691,v*.394],[u*.456,3.469,v*.456],.037)
+        jewel(u*.412,3.054,v*.412,.124,gold)
+      }
+      for(const k of [-1,1]) {
+        rod(slate,[0,2.103,0],[k*.524,2.545,0],.054)
+        rod(gold,[k*.524,2.545,0],[k*.328,2.743,0],.039)
+        jewel(k*.524,2.457,0,.134,mint)
+      }
+      pillar(slate,0,3.452,0,.637,.593,.08,6);pillar(gold,0,3.461,0,.642,.056,.604,6);jewel(0,4.054,0,.2)
     } else if(type==='beacon') {
       place(x,0,z,-2.5*step,1.31); tower(true)
     } else {
@@ -486,7 +647,7 @@ export function townArt() {
       for(let j=0;j<10;j++) {
         const a=tau*j/10, u=sin(a)*r*.77,v=cos(a)*r*.77
         ball(j%2 ? pine : leaf,u,.59,v,.414,.363,.379,6)
-        for(let k=0;k<3;k++) ball(pick([pink,gold,white,red]),u+random()*.4-.21,.915+random()*.097,v,.124,.132,.121,4)
+        for(let k=0;k<3;k++) bloom(pick([pink,gold,white,red]),u+random()*.4-.21,.915+random()*.097,v+.139,.177)
       }
     }
     const part=section(first,x,z,type==='tree' ? 2.77 : r+.241)
@@ -524,81 +685,9 @@ export function townArt() {
   for(const key of Object.keys(rooms)) {
     interiors[key]=roomArt(key,{models,face,place,disc,range,flowers,paint:id=>{material=id}})
   }
-  let first=count
-  const rig=id=>{material=16+id}
-  courier(rig,false)
-  const hero=section(first)
-  const wear={}
-  for(const [slot,items] of Object.entries(wardrobe)) {
-    wear[slot]={}
-    for(const [id] of items) {
-      first=count
-      models[slot](rig,id)
-      wear[slot][id]=section(first)
-    }
-  }
-  // Pocket-sized companions share the courier's hip and shoulder pivots.
-  const companions={}
-  for(const [species,fur,coat,trim] of [
-    ['fox',0xed8944,red,chalk],['rabbit',white,blue,pink],
-    ['cat',slate,teal,chalk],['bear',oak,0x7254a9,gold],
-    ['deer',0xce8053,leaf,0xffcea1],['panda',chalk,0xe4693e,white],
-    ['pup',0xffc470,blue,white],['owl',0x8469a0,0x333770,gold]
-  ]) {
-    first=count
-    for(const k of [-1,1]) {
-      material=k<0 ? 17 : 18
-      rod(ink,[k*.22,-.94,0],[k*.24,-2.12,0],.163,.13)
-      ball(wood,k*.24,-2.14,.058,.184,.167,.252)
-      material=k<0 ? 19 : 20
-      rod(coat,[k*.26,-.38,0],[k*.78,-.66,.13],.168,.21)
-      ball(fur,k*.836,-.69,.16,.164)
-      material=16
-      const long=species==='rabbit', round=species==='bear'
-      if(long||round) {
-        const h=long ? .683 : .315, y=long ? 1.13 : .866
-        ball(fur,k*.508,y,0,.28,h,.202)
-        ball(trim,k*.508,y,.109,.192,h*.79,.122)
-      } else {
-        loft(fur,[[k*.5,.53,0,.368],[k*.746,1.338,-.04,0]],8)
-        face(trim,[k*.311,.693,.25],[k*.766,.721,.185],[k*.721,1.16,.067])
-      }
-    }
-    loft(coat,[[0,-1.46,0,.63,.53],[0,-.69,0,.419],[0,-.29,0,.33]],14,.089)
-    pillar(gold,0,-1.473,0,.677,.066,.647)
-    pillar(trim,0,-.513,0,.521,.192,.55)
-    jewel(0,-.576,.533,.151)
-    ball(fur,0,.216,0,.869,.754,.71,16)
-    ball(chalk,0,-.067,.587,.478,.252,.172,12)
-    ball(ink,0,.016,.746,.099,.062,.067)
-    for(const k of [-1,1]) {
-      if(species==='panda')ball(ink,k*.354,.253,.606,.233,.233,.12)
-      if(species==='owl') {
-        ball(gold,k*.343,.243,.632,.305,.299,.11)
-        ball(chalk,k*.343,.243,.661,.26,.26,.106)
-      }
-      const z=species==='owl' ? .777 : species==='panda' ? .742 : .651
-      material=24
-      ball(ink,k*.324,.247,z,.095,.139,.056)
-      ball(white,k*.324-.021,.294,z+.054,.031)
-      material=25
-      ball(pink,k*.53,.081,.551,.107,.054,.04)
-      material=16
-    }
-    if(species==='owl')jewel(0,.047,.79,.184,gold)
-    if(species==='panda') {
-      pillar(chalk,0,.79,0,.47,.24,.42)
-      for(let i=0;i<5;i++)ball(chalk,.31*sin(i*tau/5),1.18,.31*cos(i*tau/5),.28)
-      box(chalk,0,-.947,.49,.716,.757,.164)
-    }
-    if(species==='pup') {pillar(blue,0,.829,0,.578,.28,.66);pillar(chalk,0,.79,0,.674,.12);jewel(0,.976,.655,.142)}
-    box(wood,0,-.904,-.49,.669,.579,.32)
-    box(trim,0,-.763,-.666,.695,.245,.079)
-    jewel(0,-.886,-.727,.102)
-    companions[species]=section(first)
-  }
+  const companions=companionArt(models,face,range,id=>{material=id})
   const tools=workTools(models,face,range,id=>{material=id})
-  first=count; material=light
+  const first=count; material=light
   for(let j=0;j<4;j++) {
     const a=PI*j/2
     const p=(x,y,z)=>[x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),z]
@@ -608,5 +697,5 @@ export function townArt() {
     face(white,p(.275,0,.09),p(.053,-.06,.126),[0,0,.181])
   }
   const star=section(first)
-  return {buffer:bytes.subarray(0,count*16),base,sections,worldCount,interiors,hero,wear,companions,tools,star,garden}
+  return {buffer:bytes.subarray(0,count*vertexBytes),base,sections,worldCount,interiors,companions,tools,star,garden}
 }

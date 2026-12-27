@@ -81,6 +81,8 @@ void main(){
     float wave=max(motion.w,smoothstep(.67,.94,sin(t*1.33)));
     vec2 elbow=bone==7.?vec2(.958,-1.365):vec2(-.794,-1.448);
     float swing=bone==7.?(.075*wind+wave*(.32+.241*sin(t*10.))):(.087*sin(t*2.15));
+    // Keep the shoulder still and blend the sleeve into the rotating cuff.
+    if(bone==7. && material==0.)swing*=smoothstep(-.184,.108,p.x-elbow.x+.34*(p.z-.113));
     p.xy=elbow+turn(swing)*(p.xy-elbow);n.xy=turn(swing)*n.xy;
   }else if(bone==9.){
     p.y+=.039*sin(t*2.6+p.x*3.)*smoothstep(1.72,2.5,-p.y);
@@ -96,11 +98,12 @@ void main(){
   gl_Position=vec4(p.xy*fit,-p.z*.13+outline*.39,1.-p.z*.068);
 }`
 
-const fragment=`
+export const courierFragment=`
 precision highp float;
 uniform sampler2D makeup;
-uniform vec4 motion;
-uniform float blink,outline;
+uniform vec4 expression;
+uniform vec2 gaze;
+uniform float outline,night;
 varying vec3 tint,N,local;
 varying float material;
 void main(){
@@ -129,12 +132,21 @@ void main(){
     col-=vec3(.015,.081,.064)*smoothstep(.339,.357,abs(local.x)+local.y*.206);
     if(uv.y>.44&&uv.y<.646){
       float eye=smoothstep(.47,.527,uv.y)*(1.-smoothstep(.581,.627,uv.y));
-      uv-=motion.yz*vec2(.014,.011)*eye;
-      uv.y=.547+(uv.y-.547)/max(.067,1.-blink);
+      uv-=gaze*vec2(.014,.011)*eye;
+      uv.y=.547+(uv.y-.547)/max(.067,1.-expression.x);
       if(uv.y<.44||uv.y>.655)uv.y=.29;
     }
     vec4 face=texture2D(makeup,uv);
-    if(local.z>.126)col=mix(col,face.rgb,face.a);
+    if(local.z>.126){
+      float blush=1.-smoothstep(.015,.151,length(vec2(abs(local.x)-.292,(local.y+.188)*1.8)));
+      col=mix(col,vec3(1.,.329,.327),.59*blush*expression.y);
+      col=mix(col,face.rgb,face.a);
+      if(expression.x>.78) {
+        float lid=abs(local.y+.058+2.5*pow(abs(abs(local.x)-.216),2.));
+        float lash=1.-smoothstep(.008,.019,lid);
+        col=mix(col,vec3(.19,.1,.18),lash*(1.-smoothstep(.098,.136,abs(abs(local.x)-.216))));
+      }
+    }
   }else if(m==1.){
     col=mix(vec3(1.,.823,.723),vec3(.846,.469,.473),.82*smoothstep(-.684,-.638,local.y+.18*local.x));
   }else if(m==3.){
@@ -159,12 +171,52 @@ void main(){
   }
   col+=vec3(.372,.317,.246)*rim;
   col=mix(col,vec3(.158,.094,.191),.51*smoothstep(.79,.995,edge));
+  col=mix(col,col*vec3(.68,.736,.886)+vec3(.039,.033,.09)+rim*vec3(.053,.109,.194),night);
   gl_FragColor=vec4(col,1.);
 }`
 
+// Separate buffer pairs for the worn set and the fitting mirror: spinning a
+// preview repaints the world, but never rebuilds or equips either mesh.
+export function bindCourier(gl,program,walking) {
+  const attributes=[['position',3,0],['normal',3,12],['albedo',3,24],['group',2,36]]
+    .map(([name,size,offset])=>[gl.getAttribLocation(program,name),size,offset])
+  const sets=Array.from({length:walking?2:1},()=>({vertices:gl.createBuffer(),indices:gl.createBuffer()}))
+  const outline=gl.getUniformLocation(program,'outline')
+  gl.useProgram(program)
+  const active=gl.getParameter(gl.ACTIVE_TEXTURE)
+  gl.activeTexture(gl.TEXTURE2)
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,makeup())
+  gl.generateMipmap(gl.TEXTURE_2D)
+  gl.uniform1i(gl.getUniformLocation(program,'makeup'),2)
+  gl.activeTexture(active)
+  return function draw(outfit,preview=false) {
+    const set=sets[Number(preview)]
+    gl.bindBuffer(gl.ARRAY_BUFFER,set.vertices)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,set.indices)
+    const key=outfit.hat+':'+outfit.coat+':'+outfit.wings
+    if(set.key!==key) {
+      const mesh=courierMesh(outfit,walking)
+      gl.bufferData(gl.ARRAY_BUFFER,mesh.vertices,gl.STATIC_DRAW)
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.STATIC_DRAW)
+      set.count=mesh.indices.length;set.key=key
+    }
+    for(const [loc,size,offset] of attributes) {
+      gl.vertexAttribPointer(loc,size,gl.FLOAT,false,44,offset);gl.enableVertexAttribArray(loc)
+    }
+    gl.uniform1f(outline,0)
+    gl.drawElements(gl.TRIANGLES,set.count,gl.UNSIGNED_SHORT,0)
+    gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT)
+    gl.uniform1f(outline,walking ? .014 : .0096)
+    gl.drawElements(gl.TRIANGLES,set.count,gl.UNSIGNED_SHORT,0)
+    gl.disable(gl.CULL_FACE)
+    if(walking)for(const [loc] of attributes)if(loc>1)gl.disableVertexAttribArray(loc)
+  }
+}
+
 export function createCourier(gl) {
   const program=gl.createProgram()
-  for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
+  for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,courierFragment]]) {
     const shader=gl.createShader(type)
     gl.shaderSource(shader,source);gl.compileShader(shader)
     if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
@@ -173,34 +225,14 @@ export function createCourier(gl) {
   gl.linkProgram(program)
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
-  const uniform=name=>gl.getUniformLocation(program,name)
-  const fit=uniform('fit'),motion=uniform('motion'),blink=uniform('blink'),outline=uniform('outline')
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer())
-  for(const [name,size,offset] of [['position',3,0],['normal',3,12],['albedo',3,24],['group',2,36]]) {
-    const loc=gl.getAttribLocation(program,name)
-    gl.vertexAttribPointer(loc,size,gl.FLOAT,false,44,offset);gl.enableVertexAttribArray(loc)
-  }
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,makeup())
-  gl.generateMipmap(gl.TEXTURE_2D)
-  let worn,count
-  return function draw(outfit,t,x,y,greeting) {
-    const key=outfit.hat+':'+outfit.coat+':'+outfit.wings
-    if(worn!==key) {
-      const mesh=courierMesh(outfit)
-      gl.bufferData(gl.ARRAY_BUFFER,mesh.vertices,gl.STATIC_DRAW)
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.STATIC_DRAW)
-      count=mesh.indices.length;worn=key
-    }
+  const draw=bindCourier(gl,program,false)
+  const loc=name=>gl.getUniformLocation(program,name)
+  const fit=loc('fit'),motion=loc('motion'),expression=loc('expression'),gaze=loc('gaze')
+  return (outfit,t,x,y,greeting)=>{
     const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,scale=Math.min(w/2.86,h/3.415)
     gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-    gl.uniform2f(fit,scale/w,scale/h);gl.uniform4f(motion,t,x,y,greeting)
-    gl.uniform1f(blink,Math.max(0,1-Math.abs(t%4.9-3.27)*8.6))
-    gl.uniform1f(outline,0)
-    gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
-    gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT)
-    gl.uniform1f(outline,.0096)
-    gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
-    gl.disable(gl.CULL_FACE)
+    gl.uniform2f(fit,scale/w,scale/h);gl.uniform4f(motion,t,x,y,greeting);gl.uniform2f(gaze,x,y)
+    gl.uniform4f(expression,Math.max(0,1-Math.abs(t%4.9-3.27)*8.6),0,0,0)
+    draw(outfit)
   }
 }

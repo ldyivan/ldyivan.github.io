@@ -1,5 +1,7 @@
+import { bindCourier, courierFragment } from './courier.js'
+import { townCourier } from './town-courier.js'
 import { animateActor } from './town-life.js'
-import { townArt, stars, obstacles, sites } from './town-art.js'
+import { townArt, stars, obstacles, sites, vertexBytes } from './town-art.js'
 import { halfWidth, halfDepth } from './town-rooms.js'
 
 // Camera basis shared by rendering, the HTML signs and click-to-walk raycasts.
@@ -18,16 +20,17 @@ const projection = `
 `
 const sceneVertex = projection + `
   attribute vec3 pos;
-  attribute vec4 paint;
+  attribute vec4 paint,surface;
   uniform vec4 actor; // world position, yaw
   uniform vec4 pose, expression, tool;
   uniform vec4 motion; // stride, gait, jump, dash
-  uniform float pass, indoors, sleeping;
+  uniform float pass, indoors, sleeping,outline;
   varying vec3 world;
   varying lowp vec4 color;
   varying mediump float kind;
+  varying mediump vec4 finish;
   void main(){
-    vec3 p=pos, rgb=paint.rgb/255.;
+    vec3 p=pos, rgb=paint.rgb/255.,n=surface.xyz/127.;
     kind=paint.w;
     if(pass<-.5){
       if(kind==31. || kind==32.) {
@@ -35,7 +38,7 @@ const sceneVertex = projection + `
         p.x+=sin(phase)*.126;
         p.y+=cos(phase*1.8)*.073;
       }
-      p.xz=turn(actor.w)*p.xz;
+      p.xz=turn(actor.w)*p.xz;n.xz=turn(actor.w)*n.xz;
       p+=actor.xyz;
     } else if(pass>1.5){
       p.xy=turn(actor.w)*p.xy;
@@ -46,19 +49,19 @@ const sceneVertex = projection + `
       float jump=min(1.,motion.z*3.);
       if(kind==17. || kind==18.){
         float leg=kind==17. ? 1. : -1.;
-        p.yz=turn(leg*(gait*.73+jump*.48)-1.26*pose.w)*(p.yz+vec2(.94,0.))-vec2(.94,0.);
+        mat2 r=turn(leg*(gait*.73+jump*.48)-1.26*pose.w);
+        p.yz=r*(p.yz+vec2(.94,0.))-vec2(.94,0.);n.yz=r*n.yz;
       } else if(kind==19. || kind==20.){
         float side=kind==19. ? 1. : -1.;
         float raise=kind==19. ? pose.x : pose.y;
-        p.xy=turn(side*(.52-.79*jump-raise))*(p.xy+vec2(side*.26,.38))-vec2(side*.26,.38);
-        p.yz=turn(-side*gait*.97+.41*motion.w-pose.z)*(p.yz+vec2(.38,0.))-vec2(.38,0.);
+        mat2 roll=turn(side*(.52-.79*jump-raise)),pitch=turn(-side*gait*.97+.41*motion.w-pose.z);
+        p.xy=roll*(p.xy+vec2(side*.26,.38))-vec2(side*.26,.38);n.xy=roll*n.xy;
+        p.yz=pitch*(p.yz+vec2(.38,0.))-vec2(.38,0.);n.yz=pitch*n.yz;
       } else if(kind==21.) {
-        p.x*=.69+.31*max(jump,motion.w);
-        p.z-=.52+abs(p.x)*(.31+.12*sin(time*5.));
-      } else if(kind==22. || kind==23.) {
-        float t=max(0.,.76-p.y);
-        p.x+=.109*sin(time*3.2+t)*t;
-        p.z-=(.156*motion.y+.12*jump+.049*sin(time*4.-t))*t;
+        mat2 wag=turn(.23*sin(time*3.1+actor.x)+.16*gait);
+        p.xz=wag*(p.xz+vec2(0.,.36))-vec2(0.,.36);n.xz=wag*n.xz;
+      } else if(kind==22.) {
+        p.y+=.035*sin(time*2.7+actor.z+p.x*4.)*smoothstep(.73,1.5,p.y);
       } else if(kind==24. || kind==26.) {
         float curve=.27-abs(abs(p.x)-.3)*.44;
         p.y=mix(p.y,curve+(p.y-.23)*.12,expression.x);
@@ -78,18 +81,20 @@ const sceneVertex = projection + `
         } else p.yz=turn(-tool.z)*p.yz;
         p.yz+=tool.xy;
       }
+      p+=n*outline;
       p.y+=2.31;
       p.xy=turn(expression.z)*p.xy;
       p.y+=expression.w-.72*pose.w;
       p.z+=p.y*(.039*motion.y+.093*motion.w);
       p.y+=.138*gait*gait+.024*sin(time*3.)*smoothstep(.1,1.6,p.y);
       if(sleeping>.5)p.yz=vec2(p.z,-p.y);
-      p.xz=turn(-actor.w)*p.xz;
+      n.xy=turn(expression.z)*n.xy;
+      p.xz=turn(-actor.w)*p.xz;n.xz=turn(-actor.w)*n.xz;
       p=p*.465+actor.xyz;
-      rgb+=vec3(.055,.046,.025)*smoothstep(1.,2.,p.y-actor.y);
+
     } else if(kind==7.) {
       vec2 hub=vec2(0.,3.61*2.23);
-      p.zy=turn(time*.624)*(p.zy-hub)+hub;
+      p.zy=turn(time*.624)*(p.zy-hub)+hub;n.zy=turn(time*.624)*n.zy;
     } else if(kind==8.) {
       p.z+=.089*sin(time*3.+p.y*2.+p.x);
     } else if(kind==3. || kind==9.) {
@@ -106,21 +111,64 @@ const sceneVertex = projection + `
       if(kind==4.)dusk=rgb*1.08;
     }
     color=vec4(mix(rgb,dusk,night),fog);
-    world=p;
-    gl_Position=project(p);
+    finish=vec4(n,surface.w);world=p;
+    gl_Position=project(p);gl_Position.z+=outline*.001;
   }
 `
 const sceneFragment = `
   precision highp float;
   uniform sampler2D heights,stone;
+  uniform vec4 footprints[4];
   uniform vec3 player, finishes; // wall, floor, curtain indices for the guest house
-  uniform float night,time,indoors;
+  uniform float night,time,indoors,outline;
+  uniform vec3 eye;
   varying vec3 world;
   varying lowp vec4 color;
   varying mediump float kind;
+  varying mediump vec4 finish;
   void main(){
     vec3 rgb=color.rgb;
     vec2 p=world.xz;
+    if(outline>0.){
+      gl_FragColor=vec4(rgb*vec3(.31,.19,.26)+vec3(.085,.047,.119),1.);return;
+    }
+    // Smooth sculpted normals, two shadow tones and a thin sky-facing rim.
+    if(kind==0. || kind==3. || (kind>=5. && kind<=8.) || kind==11. || kind==12. || kind>=14.){
+      vec3 V=normalize(eye-world), N=normalize(finish.xyz+vec3(.00001));
+      if(dot(N,V)<0.)N=-N;
+      vec3 L=normalize(indoors>.5?vec3(-.48,.84,.38):vec3(-.54,1.,-.32));
+      float nl=dot(N,L),fres=clamp(1.-dot(N,V),0.,1.);
+      float spec=max(0.,dot(N,normalize(L+V)));
+      float light=.57*smoothstep(-.075,.044,nl)+.43*smoothstep(-.58,.87,nl);
+      vec3 shadow=rgb*vec3(.59,.615,.79)+vec3(.027,.017,.061);
+      rgb=mix(shadow,rgb*(.955+.084*nl),light);
+      float rim=pow(fres,3.)*smoothstep(-.23,.62,N.y-.33*N.x);
+      if(finish.w==1.){
+        rgb*=mix(vec3(.948,.69,.59),vec3(1.15,1.06,.96),light);
+        rgb+=vec3(.38,.397,.318)*(pow(spec,20.)+.43*smoothstep(.57,.61,abs(N.y)));
+      }else if(finish.w==2.){
+        float grain=abs(N.y)>.56?p.y:world.y;
+        float mark=sin(grain*58.+2.*sin(p.x*3.9+p.y*2.8+grain*11.));
+        rgb*=1.+.056*mark;rgb+=vec3(.132,.103,.084)*pow(spec,17.);
+      }else if(finish.w==3.){
+        rgb+=vec3(.19,.249,.23)*fres+vec3(.389)*smoothstep(.89,.975,spec);
+      }else if(kind==14.){
+        float row=world.y*2.571;
+        float joint=abs(fract((p.x+p.y)*1.69+floor(row)*.5)-.5);
+        rgb*=.87+.13*smoothstep(.008,.062,joint)+.055*fract(row);
+      }else if(kind==15.){
+        float row=world.y*2.72;
+        float joint=abs(fract((p.x+p.y)*1.24+floor(row)*.5)-.5);
+        rgb*=.826+.174*smoothstep(.009,.047,min(joint,fract(row)));
+      }else if(kind==3.){
+        rgb*=.85+.22*smoothstep(-.68,.75,N.y);
+        rgb+=vec3(.11,.082,.018)*max(0.,N.y);
+      }else if(kind>=16.){
+        rgb+=vec3(.109,.089,.111)*pow(spec,16.);
+      }
+      rgb+=vec3(.313,.264,.167)*rim*(1.-.48*night);
+      rgb=mix(rgb,vec3(.128,.078,.174),.41*smoothstep(.833,.999,fres));
+    }
     if(kind==11. && finishes.x>.5){
       vec2 cell=abs(fract(vec2(p.x+p.y,world.y)*1.48)-.5);
       if(finishes.x<1.5){
@@ -157,7 +205,14 @@ const sceneFragment = `
         float contact=texture2D(stone,p/vec2(${(halfWidth*2).toFixed(1)},${(halfDepth*2).toFixed(1)})+.5).r;
         rgb*=(.98+.02*grain)*mix(vec3(.58,.51,.64),vec3(1.),contact);
       }
-      vec2 offset=p-player.xz-vec2(.185,.107);
+      // Paired centres keep the eight soft foot shadows in one ground pass.
+      float nearest=1.;
+      for(int i=0;i<4;i++){
+        vec4 d=(p.xyxy-footprints[i])*vec4(1.,1.36,1.,1.36);
+        nearest=min(nearest,min(dot(d.xy,d.xy),dot(d.zw,d.zw)));
+      }
+      rgb*=1.-.315*(1.-smoothstep(.012,.297,nearest));
+      vec2 offset=p-player.xz-vec2(.106,.075);
       rgb*=1.-.36*(1.-smoothstep(.09,.86+player.y*.27,length(offset*vec2(1.,1.38))))/(1.+player.y);
     }
     if(indoors>.5 && kind!=4.){
@@ -172,9 +227,12 @@ const sceneFragment = `
     }
     if(kind==2.){
       float ripple=sin(p.y*14.+time*1.8+sin(p.x*2.+time))+sin(p.y*7.-time+p.x);
-      rgb+=smoothstep(1.54,1.99,ripple)*vec3(.34,.23,.147);
+      float wave=sin(9.*p.x+time*1.76+sin(4.*p.y))+sin(p.y*8.-time*2.);
+      rgb=mix(rgb,vec3(.73,.95,.98),.15+.08*wave);
+      rgb+=smoothstep(1.48,1.91,ripple)*vec3(.34,.23,.147)+.16*smoothstep(1.73,1.91,wave);
+      rgb+=vec3(.24,.29,.27)*(1.-smoothstep(.08,.53,abs(length(p)-22.44+.08*wave)));
     }
-    if(indoors<.5 && kind!=4. && kind<5. && abs(world.x)<22. && abs(world.z)<22.){
+    if(indoors<.5 && kind!=4. && (kind<5. || kind==14. || kind==15.) && abs(world.x)<22. && abs(world.z)<22.){
       vec2 uv=(p+vec2(.54,.32)*world.y)/50.+.5;
       float high=texture2D(heights,uv).r*20.;
       float shade=smoothstep(.115,.37,high-world.y);
@@ -230,17 +288,19 @@ export function createScene(canvas) {
       if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader))
       gl.attachShader(p,shader);gl.deleteShader(shader)
     }
-    gl.bindAttribLocation(p,0,'pos');gl.bindAttribLocation(p,1,'paint')
+    gl.bindAttribLocation(p,0,'pos');gl.bindAttribLocation(p,1,'paint');gl.bindAttribLocation(p,2,'surface')
     gl.linkProgram(p)
     if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p))
     const u={}
     for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++) {
       const key=gl.getActiveUniform(p,i).name
-      u[key]=gl.getUniformLocation(p,key)
+      u[key.replace(/\[0\]$/,'')]=gl.getUniformLocation(p,key)
     }
     return {p,u}
   }
   const scene=program(sceneVertex,sceneFragment)
+  const hero=program(projection+townCourier,courierFragment)
+  const courier=bindCourier(gl,hero.p,true)
   const sky=program(`attribute vec2 pos; varying mediump vec2 uv;
     void main(){uv=pos;gl_Position=vec4(pos,1.,1.);}`,`
     precision mediump float;
@@ -282,7 +342,7 @@ export function createScene(canvas) {
     gl.bufferSubData(gl.ARRAY_BUFFER,0,townArt().buffer)
   })
   gl.enableVertexAttribArray(0)
-  gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0)
+  gl.vertexAttribPointer(0,3,gl.FLOAT,false,vertexBytes,0)
   function draw({first,count}) {gl.drawArrays(gl.TRIANGLES,first,count)}
   // Bake a single orthographic sun pass, including tree crowns and roof silhouettes.
   const bake=program(`attribute vec3 pos;varying lowp float height;
@@ -346,14 +406,8 @@ export function createScene(canvas) {
     return {x:w/2+((x-ex)*cy+(z-ez)*sy)*f/depth,y:h/2-((y-ey)*cp+ahead*sp)*f/depth,depth}
   }
   const {sin,cos}=Math
+  const footprints=new Float32Array(16)
   const weather = canvas.closest('.sky').dataset
-  function courier(outfit) {
-    draw(art.hero)
-    for (const slot of ['hat','wings','coat']) {
-      const items=art.wear[slot]
-      draw(items[outfit?.[slot]] || items.base)
-    }
-  }
   function drawRoom(room,distance,subject) {
     if(room===nest)gl.uniform3fv(scene.u.finishes,room.finishes)
     draw(room.base)
@@ -401,16 +455,13 @@ export function createScene(canvas) {
       const height=target.height=Math.max(1,Math.floor(target.clientHeight*density))
       gl.viewport(0,0,width,height)
       gl.clearColor(.75,.89,.89,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-      gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(1)
-      gl.useProgram(scene.p);gl.bindBuffer(gl.ARRAY_BUFFER,mesh)
-      gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,false,16,12)
-      const u=scene.u,zoom=Math.min(height/2.4,width/2.95)*4.7
-      gl.uniform1f(u.indoors,0)
+      gl.enable(gl.DEPTH_TEST);gl.useProgram(hero.p)
+      const u=hero.u,zoom=Math.min(height/2.45,width/2.1)*4.7
       gl.uniform4f(u.view,0,1,0,1);gl.uniform2f(u.lens,2*zoom/width,2*zoom/height)
-      gl.uniform3f(u.eye,0,1,4.7);gl.uniform1f(u.time,0);gl.uniform1f(u.night,0)
-      gl.uniform1f(u.pass,1);gl.uniform4f(u.actor,0,0,0,angle);gl.uniform4f(u.motion,0,0,0,0)
+      gl.uniform3f(u.eye,0,1.02,4.7);gl.uniform1f(u.time,0);gl.uniform1f(u.night,0)
+      gl.uniform4f(u.actor,0,0,0,angle);gl.uniform4f(u.motion,0,0,0,0)
       gl.uniform1f(u.sleeping,0);gl.uniform4f(u.pose,0,0,0,0);gl.uniform4f(u.expression,0,0,0,0)
-      courier(outfit)
+      courier(outfit,true)
       target.getContext('2d').drawImage(canvas,0,canvas.height-height,width,height,0,0,width,height)
       gl.viewport(0,0,canvas.width,canvas.height)
     },
@@ -454,11 +505,21 @@ export function createScene(canvas) {
       }
       gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(1)
       camera(scene);gl.bindBuffer(gl.ARRAY_BUFFER,mesh)
-      gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,false,16,12)
+      gl.vertexAttribPointer(0,3,gl.FLOAT,false,vertexBytes,0);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,false,vertexBytes,12)
+      gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.BYTE,false,vertexBytes,16)
       const u=scene.u
       gl.bindTexture(gl.TEXTURE_2D,room ? room.floor : cobbles)
       gl.uniform1f(u.indoors,room ? 1 : 0)
       gl.uniform3f(u.player,x,y,z);gl.uniform1f(u.pass,0)
+      footprints.fill(80)
+      let index=0
+      for(const friend of people) {
+        if(friend.room!==player.room) {friend.visible=false;continue}
+        const dx=friend.x-ex,dz=friend.z-ez,forward=dx*sy-dz*cy,right=dx*cy+dz*sy
+        friend.visible=player.photo || (forward>1 && !(forward<distance && Math.abs(right)<.64))
+        if(friend.visible){footprints[index++]=friend.x+.064;footprints[index++]=friend.z+.042}
+      }
+      gl.uniform4fv(u.footprints,footprints)
       if(room)drawRoom(room,distance,player)
       else {
         draw(art.base)
@@ -475,18 +536,21 @@ export function createScene(canvas) {
       if(!scope) {
         const prop=animateActor(gl,u,player,time)
         gl.uniform4f(u.actor,x,y+.045+(player.height||0),z,facing)
-        gl.uniform4f(u.motion,stride,gait,y,dash);courier(outfit)
+        gl.uniform4f(u.motion,stride,gait,y,dash)
         if(prop)draw(art.tools[prop])
       }
       for(const friend of people) {
-        if(friend.room!==player.room) {friend.visible=false;continue}
-        const dx=friend.x-ex,dz=friend.z-ez,forward=dx*sy-dz*cy,right=dx*cy+dz*sy
-        friend.visible=player.photo || (forward>1 && !(forward<distance && Math.abs(right)<.64))
         if(!friend.visible)continue
+        const forward=(friend.x-ex)*sy-(friend.z-ez)*cy
         gl.uniform4f(u.actor,friend.x,.052,friend.z,friend.facing)
         gl.uniform4f(u.motion,friend.stride,friend.gait,0,0)
         const job=animateActor(gl,u,friend,time)
-        draw(art.companions[friend.species])
+        const part=art.companions[friend.species]
+        draw(part)
+        if(forward<9 || player.photo) {
+          gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.uniform1f(u.outline,.014)
+          draw(part);gl.disable(gl.CULL_FACE);gl.uniform1f(u.outline,0)
+        }
         if(job)draw(art.tools[job])
       }
       gl.uniform1f(u.pass,2);n=0
@@ -521,7 +585,7 @@ export function createScene(canvas) {
           }
         }
       } else {
-        stars.forEach((p,i)=>{if(!collected.has(i))sparkle(p.x,1.11+.126*sin(time*2.72+i),p.z,i)})
+        if(!player.photo)stars.forEach((p,i)=>{if(!collected.has(i))sparkle(p.x,1.11+.126*sin(time*2.72+i),p.z,i)})
         if(collected.size===stars.length&&!scope&&!player.photo) {
           sparkle(x+cy*1.07,1.645+y+.16*sin(time*3.),z+sy*1.07,0)
           glow(beacon.x,6.19,beacon.z,1,.694,.185,8,.9)
@@ -539,6 +603,15 @@ export function createScene(canvas) {
           const t=(time-burst.at)/.83
           for(let j=0;j<23;j++) glow(burst.x+sin(j*2.4)*t*1.667,1+t*(2+cos(j*4.41)*1.76)-1.28*t*t,burst.z+cos(j*2.4)*t*1.667,1,.753,.188,.29*(1-t),1-t)
         }
+      }
+      gl.disableVertexAttribArray(2)
+      if(!scope) {
+        camera(hero)
+        const body=hero.u
+        animateActor(gl,body,player,time)
+        gl.uniform4f(body.actor,x,y+.045+(player.height||0),z,facing)
+        gl.uniform4f(body.motion,stride,gait,y,dash)
+        courier(outfit)
       }
       camera(fx);gl.uniform1f(fx.u.unit,f*canvas.height/h)
       gl.bindBuffer(gl.ARRAY_BUFFER,particles);gl.bufferSubData(gl.ARRAY_BUFFER,0,lights.subarray(0,n))
