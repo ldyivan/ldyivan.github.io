@@ -1,78 +1,3 @@
-// 代码块复制功能
-function initCodeCopy() {
-  // console.log('初始化代码复制功能')
-  const highlights = document.querySelectorAll('.highlight')
-  
-  highlights.forEach(highlight => {
-    // 创建复制按钮
-    const copyButton = document.createElement('button')
-    copyButton.className = 'copy-button'
-    copyButton.textContent = '复制代码'
-    highlight.appendChild(copyButton)
-    
-    // 点击复制事件
-    copyButton.addEventListener('click', async () => {
-      // 获取代码内容 - 修复获取方式
-      const codeElement = highlight.querySelector('td.code pre') || highlight.querySelector('pre code') || highlight.querySelector('pre')
-      if (!codeElement) {
-        // console.error('未找到代码元素')
-        return
-      }
-      
-      // 获取纯文本内容，移除多余的行号
-      const code = codeElement.textContent || codeElement.innerText
-      
-      try {
-        // 尝试使用现代 Clipboard API
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(code)
-          showCopyResult(copyButton, true)
-        } else {
-          // 回退方案：创建临时textarea
-          const textArea = document.createElement('textarea')
-          textArea.value = code
-          textArea.style.position = 'fixed'
-          textArea.style.left = '0'
-          textArea.style.top = '0'
-          textArea.style.opacity = '0'
-          document.body.appendChild(textArea)
-          textArea.focus()
-          textArea.select()
-          
-          try {
-            const successful = document.execCommand('copy')
-            if (successful) {
-              showCopyResult(copyButton, true)
-            } else {
-              showCopyResult(copyButton, false)
-            }
-          } catch (err) {
-            console.error('复制失败:', err)
-            showCopyResult(copyButton, false)
-          }
-          
-          document.body.removeChild(textArea)
-        }
-      } catch (err) {
-        console.error('复制失败:', err)
-        showCopyResult(copyButton, false)
-      }
-    })
-  })
-}
-
-// 显示复制结果
-function showCopyResult(button, success) {
-  const originalText = button.textContent
-  button.textContent = success ? '已复制!' : '复制失败'
-  button.classList.toggle('copied', success)
-  
-  setTimeout(() => {
-    button.textContent = originalText
-    button.classList.remove('copied')
-  }, 2000)
-}
-
   // 初始化文章目录
   function initArticleToc() {
     const tocButton = document.querySelector('.toc-toggle')
@@ -92,7 +17,15 @@ function showCopyResult(button, success) {
       }
       articleToc.classList.toggle('collapsed', !show)
       tocButton.classList.toggle('active', show)
+      tocButton.setAttribute('aria-expanded', String(show))
+      tocButton.setAttribute('aria-label', show ? '收起目录' : '显示目录')
     }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !articleToc.classList.contains('collapsed')) {
+        toggleToc(false)
+        tocButton.focus({preventScroll:true})
+      }
+    })
     
     // 点击按钮切换目录显示状态
     tocButton.addEventListener('click', () => {
@@ -119,15 +52,7 @@ function showCopyResult(button, success) {
         const targetElement = document.getElementById(targetId)
         
         if (targetElement) {
-          // 计算目标位置，考虑固定导航栏的高度
-          const offset = 80 // 根据实际导航栏高度调整
-          const targetPosition = targetElement.offsetTop - offset
-          
-          // 平滑滚动到目标位置
-          window.scrollTo({
-            top: targetPosition,
-            behavior: 'smooth'
-          })
+          targetElement.scrollIntoView({behavior:'smooth'})
           
           // 关闭目录
           toggleToc(false)
@@ -137,12 +62,11 @@ function showCopyResult(button, success) {
     
     // 监听滚动事件，更新目录项的激活状态
     const updateActiveLink = () => {
-      const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4'))
-      const scrollPosition = window.scrollY + 100 // 添加偏移量以提前激活
+      const headings = articleBody.querySelectorAll('h1, h2, h3, h4')
       
       let currentHeading = null
       for (const heading of headings) {
-        if (heading.offsetTop <= scrollPosition) {
+        if (heading.getBoundingClientRect().top <= 100) {
           currentHeading = heading
         } else {
           break
@@ -164,113 +88,74 @@ function showCopyResult(button, success) {
     toggleToc(false)
   }
 
-// 返回顶部功能
-function initBackToTop() {
-  const backToTop = document.querySelector('.back-to-top')
-  if (!backToTop) return
-
-  // 显示/隐藏返回顶部按钮
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 300) {
-      backToTop.classList.add('show')
-    } else {
-      backToTop.classList.remove('show')
-    }
-  })
-
-  // 点击返回顶部
-  backToTop.addEventListener('click', () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    })
-  })
+// 站点导航和阅读工具。脚本使用 defer，不依赖 window.load 或第三方资源。
+// The menu may wrap after a resize or a font change. Keep anchors and the profile clear of it.
+const masthead = document.querySelector('.port-header')
+if ('ResizeObserver' in window) {
+  let headerHeight
+  new ResizeObserver(() => {
+    const height = masthead.offsetHeight
+    if (height === headerHeight) return
+    headerHeight = height
+    requestAnimationFrame(() => document.documentElement.style.setProperty('--port-height', `${headerHeight}px`))
+  }).observe(masthead, {box:'border-box'})
 }
-
-// 暗黑模式切换功能
-function initDarkMode() {
-  const darkModeToggle = document.querySelector('.dark-mode-toggle')
-  if (!darkModeToggle) return
-
-  darkModeToggle.addEventListener('click', () => {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    
-    // 预设背景色，避免闪烁
-    document.documentElement.style.backgroundColor = isDark ? '#ffffff' : '#1a1a1a';
-    
-    // 切换主题
-    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-    localStorage.setItem('theme', isDark ? 'light' : 'dark');
-  })
-}
-
-// 移动端菜单切换功能
-function initMobileMenu() {
-  const menuToggle = document.getElementById('menu-toggle')
-  const sidebar = document.querySelector('.sidebar')
-  const overlay = document.getElementById('overlay')
-  
-  if (!menuToggle || !sidebar || !overlay) return
-  
-  const toggleMenu = () => {
-    sidebar.classList.toggle('active')
-    overlay.style.display = sidebar.classList.contains('active') ? 'block' : 'none'
-    document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : ''
+const menuButton = document.getElementById('menu-toggle')
+const menu = document.getElementById('site-menu')
+// Move the actual controls, so keyboard focus and dialog handlers survive rotation.
+const dock = document.querySelector('.reading-dock')
+if (dock) {
+  const small = matchMedia('(max-width: 860px)')
+  const controls = [...document.querySelectorAll('.port-tools .tool-key:not(.menu-toggle)')]
+  const position = () => {
+    if (small.matches) dock.prepend(...controls)
+    else menuButton.before(...controls)
   }
-  
-  menuToggle.addEventListener('click', toggleMenu)
-  overlay.addEventListener('click', toggleMenu)
+  position()
+  small.addEventListener('change', position)
 }
-
-// 文章阅读进度条
-function initReadingProgress() {
-  const progressBar = document.getElementById('reading-progress-bar')
-  if (!progressBar) return
-
-  function updateProgress() {
-    const article = document.querySelector('.article-inner')
-    if (!article) return
-
-    const windowHeight = window.innerHeight
-    const documentHeight = article.clientHeight
-    const scrolled = window.scrollY
-    const articleTop = article.offsetTop
-    const articleBottom = articleTop + documentHeight
-
-    // 计算阅读进度
-    if (scrolled < articleTop) {
-      progressBar.style.width = '0%'
-    } else if (scrolled > articleBottom - windowHeight) {
-      progressBar.style.width = '100%'
-    } else {
-      const progress = ((scrolled - articleTop) / (documentHeight - windowHeight)) * 100
-      progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`
-    }
+function toggleMenu(open) {
+  menuButton.setAttribute('aria-expanded', String(open))
+  menu.classList.toggle('open', open)
+}
+menuButton.addEventListener('click', () => toggleMenu(!menu.classList.contains('open')))
+document.addEventListener('click', event => {
+  if (menu.classList.contains('open') && !menuButton.contains(event.target)) toggleMenu(false)
+})
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.classList.contains('open')) {
+    toggleMenu(false)
+    menuButton.focus()
   }
-
-  // 监听滚动事件
-  window.addEventListener('scroll', updateProgress)
-  window.addEventListener('resize', updateProgress)
-  
-  // 初始化进度
-  updateProgress()
-}
-
-// 页面加载完成后初始化所有功能
-document.addEventListener('DOMContentLoaded', () => {
-  // console.log('页面加载完成，开始初始化功能')
-  initArticleToc()
-  initCodeCopy()
-  initBackToTop()
-  initDarkMode()
-  initMobileMenu()
-  initReadingProgress()
 })
 
-// 页面加载完成后启用过渡效果
-document.addEventListener('DOMContentLoaded', function() {
-  setTimeout(() => {
-    document.documentElement.style.setProperty('--transition-time', '0.3s');
-    document.body.style.transition = 'background-color 0.3s ease, color 0.3s ease';
-  }, 300);
-}); 
+document.querySelector('.dark-mode-toggle')?.addEventListener('click', () => {
+  const html = document.documentElement
+  html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark'
+  try { localStorage.setItem('theme', html.dataset.theme) } catch (_) {}
+})
+
+const topButton = document.querySelector('.back-to-top')
+const progressBar = document.getElementById('reading-progress-bar')
+const articleBody = document.querySelector('.article-content')
+function updateReading() {
+  if (topButton) topButton.hidden = scrollY < 300
+  if (!progressBar || !articleBody) return
+  const { top, height } = articleBody.getBoundingClientRect()
+  const fraction = (innerHeight - top) / height
+  progressBar.style.width = `${Math.min(1, Math.max(0, fraction)) * 100}%`
+}
+window.addEventListener('scroll', updateReading, { passive: true })
+window.addEventListener('resize', updateReading)
+updateReading()
+topButton?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }))
+
+// Only custom Font Awesome icons need the font on the map.
+if (document.getElementById('sky') && document.querySelector('.custom-icon')) {
+  const css = document.createElement('link')
+  css.rel = 'stylesheet'
+  css.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css'
+  document.head.append(css)
+}
+
+if (articleBody) initArticleToc()

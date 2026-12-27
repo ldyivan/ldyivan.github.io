@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/><path d="M17 3v5m-2.5-2.5h5"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="bars" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M2 11l10-8 10 8m-17-2v12h5v-7h4v7h5V9"/></symbol>
+  <symbol id="archive" viewBox="0 0 24 24"><path d="M2 4h20v5H2zM4 9v11h16V9M10 13h4"/></symbol>
+  <symbol id="folder-open" viewBox="0 0 24 24"><path d="M3 19V5h6l2 2h9v4M3 19l3-8h16l-3 8Z"/></symbol>
+  <symbol id="random" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.5" d="M8 8h0m4 4h0m4 4h0"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5"/><circle cx="15" cy="8.5" r="1"/></symbol>
+  <symbol id="photo-video" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="M14 14l5-5a4 4 0 0 0-6-6L8 8m2 2-5 5a4 4 0 0 0 6 6l5-5M9 15l6-6"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2z"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M3 5q6-2 9 1 3-3 9-1v14q-6-2-9 1-3-3-9-1zM12 6v14"/></symbol>
+  <symbol id="envelope" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 5l10 9L22 5"/></symbol>
+  <symbol id="rss" viewBox="0 0 24 24"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10"/><circle cx="6" cy="18" r="1.6"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path d="M9 21v-4c-4 1-4-3-6-3m12 7v-3q0-2-1-2c5-1 7-5 5-9l-.3-4L15 5q-3-1-6 0L5 3v4c-2 4 0 8 5 9l-1 2"/></symbol>
+  <symbol id="comment-dollar" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-5 4v-4H3zM14 8h-3a1 1 0 0 0 0 2h2a1.5 1.5 0 0 1 0 3h-3m2-6v1m0 5v1"/></symbol>
+  <symbol id="user-astronaut" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="M8 7h8v4H8zM5 21a7 5 0 0 1 14 0"/></symbol>
+  <symbol id="pad" viewBox="0 0 24 24"><path d="M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5ZM6 11h4M8 9v4m7-1h0m3-2h0"/></symbol>
+</svg>
