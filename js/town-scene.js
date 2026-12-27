@@ -281,7 +281,8 @@ export function createScene(canvas) {
   const nest=art.interiors.nest, pieces=nest.props
   for(const room of Object.values(art.interiors))if(room!==nest)room.floor=floorTexture(floorShadows(room))
   // Geometry is baked once. Repaint only the small shadow tile when a footprint changes.
-  function arrange(furniture,gifts,finishes) {
+  function arrange(furniture,gifts,finishes,vase) {
+    nest.vase=vase
     nest.gifts=gifts
     nest.finishes=finishes
     const visible=pieces.filter(p=>!p.price)
@@ -344,7 +345,15 @@ export function createScene(canvas) {
         const length=Math.min(count,window.sproutReading.count()*perBook)
         if(length)gl.drawArrays(gl.TRIANGLES,first,length)
       }
-      if(prop.gifts)for(const id of room.gifts)draw(prop.gifts[id])
+      if(prop.gifts) {
+        gl.uniform1f(scene.u.pass,-1)
+        room.gifts.forEach((id,i)=>{
+          gl.uniform4f(scene.u.actor,prop.x+(i%2 ? .81 : -.81),i<2 ? 2.23 : 1.12,prop.z,0)
+          draw(prop.gifts[id])
+        })
+        gl.uniform1f(scene.u.pass,0)
+        if(prop.vases[room.vase])draw(prop.vases[room.vase])
+      }
     }
   }
   return {

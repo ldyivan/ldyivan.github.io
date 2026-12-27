@@ -1,4 +1,5 @@
 import {sites} from './town-art.js'
+import {exchanges} from './town-keepsakes.js'
 import {rooms,exit} from './town-rooms.js'
 import {dist,pathTo} from './town-path.js'
 
@@ -18,7 +19,19 @@ export function createPeople() {
       point(-2.06,2.83,'读夜书','cottage'),point(2.25,-2.63,'理书','archives')],
     ['bear','栗子','旅人',3,'我还差一颗星。去冒险者协会看看进度吧。',
       [point(6.3,.91,'散步'),point(7.7,7.7,'赶集'),point(0,10.54,'看船'),point(-7.6,.91,'看风车')],
-      point(2.95,1.18,'画地图','cottage'),point(-1.82,-.78,'看地图','archives')]
+      point(2.95,1.18,'画地图','cottage'),point(-1.82,-.78,'看地图','archives')],
+    ['deer','鹿铃','居民',2,'我是园丁鹿铃。想知道花架上那串铃铛是谁挂的吗？',
+      [point(10.75,1.34,'修枝'),point(5.45,3.3,'采花'),point(6.87,-4.52,'浇水')],
+      point(1.36,2.85,'画花谱','cottage'),point(1.67,1.14,'挑缎带','tailor')],
+    ['panda','糯米','居民',3,'炉火正旺！我是面包师糯米，想尝尝星星面包吗？',
+      [point(-6.59,-1.64,'出摊'),point(-4.3,3.13,'送面包'),point(1.89,6.91,'买麦子')],
+      point(-.24,.32,'揉面','cottage')],
+    ['pup','浪花','居民',4,'我是浪花，掌舵的小狗。今天的风很适合出航。',
+      [point(-1.86,11.75,'看潮水'),point(5.24,7.57,'晒渔网'),point(-4.52,6.7,'收帆')],
+      point(-2.14,-2.64,'打绳结','cottage'),point(1.36,3.41,'缝船帆','tailor')],
+    ['owl','星墨','居民',5,'我是星墨，月见占星屋的守夜人。你见过白天的月亮吗？',
+      [point(-8.49,8.49,'校星表'),point(-9.9,2.86,'看云'),point(-4.06,-5.12,'找羽毛')],
+      point(1.6,-.41,'记星历','cottage'),point(-3.84,-2.46,'查星图','archives')]
   ].map(([species,name,kind,site,greeting,patrol,home,shelter=home],i)=>({
     species,name,kind,site:sites[site],greeting,patrol,home,shelter,index:i,stop:0,
     topic:'交谈',wait:0,facing:0,stride:i,gait:0,history:[],path:'',steps:[]
@@ -119,11 +132,57 @@ const stories={
       ['当我的领航员吧。站在岸上，怎么把那片沙洲画下来？',['用望远镜','看清了，尽头有块像熊掌的石头。我把它描在地图上。'],['对照潮汐表','你看，潮线刚好圈出一弯月牙。地图补齐了。']],
       ['送你我的备用罗盘。我们给沙洲起个名字吧。',['熊掌湾','熊掌湾。地图上最大的一只脚印，是我们一起留下的。'],['月牙滩','月牙滩。无论海水涨得多高，地图都记得它的形状。']]
     ]
-  }
+  },
+  deer:{gift:'晨露盆栽',mark:'❀',chapters:[
+    ['花圃边出现了一串小脚印。去看看吗？',['顺着脚印走','原来是只小刺猬，背上挂着一颗种子。'],['放一碟水','它喝完水，给我们留了一颗种子。']],
+    ['这颗种子该住在哪里？',['树荫下','清晨的光会从树叶缝里漏进来。'],['小径边','这样每个路过的人都能见到它。']],
+    ['小芽长出了第一对叶子，要挂个什么？',['一串铃铛','有风的时候，它就能跟朋友打招呼。'],['写张木牌','我会写上你的名字，你也是它的园丁。']],
+    ['它结籽了！这盆小苗送给你，给它起个名字吧。',['风来时','好啊，风一吹就叫它的名字。'],['小朝露','记得清早和它打个招呼。']]
+  ]},
+  panda:{gift:'暖炉可可杯',mark:'☕',chapters:[
+    ['我在做一种像云的面包，要加什么？',['蜂蜜','烤出来会像傍晚的云。'],['一撮盐','海边的云就是这个味道！']],
+    ['面团发得比我想象中还大。',['分成小朵','正好，做一篮子给广场的孩子。'],['烤成一大片','我们来分一片能吃的天空。']],
+    ['面包出炉了，配什么喝？',['热可可','在奶泡上画颗小星星吧。'],['红茶','我要拿出那套小茶杯。']],
+    ['送你常来喝茶的杯子。杯底印什么？',['云朵出炉','喝完以后，就能看见那片云了。'],['趁热分享','下次来，我们还坐这张小桌。']]
+  ]},
+  pup:{gift:'白浪救生圈',mark:'⚓',chapters:[
+    ['退潮了，码头边露出一只瓶子。',['捡起来','里面有张没有署名的航线图。'],['喊我来帮忙','我够到啦！里面居然有张地图。']],
+    ['图上的岛是个圈。会是什么？',['一座环礁','你看，海鸥也往那边飞。'],['一只泳圈','哈哈，海图也可以是个谜语。']],
+    ['我们找到一只挂在礁石上的旧救生圈！',['挂回港口','出海的人会看见它的。'],['修好带回来','补上这处破洞，又能用了。']],
+    ['我给你编了个小救生圈，绳结下面绣什么？',['平安归港','只要灯还亮着，就能找到家。'],['乘风破浪','船头留给你，下回一起出海。']]
+  ]},
+  owl:{gift:'守夜木雕',mark:'☾',chapters:[
+    ['我画了星图，却少了一颗最亮的星。',['望远镜借我','在屋檐旁边，是不是那一点光？'],['等云散开','你看，它从云后探出头了。']],
+    ['那点光竟然在移动。',['是流星吗','慢吞吞的流星，真少见。'],['会是萤火虫吗','猜中了！它停在望远镜上了。']],
+    ['要把这只小虫也画进星图吗？',['留个小点','星图的角落有了新居民。'],['画一对翅膀','现在整张星图都会飞了。']],
+    ['这只木雕会替你守夜。给它一句暗号吧。',['星光未眠','听见这句话，它就睁开眼睛。'],['晚安小镇','它会替你把灯调暗一点。']]
+  ]}
 }
 const levels=['初见','相识','朋友','默契','知己']
 
 export function localChat({sky,body,show,button,element,people,go,visit,recommend}) {
+  const reading=window.sproutReading
+  const handmade=['纸帆船','蜂蜜饼','刺绣手帕']
+  const responses={
+    fox:['我会把船放进第一封海上来信里。','跑完最后一趟邮路正好吃它！','太好了，铜邮戳终于有了软布袋。'],
+    rabbit:['它在水洼里的倒影真漂亮。','让我先给饼干拍一张肖像。','我会用它包好最珍贵的底片。'],
+    cat:['我会让它停在书页的海洋上。','读到半夜的点心有了。','书脊落灰时就靠它啦。'],
+    bear:['等涨潮，我领它去那座小岛。','下次探险我会带着它。','我想把它系在登山杖上。'],
+    deer:['小池塘有了第一位船长。','花园里的小蜜蜂也会喜欢你。','绣的花比我种的还漂亮！'],
+    panda:['它能装下几颗巧克力豆呢？','好香！可以教教我配方吗？','我要把热面包裹在里面。'],
+    pup:['好船！明天跟我的船一起出港。','这就是水手最好的口粮。','我用它给小船做面新旗。'],
+    owl:['你看，窗台上也能航行。','今晚观星时我慢慢吃。','它能包好我的小星盘。']
+  }
+  const letters={
+    fox:'离开时我数了数，从你家到邮局只要一百二十七步。下回不等有信，我也会来。',
+    rabbit:'光在你的窗台上停了好久。我留了一张空白底片，等下一次我们一起合影。',
+    cat:'书页之间落了一丝花香。下次来，我想知道你刚读完的故事。',
+    bear:'我在地图上画了一间有灯的小屋。以后不管走多远，总能找到回来的路。',
+    deer:'窗边的阳光很适合养花。碰见第一场春雨，记得打开窗。',
+    panda:'今天带来的面包少了一角，是路上忍不住尝的。下次给你烤一整盘！',
+    pup:'你窗外那盏灯，和港口的灯塔一样温暖。等潮水退了，一起去捡贝壳吧。',
+    owl:'刚出门，北边的天空就亮起了第一颗星。抬头看看，我们看的是同一片天。'
+  }
   const today=document.documentElement.dataset
   const solemn=()=>today.mood==='memorial'||today.mood==='quiet'
   const night=()=>sky.dataset.period==='night'
@@ -147,6 +206,35 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
     for(let i=0;i<4;i++) meter.append(element('i','♥',i<p.path.length ? 'filled' : ''))
     return meter
   }
+  function sent(p,entries=reading.memories()) {
+    return new Set(entries.filter(e=>e.kind==='give'&&e.species===p.species).map(e=>e.item))
+  }
+  function giftPanel(p) {
+    const group=element('details',null,'gift-exchange'),head=element('summary'),note=element('small')
+    const choices=element('div',null,'gift-options'),rewards=exchanges[p.species]
+    note.setAttribute('role','status')
+    group.append(head,choices,note)
+    function update(message) {
+      const given=sent(p)
+      head.textContent=`送一份手作礼物 · ${given.size} / ${handmade.length}`
+      Array.from(choices.children).forEach((node,i)=>{
+        node.disabled=given.has(i)
+        node.textContent=given.has(i) ? `✓ ${handmade[i]}` : handmade[i]
+      })
+      note.textContent=message||'不用星砂。每种可送一次，送出第 1、3 份时会收到回礼。'
+    }
+    handmade.forEach((name,i)=>choices.append(button(name,()=>{
+      const given=sent(p)
+      if(!group.isConnected||given.has(i))return update()
+      const reward=given.size===0 ? rewards[0] : given.size===2 ? rewards[1] : null
+      const text=`送给${p.name}一份${name}`+(reward ? `，收到了「${reward[1]}」` : '')
+      if(!reading.remember('give',text,{species:p.species,item:i}))temporary=true
+      post(p.history,null,`送出 · ${name}`)
+      post(p.history,p,responses[p.species][i]+(reward ? ` 给你「${reward[1]}」作为回礼！` : ''))
+      update(text+(temporary ? '。进度暂时无法保存。' : '。'))
+    })))
+    update();return group
+  }
   function album(person) {
     show('小镇友人册','journal')
     const list=element('div',null,'bond-list')
@@ -161,6 +249,8 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
         const [question,...choices]=chapters[i], [choice,reply]=choices[p.path[i]]
         card.append(element('div',`${question} → ${choice}`),element('blockquote',reply))
       }
+      const given=sent(p)
+      card.append(element('small',`已送 ${given.size}/3 · `+exchanges[p.species].map(([,name],i)=>given.size>i*2?name:`送 ${1+i*2} 份解锁`).join(' / ')))
       card.append(button(n===4?'再去聊聊':'走近交谈',()=>visit(p),'sheet-back'))
       card.open=p===person
       list.append(card)
@@ -277,7 +367,7 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
       panel.setAttribute('aria-live','polite')
       const pick=button(`${person.name}的今日荐读`,()=>recommend(person),'reading-invite')
       pick.append(element('small','一起读到文末 ›'))
-      body.append(pick,panel,button(`带我去${person.site.name}`,()=>go(person.site),'play-key'),button('广场频道',()=>open(),'sheet-back'))
+      body.append(pick,giftPanel(person),panel,button(`带我去${person.site.name}`,()=>go(person.site),'play-key'),button('广场频道',()=>open(),'sheet-back'))
       bondPanel(person,panel)
     } else {
       const roster=element('div',null,'chat-roster')
@@ -290,13 +380,19 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
     }
     syncButtons();render()
   }
-  const lines=['今天的信都送完了。我去白帆港看船。','我在花镜庭院拍到了一只小蝴蝶。','读完文章记得翻到末尾，那里可以盖章。','在冒险者协会可以查看收集进度。']
+  const lines=['今天的信都送完了。我去白帆港看船。','我在花镜庭院拍到了一只小蝴蝶。','读完文章记得翻到末尾，那里可以盖章。','在冒险者协会可以查看收集进度。','早上浇的花开了，要来看看吗？','面包出炉啦，新鲜的蜂蜜味！','白帆港的风向变了。','有人想一起去看星星吗？']
   let line=0
   function souvenirs() {
-    return people.map(p=>{
+    const entries=reading.memories()
+    return people.flatMap(p=>{
       const {gift,chapters}=stories[p.species], n=progress(p)
       const inscription=n===chapters.length ? chapters[n-1][1+Number(p.path[n-1])][0] : ''
-      return {species:p.species,from:p.name,gift,inscription,n,goal:chapters.length}
+      const given=sent(p,entries).size
+      const replies=exchanges[p.species].map(([id,gift,text],i)=>{
+        const goal=i*2+1
+        return {id,from:p.name,gift,inscription:given>=goal ? text : '',n:given,goal,task:'送礼'}
+      })
+      return [{id:p.species,from:p.name,gift,inscription,n,goal:chapters.length,task:'好感度'},...replies]
     })
   }
   // A visiting friend keeps their outdoor route, story and chat history. No duplicate actor.
@@ -314,16 +410,23 @@ export function localChat({sky,body,show,button,element,people,go,visit,recommen
     away={x,z,room,facing,gait}
     Object.assign(guest,{...spot,room:'nest',gait:0,facing:0,visiting:true})
     guest.pin.querySelector('small').textContent='来做客'
+    reading.remember('visit',`${guest.name}来到小屋做客。`,{species:guest.species})
     post(guest.history,guest,{
       fox:'我来串门啦！门口的小花园让我想起第一次送信的路。',
       rabbit:'窗边的光真好，可以让我给你的小屋拍张照片吗？',
       cat:'我来还书了。今天也一起挑本书读吧。',
-      bear:'从你家的窗户望出去，正好能看到白帆港呢。'
+      bear:'从你家的窗户望出去，正好能看到白帆港呢。',
+      deer:'这扇窗前适合摆一瓶花。',panda:'我带了刚烤好的面包来串门。',
+      pup:'从码头走过来，海风一直跟到你家门口。',owl:'你的屋子是看星星的好地方！'
     }[guest.species])
     return guest
   }
   function farewell() {
     if(!guest)return
+    const {species,name}=guest
+    if(!reading.memories().some(e=>e.kind==='letter'&&e.species===species)) {
+      reading.remember('letter',letters[species],{species,from:name})
+    }
     Object.assign(guest,away,{visiting:false})
     guest.pin.querySelector('small').textContent=guest.kind
     guest=null

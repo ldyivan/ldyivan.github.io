@@ -65,7 +65,7 @@ export function openCharacter({sheet,body,show,element,button,shop,chat,preview,
         card.lastChild.textContent=equipped ? '卸下称号' : unlocked ? '佩戴' : `${type} ${value}/${goal}`
       })
     }
-    for(const {badge,title} of medals) {
+    for(const {badge,icon,title} of medals) {
       const card=button('',()=>{
         reading.wearTitle(badge)
         const current=reading.achievements()
@@ -73,7 +73,7 @@ export function openCharacter({sheet,body,show,element,button,shop,chat,preview,
         const worn=current.find(m=>m.equipped)
         hint.textContent=worn ? `已佩戴「${worn.title}」，小镇与手账同步显示。` : '已卸下称号。'
       })
-      card.append(itemIcon(badge,'ui'),element('strong',title),element('small'))
+      card.append(itemIcon(icon,'ui'),element('strong',title),element('small'))
       list.append(card)
     }
     mark(medals)
@@ -81,13 +81,13 @@ export function openCharacter({sheet,body,show,element,button,shop,chat,preview,
   function gifts() {
     const gifts=chat.souvenirs()
     heading(`已收藏 ${gifts.filter(g=>g.inscription).length} / ${gifts.length}`,'友人册',()=>chat.album())
-    for(const {species,from,gift,inscription,n,goal} of gifts) {
+    for(const {id,from,gift,inscription,n,goal,task} of gifts) {
       const card=element('div',null,inscription ? 'keepsake' : 'keepsake locked')
-      card.append(itemIcon(species),element('strong',inscription ? gift : '神秘礼物'),
-        element('small',inscription ? `${from} ·「${inscription}」` : `${from} · 好感度 ${n}/${goal}`))
+      card.append(itemIcon(id),element('strong',inscription ? gift : '神秘礼物'),
+        element('small',inscription ? `${from} ·「${inscription}」` : `${from} · ${task} ${n}/${goal}`))
       list.append(card)
     }
-    hint.textContent='成为知己后，可在「我的小屋」的展示柜里摆放纪念品。'
+    hint.textContent='成为知己或送出手作礼物可得到纪念品，最多同时展示四件。'
   }
   const pockets={gear,titles,gifts}
   function select(tab) {

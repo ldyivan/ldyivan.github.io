@@ -149,13 +149,14 @@ export function shapes(face) {
 
   function coat(rig,id='base') {
     const berry=id==='berry', moon=id==='moon'
-    const dress=berry ? 0xdc375b : moon ? 0x6250c5 : 0x197d87
-    const trim=berry ? ivory : moon ? 0x8fefff : night
-    const hem=moon ? -1.57 : berry ? -1.31 : -1.115
-    const width=berry ? .81 : moon ? .74 : .65
+    const [dress,trim,hem,width]={
+      base:[0x197d87,night,-1.115,.65],berry:[0xdc375b,ivory,-1.31,.81],moon:[0x6250c5,0x8fefff,-1.57,.74],
+      mariner:[blue,ivory,-1.22,.74],apron:[pine,lime,-1.43,.77],mantle:[0xa33141,rose,-1.33,.61],
+      fleece:[0x68a7dc,ivory,-1.43,.72],parade:[night,rose,-1.22,.61],rain:[0xffbb28,tide,-1.47,.72],petal:[0xf886b4,leaf,-1.53,.89]
+    }[id]
     for(const side of [-1,1]) {
       rig(side<0 ? 3 : 4)
-      rod(berry||moon ? dress : ivory,[side*.25,-.38,0],[side*.69,-.59,.15],.128,.185,10)
+      rod(id==='base'||id==='apron' ? ivory : dress,[side*.25,-.38,0],[side*.69,-.59,.15],.128,.185,10)
       rod(trim,[side*.61,-.56,.14],[side*.74,-.62,.18],.188,.195,10)
       rod(gold,[side*.71,-.61,.18],[side*.742,-.622,.185],.199)
     }
@@ -167,6 +168,39 @@ export function shapes(face) {
     jewel(0,-.74,.422,.084)
     loft(trim,[[0,-.56,0,.47,.42],[0,-.32,0,.34],[0,-.2,0,.2]],16)
     jewel(0,-.49,.48,.17); jewel(0,-.49,.53,.12,berry ? rose : mint)
+    if(id==='mariner') {
+      for(const y of [hem+.06,hem+.16])pillar(ivory,0,y,0,width-(y-hem)*.8+.06,.043)
+      for(const k of [-1,1])rod(rose,[0,-.52,.5],[k*.17,-.81,.48],.065,.098)
+    } else if(id==='apron') {
+      loft(ivory,[[0,hem+.1,.4,.45,.29],[0,-.79,.22,.26,.19],[0,-.47,.33,.19,.13]],14)
+      box(copper,0,-1.09,.644,.38,.23,.08);jewel(0,-1.09,.7,.1,rose)
+      for(const k of [-1,1])ball(ivory,k*.17,-.8,-.67,.2,.135,.08)
+    } else if(id==='mantle') {
+      loft(rose,[[0,-1.63,-.53,.94,.54],[0,-.56,-.22,.56,.48],[0,-.23,0,.31]],20,.13)
+      loft(0xcb423a,[[0,-.77,0,.79,.58],[0,-.27,0,.4]],20,.16);jewel(0,-.55,.6,.186)
+    } else if(id==='fleece') {
+      for(let i=0;i<16;i++) {
+        const a=i*tau/16
+        ball(ivory,.74*sin(a),hem,.65*cos(a),.16,.134,.16,6)
+        ball(ivory,.48*sin(a),-.42,.43*cos(a),.115,.15,.113,6)
+      }
+      for(const k of [-1,1])ball(ivory,k*.12,-.72,.49,.103)
+    } else if(id==='parade') {
+      for(const k of [-1,1]) {
+        ball(gold,k*.45,-.38,.08,.21,.105,.26)
+        for(let j=0;j<3;j++)rod(gold,[0,-.5-j*.115,.54],[k*.28,-.45-j*.115,.38],.025,.046)
+      }
+      rod(rose,[-.29,-.82,.36],[.36,-.36,.36],.067)
+    } else if(id==='rain') {
+      loft(gold,[[0,-.67,0,.6,.51],[0,-.36,0,.48,.44],[0,-.28,0,.32]],16)
+      for(const k of [-1,1])box(tide,k*.31,-1.19,.44,.19,.24,.13)
+      for(let i=0;i<4;i++)ball(night,0,-.69-i*.17,.46+i*.04,.052)
+    } else if(id==='petal') {
+      for(let i=0;i<10;i++) {
+        const a=i*tau/10,u=sin(a),v=cos(a)
+        loft(i%2 ? ivory : 0xffbdd4,[[u*.91,hem-.13,v*.82,0],[u*.72,hem+.15,v*.64,.27],[u*.34,-.8,v*.28,0]],8)
+      }
+    }
     if(berry||moon) for(let i=0;i<12;i++) {
       const a=i*tau/12, x=sin(a)*(width-.04), z=cos(a)*(width-.16)
       if(berry) ball(ivory,x,hem+.045,z,.117,.104,.104,6)
@@ -181,6 +215,60 @@ export function shapes(face) {
       // Folded facets around a raised spine; the town shader flaps bone 5.
       const p=(x,y,z=0)=>[side*x,y,z]
       const dawn=id==='dawn', root=p(.39,-.74,.03)
+      if(id==='fern'||id==='sakura') {
+        const blossom=id==='sakura'
+        for(let j=0;j<(blossom?5:3);j++) {
+          const a=.92-j*(blossom ? .39:.55),len=blossom?1.95:2.35-j*.28
+          const leafPoint=(t,w)=>p(.47+t*cos(a)-w*sin(a),-.74+t*sin(a)+w*cos(a),.28*sin(t*1.42)-j*.08)
+          const tip=leafPoint(len,0),mid=leafPoint(len*.56,0)
+          for(const sign of [-1,1]) {
+            const rim=leafPoint(len*.66,sign*(blossom ? .46:.32))
+            face(blossom ? 0xf590b0 : pine,root,mid,rim);face(blossom ? 0xffd4d9 : j%2?mint:lime,rim,mid,tip)
+            if(blossom)ball(0xffc5cd,...leafPoint(len-.29,sign*.15),.27,.3,.11,7)
+          }
+          rod(blossom?gold:light,root,mid,.045,.02);rod(light,mid,tip,.02,.006)
+        }
+        continue
+      }
+      if(id==='bat'||id==='kite') {
+        const bat=id==='bat',edge=bat?[[1.67,.73],[2.18,.93],[2.65,-.65],[2.05,-.48],[1.85,-1.07],[1.34,-.87],[1.1,-1.43]]:[[1.57,.9],[2.57,.4],[2.17,-.79],[1.05,-1.01]]
+        for(let j=0;j<edge.length-1;j++) {
+          const b=p(...edge[j],-.23),c=p(...edge[j+1],-.23)
+          face(bat?(j%2?0x55386d:0x825da2):[rose,ivory,blue][j],root,b,c)
+          rod(bat?ink:copper,b,c,.044,.02);rod(bat?plum:gold,root,b,.051,.028)
+        }
+        if(!bat) {
+          rod(rose,p(2.17,-.79,-.23),p(2.3,-1.51,0),.041,.017)
+          jewel(side*2.3,-1.51,0,.16)
+        }
+        continue
+      }
+      if(id==='crystal') {
+        for(let i=0;i<5;i++) {
+          const x=1.91+.55*sin(i*.8),y=1.02-i*.6
+          const a=p(x,y,-.29),b=p(x-.6,y-.37,.1),c=p(x-.67,y+.08,.13),d=p(x-.55,y-.08,.36)
+          face(0x6899e9,root,b,d);face(0x93edff,root,d,c);face(0xdcefff,c,a,d);face(mint,b,d,a)
+        }
+        continue
+      }
+      if(id==='koi') {
+        for(let i=0;i<7;i++) {
+          const a=p(1.23,-.24-i*.115,.12),b=p(2.39-i*.12,.72-i*.35,-.17),c=p(2.27-i*.12,.37-i*.35,-.17)
+          face(i%3 ? rose : ivory,root,a,b,c);rod(gold,a,b,.037,.01)
+        }
+        for(let j=0;j<3;j++)ball(ivory,...p(1.65+j*.15,-.33-j*.07,.18),.09)
+        continue
+      }
+      if(id==='brass') {
+        for(let j=0;j<4;j++) {
+          const end=p(2.54-j*.172,.37-j*.46,-.18)
+          rod(j%2?copper:blue,p(1.32,-.4-j*.16,0),end,.245,.113,5)
+          rod(gold,root,end,.089,.036)
+        }
+        for(let j=0;j<8;j++)box(gold,...p(1.58+.4*sin(j*PI/4),-.49+.4*cos(j*PI/4),.15),.19,.19,.16)
+        ball(copper,...p(1.58,-.49,.18),.39,.39,.15);ball(mint,...p(1.58,-.49,.33),.23,.23,.08)
+        continue
+      }
       const tips=dawn ? [[2.5,.92],[2.43,.4],[2.28,-.07],[2.11,-.51],[1.79,-.9]]
         : [[2.41,.79],[2.55,-.04],[2.03,-.45],[2.23,-1.19],[1.57,-1.57]]
       tips.forEach(([x,y],i)=>{
@@ -199,6 +287,51 @@ export function shapes(face) {
 
   function hat(rig,id='base',ribbon=true) {
     rig(0)
+    if(id==='skipper') {
+      pillar(night,0,.747,0,.86,.32,.9,24);ball(night,0,.86,.65,.78,.095,.57,16)
+      loft(ivory,[[0,.98,0,.91],[0,1.3,.1,1.02],[0,1.46,.18,.78],[0,1.5,.19,0]],24)
+      pillar(gold,0,.976,0,.925,.057);jewel(0,1.21,1.11,.242,blue);jewel(0,1.21,1.19,.142)
+      return
+    }
+    if(id==='bunny') {
+      ball(0xf29aaa,0,.91,0,.92,.6,.87,18);pillar(ivory,0,.781,0,.989,.19,.973,24)
+      for(const k of [-1,1]) {
+        ball(ivory,k*.43,1.66,0,.235,.542,.17);ball(0xf79099,k*.43,1.67,.112,.125,.382,.084)
+        ball(rose,k*.78,.96,.41,.17)
+      }
+      return
+    }
+    if(id==='straw') {
+      loft(0xf9be69,[[0,.77,0,1.44],[0,.88,0,1.4],[0,1.02,0,.79],[0,1.38,0,.71],[0,1.44,0,0]],30,.04)
+      pillar(rose,0,.993,0,.848,.158,.81,28)
+      for(let i=0;i<9;i++)ball(light,.5+.196*sin(i*tau/9),1.183+.19*cos(i*tau/9),.705,.105,.11,.063)
+      ball(timber,.5,1.18,.75,.14);return
+    }
+    if(id==='chef') {
+      pillar(ivory,0,.782,0,.881,.55,.845,24);pillar(rose,0,.82,0,.9,.11,.89,24)
+      for(let i=0;i<7;i++)ball(ivory,.62*sin(i*tau/7),1.395,.62*cos(i*tau/7),.45,.46,.47,12)
+      ball(ivory,0,1.56,0,.736,.45,.685,12);jewel(0,1,.895,.143);return
+    }
+    if(id==='silk') {
+      pillar(ink,0,.79,0,1.158,.135,1.22,24);pillar(plum,0,.9,0,.746,.932,.869,24)
+      pillar(gold,0,1.81,0,.885,.046,.89,24);pillar(rose,0,.92,0,.797,.25,.82,24)
+      for(let i=0;i<2;i++)rod(i?mint:ivory,[.46,1.09,.72],[1.09,1.89-i*.36,.54],.136,.01,7)
+      jewel(.46,1.06,.757,.231);return
+    }
+    if(id==='toadstool') {
+      pillar(ivory,0,.738,0,1.12,.16,1.2,24)
+      loft(rose,[[0,.858,0,1.214],[0,1.28,0,.966],[0,1.55,0,.663],[0,1.68,0,0]],24)
+      for(let i=0;i<11;i++) {
+        const r=i%2 ? .78:1.039
+        ball(ivory,sin(i*2.4)*r,i%2?1.44:1.107,cos(i*2.4)*r,.157,.154,.156)
+      }
+      return
+    }
+    if(id==='frost') {
+      loft(blue,[[0,.9,0,.88],[0,1.38,0,.763],[.198,1.72,0,.155]],18,.08)
+      for(let i=0;i<17;i++)ball(ivory,.907*sin(i*tau/17),.88,.885*cos(i*tau/17),.219,.172,.147,7)
+      ball(ivory,.225,1.79,0,.289);jewel(-.24,1.29,.818,.17,light);return
+    }
     if(id==='sprout') {
       pillar(pine,0,.773,0,.886,.152,.925,24)
       loft(leaf,[[0,.9,0,.93],[.086,1.08,0,1.025,.94],[.16,1.34,0,.697],[.17,1.41,0,0]],24)
@@ -313,7 +446,12 @@ export function model(name) {
     if (e) vertices.push(...a,...color,...d,...color,...e,...color)
   }
 
-  const {loft, ball, pillar, rod, box, jewel, courier, sails, tower} = shapes(face)
+  const models=shapes(face)
+  if(typeof name==='function') {
+    name(models)
+    return vertices
+  }
+  const {loft, ball, pillar, rod, box, jewel, courier, sails, tower} = models
   function rock() {
     // Hanging strata, turf and hanging greenery.
     pillar(0x536782,0,-2.95,0,.8,2.83,4.16,17)

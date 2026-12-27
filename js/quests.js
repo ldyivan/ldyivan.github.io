@@ -30,7 +30,7 @@
       </div>
     </div>
     <section><h3>每日任务 <span></span></h3><ul></ul><small></small></section>
-    <h3>阅读成就 <span></span><a class="quest-bag" href="${root}#bag">${icon('bag')}角色背包</a></h3>
+    <h3>旅行成就 <span></span><a class="quest-bag" href="${root}#bag">${icon('bag')}角色背包</a></h3>
     <ul class="quest-medals"></ul>
     <footer><button type="button"></button><small></small></footer>`
   book.querySelector('.quest-bag').onclick = () => book.close()
@@ -118,12 +118,33 @@
   // The journal and wardrobe use the same lifetime progress, not the spendable balance.
   function achievements(s = state()) {
     const stamps = reading.count(), finds = s.chests.length
+    const {purchases, gifts} = ledger(), rewards = Object.keys(gifts)
+    const gear = Object.keys(purchases).filter(id => !id.startsWith('nest:')).length
+    const furniture = Object.keys(purchases).length - gear
+    const friends = rewards.filter(k => k.startsWith('bond:') && k.endsWith(':2')).length
+    const close = rewards.filter(k => k.startsWith('bond:') && k.endsWith(':4')).length
+    const shared = rewards.filter(k => k.startsWith('together:')).length
+    const stars = read(prefix + 'town-stars', [])?.length || 0
+    const memories = reading.memories(), sent = memories.filter(e => e.kind === 'give')
+    const letters = memories.filter(e => e.kind === 'letter').length
+    const home = read(prefix + 'nest', {}), seeds = Array.isArray(home.planted) ? home.planted.filter(Number.isInteger) : []
+    const blooms = seeds.filter(n => stamps >= n + 2).length
     return [
       ['sprig', '初次靠岸', '印章', stamps, 1], ['journal', '书海漫游', '印章', stamps, 3],
       ['crown', '图书馆长', '印章', stamps, 10], ['sand', '拾星人', '宝箱', finds, 1],
-      ['bag', '寻宝大师', '宝箱', finds, 5], ['stamp', '常驻旅人', '全勤', s.days, 3]
-    ].map(([badge, title, type, value, goal]) => ({
-      badge, title, type, value, goal, unlocked: value >= goal, equipped: value >= goal && badge === s.title
+      ['bag', '寻宝大师', '宝箱', finds, 5], ['stamp', '常驻旅人', '全勤', s.days, 3],
+      ['pages', '拾页诗人', '印章', stamps, 6, 'journal'], ['shelf', '典藏学者', '印章', stamps, 24, 'journal'],
+      ['treasure', '宝藏猎手', '宝箱', finds, 12, 'sand'], ['week', '七日之约', '全勤', s.days, 7, 'stamp'],
+      ['star', '夜空向导', '星星', stars, 1, 'atlas'], ['beacon', '灯塔守望', '星星', stars, 5, 'crown'],
+      ['outfit', '初试新装', '新装', gear, 1, 'bag'], ['tailor', '衣橱达人', '新装', gear, 9, 'bag'],
+      ['maker', '木作学徒', '家具', furniture, 1, 'town'], ['builder', '筑梦匠人', '家具', furniture, 4, 'town'],
+      ['sow', '新芽园丁', '播种', seeds.length, 1, 'sprig'], ['bloom', '满园花开', '开花', blooms, 3, 'sprig'],
+      ['pals', '小镇熟客', '朋友', friends, 3, 'chat'], ['soul', '知音难觅', '知己', close, 1, 'chat'],
+      ['circle', '八方知己', '知己', close, 8, 'crown'], ['readers', '灯下共读', '共读', shared, 1, 'journal'],
+      ['give', '暖心手作', '送礼', sent.length, 1, 'bag'], ['exchange', '礼尚往来', '送礼', sent.length, 12, 'bag'],
+      ['post', '见字如面', '来信', letters, 1, 'stamp'], ['postbox', '满箱心意', '来信', letters, 8, 'stamp']
+    ].map(([badge, title, type, value, goal, icon = badge]) => ({
+      badge, icon, title, type, value, goal, unlocked: value >= goal, equipped: value >= goal && badge === s.title
     }))
   }
   const complete = s => s.visited && s.opened.length > 0 && s.read
@@ -183,8 +204,8 @@
     const totals = book.querySelectorAll('h3 span')
     totals[0].textContent = `${count} / 3`
     totals[1].textContent = `${medals.filter(m => m.unlocked).length} / ${medals.length}`
-    book.querySelector('.quest-medals').innerHTML = medals.map(({title, type, value, goal, badge, unlocked, equipped}) =>
-      `<li class="${unlocked ? 'unlocked' : ''}">${icon(badge)}<b>${title}</b><small>${equipped ? '佩戴中' : `${type} ${Math.min(value, goal)}/${goal}`}</small></li>`).join('')
+    book.querySelector('.quest-medals').innerHTML = medals.map(({title, type, value, goal, icon: token, unlocked, equipped}) =>
+      `<li class="${unlocked ? 'unlocked' : ''}">${icon(token)}<b>${title}</b><small>${equipped ? '佩戴中' : `${type} ${Math.min(value, goal)}/${goal}`}</small></li>`).join('')
   }
 
   // Lifetime finds and gifts fund the purse. Never deduct from achievement counts.
@@ -240,6 +261,7 @@
   }
   scheduleReset()
   reading.achievements = achievements
+  reading.refreshJournal = render
   reading.wearTitle = badge => record('title', badge)
   reading.mount = mount
   reading.foundChests = () => state().chests

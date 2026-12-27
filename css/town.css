@@ -375,3 +375,22 @@
   html:not([data-mood=memorial]) body:not(.still) .garden-bed>div { transition:height .38s ease-out; }
   .plan-piece svg { transition:transform .22s ease-out; }
 }
+
+.diary-key { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:12px; padding:11px; border:1px solid var(--gilt); border-radius:10px; background:var(--enamel); color:#fff4cf; font-weight:700; }
+.diary-key::before { content:'✦'; color:#ffd477; }
+.diary-tabs { display:grid; grid-template-columns:repeat(6,1fr); padding:3px; gap:2px; border-radius:12px; background:var(--tint); }
+.diary-tabs button { min-height:40px; border-radius:9px; font-size:13px; font-weight:700; }
+.diary-tabs [aria-pressed=true] { background:var(--enamel); color:#fff6d6; box-shadow:inset 0 0 0 1px var(--gilt); }
+.cabinet-list,.diary-pages { max-height:50dvh; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:3px 6px; }
+.diary-pages article { position:relative; padding:12px 6px 12px 22px; margin-left:6px; font:600 15px/1.7 var(--display); border-left:1px dashed var(--gilt); overflow-wrap:anywhere; }
+.diary-pages small { font:700 12px/2 system-ui; letter-spacing:.05em; }
+.diary-pages article::before { content:''; position:absolute; left:-5px; top:20px; width:9px; height:9px; background:#217677; border:2px solid #ffd077; transform:rotate(45deg); }
+.diary-pages .memory-letter {
+  padding:16px 18px; margin:10px 0; color:#65443a; border:1px solid #e4bd80; border-radius:5px 14px 5px 14px;
+  background:repeating-linear-gradient(transparent 0 29px,#d7af7938 29px 30px),linear-gradient(140deg,#fff9e7,#ffedc9);
+  box-shadow:0 3px #b98b58; font:18px/30px 'Kaiti SC',KaiTi,STKaiti,cursive;
+}
+.diary-pages .memory-letter::before { left:auto; right:18px; top:18px; transform:rotate(12deg); border-radius:50%; width:23px; height:23px; background:#c75144; border:4px double #ffdb87; box-shadow:0 1px #833938; }
+.memory-letter small,.memory-letter b { color:#953f35; display:block; }
+.memory-letter b { text-align:right; }
+.memory-letter strong { display:block; margin:5px 0; }

@@ -75,8 +75,8 @@ export function start(sky,fail) {
   const chat=localChat({...panel,people,
     go:site=>{sheet.close();navigate(site)},visit:p=>{sheet.close();visit(p)},
     recommend:person=>library({source:'daily',name:`${person.name}的今日荐读`,person})})
-  const home=createHome({...panel,player,chat,library,arrange:(pieces,gifts,finishes)=>{
-    scene.arrange(pieces,gifts,finishes)
+  const home=createHome({...panel,player,chat,library,arrange:(pieces,gifts,finishes,vase)=>{
+    scene.arrange(pieces,gifts,finishes,vase)
     if(sheet.open) {chart();paintTown()}
   }})
   const house=sites.find(site=>site.key==='nest')

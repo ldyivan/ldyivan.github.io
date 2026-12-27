@@ -1,13 +1,31 @@
 import { wardrobe } from './town-art.js'
+import { exchanges } from './town-keepsakes.js'
+
+// The original hand-painted tokens stay in gear.svg. New pieces use the model atlas.
+export const tokens=[
+  ...Object.entries(wardrobe).flatMap(([slot,items])=>items.slice(3).map(([id])=>`${slot}-${id}`)),
+  ...Object.keys(exchanges).slice(4),...Object.values(exchanges).flat().map(([id])=>id)
+]
+export const columns=7
 
 export const labels={hat:'帽子',wings:'翅膀',coat:'服装'}
 
 export function itemIcon(id,sprite='gear') {
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
-  const use=document.createElementNS(svg.namespaceURI,'use')
-  use.setAttribute('href',`${document.body.dataset.root}sky/${sprite}.svg#${id}`)
+  const token=sprite==='gear' ? tokens.indexOf(id) : -1
+  if(token>=0) {
+    const image=document.createElementNS(svg.namespaceURI,'image')
+    svg.setAttribute('viewBox',`${token%columns} ${Math.floor(token/columns)} 1 1`)
+    svg.setAttribute('overflow','hidden')
+    image.setAttribute('href',`${document.body.dataset.root}sky/tokens.webp`)
+    image.setAttribute('width',columns);image.setAttribute('height',Math.ceil(tokens.length/columns))
+    svg.append(image)
+  } else {
+    const use=document.createElementNS(svg.namespaceURI,'use')
+    use.setAttribute('href',`${document.body.dataset.root}sky/${sprite}.svg#${id}`)
+    svg.append(use)
+  }
   svg.setAttribute('aria-hidden','true')
-  svg.append(use)
   return svg
 }
 
@@ -60,6 +78,8 @@ export function createShop({body,show,element,button,preview,character}) {
         cards.append(card)
       }
       refresh()
+      const current=cards.querySelector('[aria-pressed=true]')
+      cards.scrollTop=current.offsetTop-cards.offsetTop-8
     }
     function refresh(message) {
       const wallet=window.sproutWallet,coins=wallet?.balance()??0

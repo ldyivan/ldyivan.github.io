@@ -1,3 +1,5 @@
+import { exchanges, keepsake } from './town-keepsakes.js'
+
 // A room is a walkable cutaway. Furniture footprints also drive collision, routes and the inset map.
 export const halfWidth=6, halfDepth=5.4
 export const exit={x:0,z:5,name:'门口',topic:'回到街道',action:'exit'}
@@ -45,7 +47,7 @@ const ink=0x3c2b41,wood=0x75404a,oak=0xb96949,honey=0xdf9454,gold=0xffc765,ivory
 const glass=0x8ce1e9,mint=0x73ead0,green=0x2d8a75,blue=0x3a5897,berry=0xd24b67
 const dyes=[berry,blue,green,0xff9262,0x8b63ae,0x4caec4,0xf5cb76]
 
-export function roomArt(key,{models,face,place,disc,range,paint}) {
+export function roomArt(key,{models,face,place,disc,range,paint,flowers}) {
   const {box,ball,pillar,rod,loft,jewel}=models
   const {accent,wall,furniture}=rooms[key]
   const shop=key==='tailor',home=key==='cottage'
@@ -329,30 +331,23 @@ export function roomArt(key,{models,face,place,disc,range,paint}) {
       part.volumes={...volumes,perBook:volumes.count/75}
     }
     if(item.type==='cabinet') {
-      part.gifts={
-        fox:range(()=>{
-          pillar(berry,-.81,2.23,0,.38,.18);pillar(gold,-.81,2.41,0,.34,.13,.17)
-          pillar(wood,-.81,2.54,0,.13,.31);ball(honey,-.81,2.94,0,.237);jewel(-.81,2.94,.24,.1,gold)
-        }),
-        rabbit:range(()=>{
-          box(ink,.81,2.72,0,.92,.96,.17);box(glass,.81,2.72,.1,.76,.58,.05)
-          for(let j=0;j<5;j++) {
-            for(const y of [2.33,3.11])box(ivory,.49+j*.16,y,.11,.093,.08,.028)
-            ball(0xff95af,.81+.146*sin(j*1.26),2.72+.146*cos(j*1.26),.16,.1)
-          }
-          ball(gold,.81,2.72,.21,.088)
-        }),
-        cat:range(()=>{
-          box(blue,-.81,1.12,0,.53,1.04,.12)
-          for(const k of sides)box(gold,-.81+k*.21,1.12,.076,.023,1.04,.03)
-          ball(gold,-.81,1.37,.19,.153);pillar(gold,-.81,1.01,.19,.233,.32,.121);ball(ivory,-.81,.98,.19,.085)
-        }),
-        bear:range(()=>{
-          ball(honey,.81,1.05,0,.454,.454,.11,18);ball(blue,.81,1.05,.056,.379,.379,.092,18)
-          ball(gold,.81,1.54,0,.102);jewel(.81,1.05,.16,.32,ivory)
-          face(berry,[.69,1.04,.19],[.97,1.38,.19],[.93,1.06,.19])
-        })
+      place()
+      part.gifts={}
+      for(const [species,pair] of Object.entries(exchanges)) {
+        for(const id of [species,...pair.map(([key])=>key)])part.gifts[id]=range(()=>keepsake(id,models))
       }
+      // A cut stem stays on the cabinet, leaving its plant in the garden.
+      place(item.x,3.69,item.z)
+      part.vases=flowers.map(({color})=>range(()=>{
+        loft(glass,[[0,0,0,.23],[0,.29,0,.315],[0,.59,0,.134]],13)
+        pillar(gold,0,.58,0,.156,.082)
+        for(const k of [-1,0,1]) {
+          const x=k*.38,y=1.23-k*k*.21
+          rod(green,[0,.58,0],[x,y,0],.031)
+          for(let i=0;i<6;i++)ball(i%2?color:ivory,x+.16*sin(i*PI/3),y+.16*cos(i*PI/3),0,.112)
+          ball(gold,x,y,.09,.118)
+        }
+      }))
     }
     return part
   })

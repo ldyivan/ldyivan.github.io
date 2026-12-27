@@ -224,7 +224,11 @@ export function shelf({sky,sheet,body,cards,archive,element,button,discovery,bac
         '今天的信封里夹了这篇文章，读完记得盖章。',
         '我把今天最想留在相册里的这一页，分享给你。',
         '这是我今天从书架上挑出来的，要一起读吗？',
-        '出发前，先陪我读完地图背面这篇故事吧。'
+        '出发前，先陪我读完地图背面这篇故事吧。',
+        '花开以前，我喜欢在苗圃边读这一篇。',
+        '等面包出炉的这会儿，来读个热乎的故事。',
+        '开船前还有点时间，这一页送给你。',
+        '夜空不只有星星，还有没读完的故事。'
       ][person?.index]]
     }
     const [title,text]=introductions[source],hint=element('small')

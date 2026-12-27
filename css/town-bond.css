@@ -59,3 +59,21 @@
   #town-sheet:has(.bond-panel,.bond-list,.chat-roster) { max-height:94dvh; }
   .bond-panel ~ .play-key { margin-top:8px; }
 }
+
+/* The handcraft tray stays beside the conversation, not in a second shop. */
+.gift-exchange { margin-top:10px; background:var(--paper); border:1px solid var(--gilt); border-radius:12px; font-size:14px; }
+.gift-exchange summary { display:flex; align-items:center; min-height:44px; font-weight:750; color:var(--accent); padding:5px 12px; cursor:pointer; }
+.gift-exchange summary::-webkit-details-marker { display:none; }
+.gift-exchange summary::before { content:''; width:24px; height:24px; margin-right:8px; background:url('../sky/star.svg') center/contain no-repeat; }
+.gift-exchange summary::after { content:'＋'; margin-left:auto; }
+.gift-exchange[open] summary::after { content:'−'; }
+.gift-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 8px; gap:6px; }
+.gift-options button { min-height:44px; border-radius:10px; color:#fff9db; font-size:13px; font-weight:700; background:var(--enamel); box-shadow:0 2px #b67a4b; }
+.gift-options button:enabled:hover { outline:2px solid var(--gilt); }
+.gift-options button:disabled { color:var(--muted); background:var(--tint); box-shadow:none; cursor:default; }
+.gift-exchange small,.bond-card>small { display:block; padding:10px; line-height:1.6; }
+.chat-roster button { line-height:1.45; }
+@media(min-width:720px) {
+  #town-sheet:has(.chat-roster) { width:min(680px,92vw); }
+  .chat-roster { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}

@@ -8,7 +8,7 @@ export function createHome({show,element,body,button,player,chat,arrange,library
   const key=`sprout:${document.body.dataset.root}:nest`
   const room={...rooms.nest},wallet=window.sproutWallet
   let placed=new Set(),poses={},finishes=[0,0,0],planted=[],unsaved=false
-  let movable=[]
+  let movable=[],vase=-1
   function restore() {
     if(unsaved)return
     try {
@@ -19,18 +19,21 @@ export function createHome({show,element,body,button,player,chat,arrange,library
       poses={...saved.poses}
       finishes=[0,1,2].map(i=>[1,2].includes(saved.finishes?.[i]) ? saved.finishes[i] : 0)
       planted=Array.isArray(saved.planted) ? saved.planted : []
+      vase=Number.isInteger(saved.vase) ? saved.vase : -1
     } catch (_) { /* Keep the in-memory room when storage is unavailable. */ }
   }
   function apply() {
     const owned=furnishings.filter(item=>placed.has(item.type)&&wallet.owns(`nest:${item.type}`))
     movable=owned.map(item=>positioned(item,poses[item.type]))
     room.furniture=rooms.nest.furniture.concat(movable)
-    const gifts=chat.souvenirs().filter(g=>g.inscription&&placed.has(g.species)).map(g=>g.species)
-    arrange(room.furniture,gifts,finishes)
+    const earned=chat.souvenirs().filter(g=>g.inscription).map(g=>g.id)
+    const gifts=[...placed].filter(id=>earned.includes(id)).slice(0,4)
+    grow()
+    arrange(room.furniture,gifts,finishes,growth[vase]===3 ? vase : -1)
   }
   function save() {
     try {
-      localStorage.setItem(key,JSON.stringify({placed:[...placed],poses,finishes,planted}))
+      localStorage.setItem(key,JSON.stringify({placed:[...placed],poses,finishes,planted,vase}))
       unsaved=false
     } catch (_) {unsaved=true}
     if(player.room==='nest')apply()
@@ -48,7 +51,7 @@ export function createHome({show,element,body,button,player,chat,arrange,library
     for(const label of ['家具','自由摆放','装潢']) {
       const choice=button(label,()=>{if(label!==tab)open(false,label)})
       choice.setAttribute('aria-pressed',String(label===tab))
-      if(label==='自由摆放')edit=choice
+      if(label==='自由摆放') {edit=choice;edit.disabled=!movable.length}
       tabs.append(choice)
     }
     body.append(tabs)
@@ -65,11 +68,15 @@ export function createHome({show,element,body,button,player,chat,arrange,library
     const count=element('strong'),balance=element('span'),note=element('p')
     note.setAttribute('role','status')
     status.append(count,balance);body.append(status,list,note)
-    const items=display ? chat.souvenirs() : furnishings
+    const items=display ? chat.souvenirs().sort((a,b)=>Number(!!b.inscription)-Number(!!a.inscription)) : furnishings
+    if(display) {
+      list.classList.add('cabinet-list')
+      body.insertBefore(note,list)
+    }
     const rows=[]
     for(const item of items) {
-      const {species,from,inscription,goal,n,type,area,price}=item
-      const id=species||type, name=display ? inscription ? item.gift : '神秘礼物' : item.name
+      const {from,inscription,goal,n,type,area,price}=item
+      const id=item.id||type, name=display ? inscription ? item.gift : '神秘礼物' : item.name
       const row=element('div'),label=element('div'),control=button('',()=>{
         const purchase=`nest:${id}`
         const owned=display ? !!inscription : wallet.owns(purchase)
@@ -88,14 +95,14 @@ export function createHome({show,element,body,button,player,chat,arrange,library
         note.textContent=`${name}已${remove ? '收起' : display ? '放进展示柜' : '摆好'}。${unsaved ? '布置暂时无法保存。' : ''}`
       })
       control.dataset.piece=id
-      const detail=element('small',display ? `${from} · ${inscription ? `「${inscription}」` : `好感度 ${n}/${goal}`}` : area)
+      const detail=element('small',display ? `${from} · ${inscription ? `「${inscription}」` : `${item.task} ${n}/${goal}`}` : area)
       label.append(element('strong',name),detail)
       row.append(itemIcon(id,display ? 'gear' : 'furniture'),label,control)
       list.append(row);rows.push({id,control,name,price,inscription,detail,item})
     }
     function render() {
       const coins=wallet.balance()
-      balance.textContent=`${coins} 星砂`
+      balance.textContent=display ? `已收藏 ${items.filter(i=>i.inscription).length} / ${items.length}` : `${coins} 星砂`
       let total=0
       for(const {id,control,name,price,inscription,detail,item} of rows) {
         const owned=display ? !!inscription : wallet.owns(`nest:${id}`)
@@ -110,12 +117,51 @@ export function createHome({show,element,body,button,player,chat,arrange,library
         control.setAttribute('aria-label',`${name} · ${control.textContent}`)
         control.classList.toggle('placed',active)
       }
-      count.textContent=`已摆放 ${total} / ${items.length}`
+      count.textContent=`已摆放 ${total} / ${display ? 4 : items.length}`
+      if(display&&total>=4)for(const {id,control,inscription} of rows)if(inscription&&!placed.has(id)) {
+        control.disabled=true;control.textContent='柜已满';control.setAttribute('aria-label','展示柜已满，请先收起一件')
+      }
       if(edit)edit.disabled=!total
     }
     render()
-    note.textContent=display ? '和伙伴成为知己，收到的纪念品就可以摆在这里。' : '开文章宝箱可获得星砂。摆好家具后就能自由摆放，收起后可免费摆回。'
+    note.textContent=display ? '送礼或成为知己可收到纪念品。柜满时请先收起一件。' : '开文章宝箱可获得星砂。摆好家具后就能自由摆放，收起后可免费摆回。'
     if(display)body.append(button('查看友人册',()=>chat.album(),'sheet-back'))
+    else body.append(button('翻开小屋纪念册',diary,'diary-key'))
+  }
+
+  function diary() {
+    show('小屋纪念册','journal')
+    const records=window.sproutReading.memories(),list=element('div',null,'diary-pages')
+    const labels={read:'阅读',give:'送礼',bloom:'花期',visit:'来访',letter:'来信'}
+    const tabs=element('div',null,'diary-tabs')
+    const pages=[]
+    for(const record of records) {
+      pages.push(record)
+      // Only the second new stamp after planting opens a flower, even outside town.
+      if(record.kind==='read')flowers.forEach(({name},i)=>{
+        if(planted[i]>0&&planted[i]+2===record.number)pages.push({kind:'bloom',date:record.date,text:`${name}第一次开花了。`})
+      })
+    }
+    pages.reverse()
+    function select(kind) {
+      for(const node of tabs.children)node.setAttribute('aria-pressed',String(node.dataset.page===kind))
+      list.replaceChildren();list.scrollTop=0
+      for(const entry of pages) {
+        if(kind&&kind!==entry.kind)continue
+        const row=element('article',null,'memory-'+entry.kind)
+        row.append(element('small',`${entry.date}　${labels[entry.kind]}`))
+        if(entry.kind==='letter')row.append(element('strong',`小芽，见字如面：`))
+        row.append(element('div',entry.text))
+        if(entry.from)row.append(element('b',`—— ${entry.from}`))
+        list.append(row)
+      }
+      if(!list.children.length)list.append(element('p',kind==='letter' ? '知己第一次来家里做客后，会留下亲笔信。' : '下一次阅读、开花或拜访，会在这里留下日期。'))
+    }
+    for(const [kind,title] of Object.entries({'':'全部',...labels})) {
+      const key=button(title,()=>select(kind));key.dataset.page=kind;tabs.append(key)
+    }
+    body.append(tabs,list,button('回到木匠桌',()=>open(false),'sheet-back'))
+    select('')
   }
 
   // A stamp is unique per article. Store the count at sowing, not another reading log.
@@ -140,8 +186,13 @@ export function createHome({show,element,body,button,player,chat,arrange,library
       plot.style.setProperty('--petal',`#${color.toString(16)}`)
       plot.append(element('i'));bed.append(plot)
       const plant=button('播种',()=>{
-        planted[i]=window.sproutReading.count()
-        note.textContent=save() ? `${name}发芽了！再读两篇不同的新文章就能开花。` : '已播种，暂时无法保存。'
+        if(growth[i]===3) {
+          vase=vase===i ? -1 : i
+          note.textContent=save() ? vase===i ? `${name}已插进小屋展示柜顶的花瓶，花园里仍然有花。` : '已收起花瓶。' : '暂时无法保存花瓶。'
+        } else {
+          planted[i]=window.sproutReading.count()
+          note.textContent=save() ? `${name}发芽了！再读两篇不同的新文章就能开花。` : '已播种，暂时无法保存。'
+        }
         render()
       })
       label.append(element('strong',name),detail)
@@ -155,8 +206,8 @@ export function createHome({show,element,body,button,player,chat,arrange,library
         const stage=growth[i]
         plot.dataset.stage=stage
         detail.textContent=stage ? ['','新芽 · 再读 2 篇','花苞 · 再读 1 篇','花朵已绽放'][stage] : stamps>i ? '已获得花种' : `第 ${i+1} 枚印章解锁`
-        plant.disabled=!!stage||stamps<=i
-        plant.textContent=stage ? ['','已发芽','已结苞','已盛开'][stage] : stamps>i ? '播种' : '未解锁'
+        plant.disabled=stage===1||stage===2||stamps<=i
+        plant.textContent=stage ? ['','已发芽','已结苞',vase===i ? '收起花瓶' : '插花入瓶'][stage] : stamps>i ? '播种' : '未解锁'
         plant.setAttribute('aria-label',`${name} · ${plant.textContent}`)
       })
     }

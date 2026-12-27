@@ -6,9 +6,9 @@ const {sin, cos, PI, hypot} = Math
 const tau = 2*PI, step = PI/4
 export const edge = 14.85
 export const wardrobe = {
-  hat:[['base','风铃尖帽',0],['sprout','新芽贝雷帽',1],['crown','蔷薇王冠',3]],
-  wings:[['base','白羽',0],['dawn','朝霞羽翼',2],['lagoon','琉璃蝶翼',5]],
-  coat:[['base','邮差制服',0],['berry','莓果短裙',2],['moon','月光礼服',4]]
+  hat:[['base','风铃尖帽',0],['sprout','新芽贝雷帽',1],['crown','蔷薇王冠',3],['skipper','白帆船长帽',2],['bunny','长耳软帽',3],['straw','向日葵草帽',2],['chef','云朵厨师帽',1],['silk','夜幕礼帽',4],['toadstool','蘑菇伞帽',2],['frost','绒球雪帽',3]],
+  wings:[['base','白羽',0],['dawn','朝霞羽翼',2],['lagoon','琉璃蝶翼',5],['fern','薄荷叶翼',1],['bat','夜行蝠翼',3],['kite','纸鸢风翼',2],['crystal','霜晶羽翼',4],['koi','锦鲤流鳍',3],['brass','发条飞翼',4],['sakura','樱瓣蝶翼',3]],
+  coat:[['base','邮差制服',0],['berry','莓果短裙',2],['moon','月光礼服',4],['mariner','海盐水手服',2],['apron','花房围裙',1],['mantle','枫林斗篷',3],['fleece','初雪绒袄',3],['parade','鼓手礼服',4],['rain','柠檬雨衣',2],['petal','铃兰花裙',4]]
 }
 export const sites = [
   ['archives','风铃图书馆','文章与归档',0x3372a8], ['categories','翡翠城堡','分类',0x209f94],
@@ -524,7 +524,7 @@ export function townArt() {
   })))
   place()
   for(const key of Object.keys(rooms)) {
-    interiors[key]=roomArt(key,{models,face,place,disc,range,paint:id=>{material=id}})
+    interiors[key]=roomArt(key,{models,face,place,disc,range,flowers,paint:id=>{material=id}})
   }
   let first=count
   const rig=id=>{material=16+id}
@@ -543,7 +543,9 @@ export function townArt() {
   const companions={}
   for(const [species,fur,coat,trim] of [
     ['fox',0xed8944,red,chalk],['rabbit',white,blue,pink],
-    ['cat',slate,teal,chalk],['bear',oak,0x7254a9,gold]
+    ['cat',slate,teal,chalk],['bear',oak,0x7254a9,gold],
+    ['deer',0xce8053,leaf,0xffcea1],['panda',chalk,0xe4693e,white],
+    ['pup',0xffc470,blue,white],['owl',0x8469a0,0x333770,gold]
   ]) {
     first=count
     for(const k of [-1,1]) {
@@ -572,10 +574,23 @@ export function townArt() {
     ball(chalk,0,-.067,.587,.478,.252,.172,12)
     ball(ink,0,.016,.746,.099,.062,.067)
     for(const k of [-1,1]) {
-      ball(ink,k*.324,.247,.651,.095,.139,.056)
-      ball(white,k*.324-.021,.294,.705,.031)
+      if(species==='panda')ball(ink,k*.354,.253,.606,.233,.233,.12)
+      if(species==='owl') {
+        ball(gold,k*.343,.243,.632,.305,.299,.11)
+        ball(chalk,k*.343,.243,.661,.26,.26,.106)
+      }
+      const z=species==='owl' ? .777 : species==='panda' ? .742 : .651
+      ball(ink,k*.324,.247,z,.095,.139,.056)
+      ball(white,k*.324-.021,.294,z+.054,.031)
       ball(pink,k*.53,.081,.551,.107,.054,.04)
     }
+    if(species==='owl')jewel(0,.047,.79,.184,gold)
+    if(species==='panda') {
+      pillar(chalk,0,.79,0,.47,.24,.42)
+      for(let i=0;i<5;i++)ball(chalk,.31*sin(i*tau/5),1.18,.31*cos(i*tau/5),.28)
+      box(chalk,0,-.947,.49,.716,.757,.164)
+    }
+    if(species==='pup') {pillar(blue,0,.829,0,.578,.28,.66);pillar(chalk,0,.79,0,.674,.12);jewel(0,.976,.655,.142)}
     box(wood,0,-.904,-.49,.669,.579,.32)
     box(trim,0,-.763,-.666,.695,.245,.079)
     jewel(0,-.886,-.727,.102)

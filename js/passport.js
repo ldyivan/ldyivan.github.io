@@ -6,6 +6,24 @@
   const links = document.querySelectorAll('.entry .post-link, .archive-post-item .post-title, .post-info .post-title a')
   let stamps = new Set()
   let offline = false
+  const diaryKey = `sprout:${document.body.dataset.root}:diary`
+  let localEntries = [], temporary = false
+  function memories() {
+    if (!temporary) {
+      try {
+        const entries = JSON.parse(localStorage.getItem(diaryKey) || '[]')
+        if (Array.isArray(entries)) localEntries = entries.filter(e => e && typeof e.text === 'string' && typeof e.date === 'string')
+      } catch (_) { temporary = true }
+    }
+    return localEntries
+  }
+  function remember(kind, text, details = {}) {
+    const entries = memories()
+    entries.push({kind, text, date: new Date(Date.now() + 8*3600000).toISOString().slice(0,10), ...details})
+    try { localStorage.setItem(diaryKey, JSON.stringify(entries)); temporary = false }
+    catch (_) { temporary = true }
+    return !temporary
+  }
 
   function restore() {
     if (offline) return
@@ -47,6 +65,8 @@
     const fresh = earned && !stamps.has(path)
     if (fresh) {
       stamps.add(path)
+      const title = finish.closest('.book-page,article')?.querySelector('h1')?.textContent.trim() || document.title
+      remember('read', title, {number: stamps.size})
       try { localStorage.setItem(key, JSON.stringify([...stamps])) } catch (_) { offline = true }
       render()
     }
@@ -56,5 +76,5 @@
     const level = finish.querySelector('[data-level]')
     if (level) level.textContent = `Lv.${Math.floor(stamps.size / 3) + 1}`
   }
-  window.sproutReading = { stamp, fillPassport, hasStamp: path => stamps.has(path), count: () => stamps.size }
+  window.sproutReading = { stamp, fillPassport, memories, remember, hasStamp: path => stamps.has(path), count: () => stamps.size }
 })()

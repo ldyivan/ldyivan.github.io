@@ -81,17 +81,24 @@
     },{root:document,rootMargin:'-90px 0px 0px'}).observe(cover)
   }
   // Mouse movement changes two depth planes. No continuous frame loop on the blog.
+  const courier=cover.querySelector('.messenger')
   let driftFrame
   cover.addEventListener('pointermove',event=>{
-    if(!motion.matches || event.pointerType!=='mouse' || driftFrame || document.body.classList.contains('still'))return
+    if(!motion.matches || event.pointerType!=='mouse' || driftFrame || document.body.classList.contains('still') || document.documentElement.matches('.quiet-scenery,[data-mood=memorial]'))return
     driftFrame=requestAnimationFrame(()=>{
       driftFrame=0
+      const box=courier.getBoundingClientRect()
+      const dx=event.clientX-box.left-box.width*.5,dy=event.clientY-box.top-box.height*.43
+      const reach=Math.max(100,Math.hypot(dx,dy))
+      courier.style.setProperty('--look-x',`${dx*3.5/reach}px`)
+      courier.style.setProperty('--look-y',`${dy*2.5/reach}px`)
       cover.style.setProperty('--wind-x',`${(event.clientX/innerWidth-.5)*23}px`)
       cover.style.setProperty('--wind-y',`${(event.clientY/innerHeight-.5)*14}px`)
     })
   })
   cover.addEventListener('pointerleave',()=>{
     cancelAnimationFrame(driftFrame);driftFrame=0
+    courier.style.removeProperty('--look-x');courier.style.removeProperty('--look-y')
     cover.style.removeProperty('--wind-x');cover.style.removeProperty('--wind-y')
   })
   explore.hidden = map.hidden = cover.querySelector('.nest-key').hidden = false

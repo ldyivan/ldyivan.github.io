@@ -28,3 +28,17 @@
   .shop-model { height:184px; }
   .shop-balance { padding:1px 6px; top:4px; left:4px; font-size:11px; }
 }
+
+/* Keep the mirror and checkout visible as the catalogue grows. */
+.shop-cards { padding:8px 4px 6px; max-height:clamp(138px,36dvh,354px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.shop-cards strong,.shop-cards small { display:block; line-height:1.45; font-size:13px; }
+.shop-cards small { font-size:12px; }
+.shop-cards button { padding:7px 0; }
+.shop-cards button:focus-visible { outline-offset:0; }
+@media(min-width:760px) {
+  #town-sheet:has(.shop-fitting) { width:min(790px,92vw); }
+  .shop-fitting { grid-template-columns:32% minmax(0,1fr); gap:10px 18px; }
+  .shop-mirror { grid-row:span 4; }
+  .shop-mirror .shop-model { height:clamp(205px,43dvh,350px); }
+  .shop-cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
