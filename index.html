@@ -284,31 +284,590 @@
         <span class="waterfall"></span><span class="hearth-light"></span>
         <span class="orchard-petals"><b></b><b></b><b></b><b></b><b></b></span>
       </div>
-      <button class="messenger" aria-label="让小芽推荐一篇文章" title="让小芽推荐一篇文章" hidden>
-<svg class="little-sprout" viewbox="0 0 300 300" aria-hidden="true">
+      <button class="messenger" aria-label="让小芽推荐一篇文章" title="让小芽推荐一篇文章" hidden><svg class="little-sprout" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 300 300" aria-hidden="true" fill="none" stroke="#513449" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
   <defs>
-    <image id="spr-outfits" width="2100" height="2100" href="/sky/outfits.webp">
-    <clippath id="spr-half"><rect width="150" height="300"/></clippath>
-  </image></defs>
-  <g class="spr-flight">
-    <g class="flutter"><g id="spr-feathers" clip-path="url(#spr-half)"><svg data-layer="wings" width="300" height="300" overflow="hidden" viewbox="900 600 300 300"><use href="#spr-outfits"/></svg></g></g>
-    <g transform="translate(300) scale(-1 1)"><g class="flutter"><use href="#spr-feathers"/></g></g>
-    <g class="tress"><svg width="300" height="300" overflow="hidden" viewbox="1500 0 300 300"><use href="#spr-outfits"/></svg></g>
-    <g class="spr-boot"><svg width="300" height="300" overflow="hidden" viewbox="900 0 300 300"><use href="#spr-outfits"/></svg></g><g class="spr-boot other"><svg width="300" height="300" overflow="hidden" viewbox="1200 0 300 300"><use href="#spr-outfits"/></svg></g>
-    <g transform="translate(300) scale(-1 1)"><g class="spr-letter">
-      <use href="#spr-sleeve"/>
-      <g transform="translate(197 187) rotate(-12)" stroke="#6a3a3b" stroke-width="2">
-        <rect x="-24" y="-13" width="48" height="32" rx="4" fill="#ffefbd"/>
-        <path d="M-23-11 0 6 23-11" fill="#fffef5"/><circle cy="5" r="5" fill="#e5574a"/>
-      </g>
-    </g></g>
-    <svg data-layer="coat" width="300" height="300" overflow="hidden" viewbox="1800 900 300 300"><use href="#spr-outfits"/></svg>
-    <g class="spr-head">
-      <svg width="300" height="300" overflow="hidden" viewbox="0 0 300 300"><use href="#spr-outfits"/></svg>
-      <g class="spr-eyes"><svg width="300" height="300" overflow="hidden" viewbox="300 0 300 300"><use href="#spr-outfits"/></svg><g class="pupil"><svg width="300" height="300" overflow="hidden" viewbox="600 0 300 300"><use href="#spr-outfits"/></svg></g></g>
-      <svg data-layer="hat" width="300" height="300" overflow="hidden" viewbox="0 300 300 300"><use href="#spr-outfits"/></svg>
+    <lineargradient id="spr-gold" x2=".25" y2="1">
+      <stop stop-color="#fffee1"/><stop offset=".38" stop-color="#ffe57b"/><stop offset=".75" stop-color="#ffb542"/><stop offset="1" stop-color="#e77a35"/>
+    </lineargradient>
+    <lineargradient id="spr-jade" x2=".72" y2="1">
+      <stop stop-color="#87f7d0"/><stop offset=".36" stop-color="#25cabb"/><stop offset=".78" stop-color="#078486"/><stop offset="1" stop-color="#135571"/>
+    </lineargradient>
+    <lineargradient id="spr-ink" x2=".3" y2="1"><stop stop-color="#446888"/><stop offset="1" stop-color="#252144"/></lineargradient>
+    <lineargradient id="spr-white" x2=".22" y2="1"><stop stop-color="#fff"/><stop offset=".56" stop-color="#fff9e6"/><stop offset="1" stop-color="#bacbe9"/></lineargradient>
+    <lineargradient id="spr-rose" x2=".15" y2="1"><stop stop-color="#ffad7d"/><stop offset=".42" stop-color="#f56964"/><stop offset="1" stop-color="#b12c57"/></lineargradient>
+    <radialgradient id="spr-skin" cx=".47" cy=".58" r=".57">
+      <stop stop-color="#fff5df"/><stop offset=".72" stop-color="#ffe2c7"/><stop offset="1" stop-color="#f6a187"/>
+    </radialgradient>
+    <radialgradient id="spr-blush"><stop stop-color="#fb7e79" stop-opacity=".84"/><stop offset="1" stop-color="#fd827e" stop-opacity="0"/></radialgradient>
+    <lineargradient id="spr-blonde" x2=".16" y2="1">
+      <stop stop-color="#f3b174"/><stop offset=".24" stop-color="#fff0b6"/><stop offset=".44" stop-color="#fffbe0"/><stop offset=".72" stop-color="#ffdf98"/><stop offset="1" stop-color="#f39a69"/>
+    </lineargradient>
+    <lineargradient id="spr-eye-color" x2="0" y2="1">
+      <stop stop-color="#271a41"/><stop offset=".42" stop-color="#1f405c"/><stop offset=".7" stop-color="#138d9b"/><stop offset="1" stop-color="#76ffd1"/>
+    </lineargradient>
+    <path id="spr-glint" d="M0-9Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-9Z" fill="#fffce0" stroke="none"/>
+    <path id="spr-star" d="M0-12 4-5 11-3 6 3 7 11 0 7-7 11-6 3-11-3-4-5Z" fill="url(#spr-gold)" stroke="#99512d" stroke-width="1.7"/>
+    <g id="spr-jewel">
+      <path d="M0-13 10 0 0 13-10 0Z" fill="url(#spr-gold)" stroke="#7e462c" stroke-width="1.7"/>
+      <path d="M0-8 6 0 0 8-6 0Z" fill="#077885" stroke="none"/><path d="M0-8 6 0 0 3-6 0Z" fill="#6cffe1" stroke="none"/>
+      <circle cx="-1.5" cy="-2" r="1.8" fill="white" stroke="none"/>
     </g>
-    <g class="spr-wave"><g id="spr-sleeve"><svg data-layer="sleeve" width="300" height="300" overflow="hidden" viewbox="600 1500 300 300"><use href="#spr-outfits"/></svg></g></g>
+    <g id="spr-curl" stroke="#81454b">
+      <path d="M107 120C88 101 68 110 65 135S80 182 49 191Q55 199 68 196C63 204 57 205 52 205 76 224 109 193 99 163Q95 142 108 144Z" fill="url(#spr-blonde)"/>
+      <path d="M95 118C66 119 75 148 79 162S81 187 69 195Q97 186 90 154C95 174 99 194 69 207 86 206 106 189 97 159Q94 143 103 141Z" fill="#dc7563" opacity=".52" stroke="none"/>
+      <path d="M68 130Q67 142 73 158C82 186 68 193 58 192M61 206Q86 207 89 178" stroke="#fff9d4" stroke-width="3"/>
+      <path d="M71 116Q88 114 97 131L110 125Q97 103 83 106Z" fill="url(#spr-jade)"/>
+    </g>
+    <g id="spr-ear">
+      <path d="M104 134Q90 125 91 138T106 151" fill="#ffa985"/>
+      <path d="M96 137Q102 138 100 145" stroke="#cb6861"/>
+      <use href="#spr-jewel" transform="translate(98 155) scale(.57)"/>
+    </g>
+    <g id="spr-boot" fill="url(#spr-ink)">
+      <path d="M126 203H146L141 244 126 241Z"/>
+      <path d="M125 228Q134 233 144 231L142 251C139 262 114 259 114 251Q113 244 123 242Z" fill="#663849"/>
+      <path d="M125 232 139 235 135 245Q123 242 117 251 116 247 124 243Z" fill="#bc6044" stroke="none"/>
+      <path d="M124 228Q132 232 144 230L144 236Q132 238 123 234Z" fill="url(#spr-gold)" stroke-width="1.6"/>
+      <path d="M115 252Q125 257 141 251" stroke="#ffae60" stroke-width="1.9"/>
+      <path d="M119 248 122 247" stroke="#ffe99c"/>
+    </g>
+    <g id="spr-lid">
+      <path d="M113 133C113 115 140 115 140 133Q139 148 125 147 112 147 113 133Z" fill="#fff9ed" stroke="none"/>
+      <path d="M114 143Q120 148 128 147" stroke="#b65f61" stroke-width="1.4"/>
+    </g>
+    <g id="spr-iris" stroke="none">
+      <ellipse cx="127" cy="133" rx="10.6" ry="13.3" fill="url(#spr-eye-color)" stroke="#34203e" stroke-width="1.7"/>
+      <ellipse cx="127" cy="131.5" rx="5.9" ry="9.1" fill="#191c37"/>
+      <path d="M119 136Q126 144 135 136 128 151 119 136" fill="#8bffdc"/>
+      <circle cx="123.3" cy="127" r="4.1" fill="white"/><circle cx="132.4" cy="132" r="1.8" fill="#c4fbff"/>
+      <use href="#spr-glint" transform="translate(130 140) scale(.48)"/>
+    </g>
+    <path id="spr-lash" fill="#42203a" stroke="none" d="M112 137C113 116 130 108 141 128Q132 116 120 125 115 130 112 137M117 126Q109 125 109 118 113 122 121 121M121 123Q114 119 115 115L125 120Z"/>
+    <g id="spr-lock" stroke="#92514c">
+      <path d="M101 103C87 127 109 148 100 169Q111 166 114 153L116 160C121 141 105 133 113 102" fill="url(#spr-blonde)"/>
+      <path d="M102 121Q102 132 108 139" stroke="#fffbe1" stroke-width="3.5"/>
+      <use href="#spr-star" transform="translate(104 126) rotate(-17) scale(.61)"/>
+    </g>
+    <g id="spr-envelope" stroke-width="2.1">
+      <rect width="52" height="37" x="-26" y="-18" rx="4" fill="url(#spr-gold)"/>
+      <rect width="49" height="33" x="-24.5" y="-17" rx="3" fill="#fff1ca" stroke="none"/>
+      <path d="M-23 15-5-1M23 15 5-1" stroke="#e5a466"/>
+      <path d="M-25-15-4 3Q0 6 4 3L25-15" fill="#fffef1" stroke="#be744f"/>
+      <circle cy="2" r="7.4" fill="url(#spr-rose)" stroke="#a14042"/><use href="#spr-star" transform="translate(0 2) scale(.43)"/>
+    </g>
+    
+<g id="spr-hat-base" transform="translate(0 -8) rotate(-3 150 88)">
+  <path d="M53 99Q47 80 115 79L198 78Q250 83 246 94C244 114 72 122 53 99Z" fill="url(#spr-ink)"/>
+  <path d="M83 90Q107 49 88 42L60 45Q79 20 116 18 171 12 215 91Z" fill="url(#spr-jade)"/>
+  <path d="M62 44Q99 16 124 34L103 34Q120 46 112 66L92 81Q109 32 62 44Z" fill="#097584" stroke="none"/>
+  <path d="M92 26Q126 12 156 38L137 34Q145 38 152 45 118 30 92 26Z" fill="#a9ffe2" stroke="none"/>
+  <path d="M93 63Q137 77 197 62L212 86Q151 99 84 85Z" fill="url(#spr-ink)"/>
+  <path d="M94 63Q137 77 197 62" stroke="#ffe48b" stroke-width="4.2"/>
+  <path d="M53 96Q52 87 95 83 184 76 236 86L244 92Q183 85 117 97C91 102 63 110 53 96Z" fill="url(#spr-jade)"/>
+  <path d="M54 97C69 118 157 84 244 92" stroke="url(#spr-gold)" stroke-width="5.5"/>
+  <path d="M61 94Q86 86 101 87M114 86 119 85" stroke="#b8ffe3" stroke-width="3.8"/>
+  <path d="M65 45 63 57" stroke="#824239"/><use href="#spr-star" transform="translate(62 61) rotate(19) scale(.78)"/>
+  <use href="#spr-glint" transform="translate(132 48)"/><use href="#spr-glint" transform="translate(145 54) scale(.5)"/>
+  <path d="M187 79Q179 43 218 27L215 42 227 39Q220 62 193 74Z" fill="url(#spr-white)"/>
+  <path d="M190 75Q195 60 213 43M195 64 207 60" stroke="#e89b48"/>
+  <path d="M189 76Q211 55 230 63 218 78 189 76Z" fill="#80e8ce"/>
+  <use href="#spr-jewel" transform="translate(188 78) rotate(10) scale(1.38)"/><use href="#spr-glint" transform="translate(180 70) scale(.8)"/>
+</g>
+<g id="spr-flower" stroke="#b16240" stroke-width="1.4">
+  <path d="M-5-7C-6-18 6-18 5-7 16-14 20 0 9 1 18 11 4 17 0 8-5 18-16 11-9 2-21 0-15-13-5-7Z" fill="#fffce1"/>
+  <circle r="5" fill="url(#spr-gold)"/>
+</g>
+<g id="spr-hat-sprout" transform="rotate(6 150 84)">
+  <path d="M151 64Q155 41 146 32" stroke="#396649" stroke-width="5"/>
+  <path d="M151 43Q122 49 112 18C133 18 151 25 151 43Z" fill="#a8df61"/>
+  <path d="M151 43Q157 20 189 25 173 48 151 43Z" fill="#54cf93"/>
+  <path d="M124 26 150 44 175 30" stroke="#43835b"/>
+  <path d="M92 101Q77 94 80 79C84 48 133 42 166 46Q234 55 209 99L195 103Q146 89 92 101Z" fill="url(#spr-jade)"/>
+  <path d="M96 72Q122 40 173 57L151 63 161 68Q121 59 96 72" stroke="none" fill="#aff675"/>
+  <path d="M89 95Q149 78 209 94L207 104Q157 95 92 106Z" fill="#197454"/>
+  <use href="#spr-flower" transform="translate(109 86) rotate(-15) scale(1.2)"/>
+</g>
+<g id="spr-hat-crown">
+  <path d="M100 96C69 36 226 30 203 96Z" fill="#b1336e"/>
+  <path d="M89 96 75 47Q111 88 116 36L132 66 150 21 170 66 186 34Q190 88 225 47L210 96Q148 88 89 96Z" fill="url(#spr-gold)"/>
+  <path d="M90 89Q149 77 210 89L212 104Q146 94 88 104Z" fill="url(#spr-gold)"/>
+  <path d="M99 95Q154 85 202 95" stroke="#b73760" stroke-width="4"/>
+  <circle cx="76" cy="47" r="6" fill="url(#spr-gold)"/><circle cx="116" cy="36" r="6" fill="url(#spr-gold)"/><circle cx="150" cy="21" r="6" fill="url(#spr-gold)"/><circle cx="186" cy="34" r="6" fill="url(#spr-gold)"/><circle cx="224" cy="47" r="6" fill="url(#spr-gold)"/>
+  <use href="#spr-jewel" transform="translate(150 80) scale(1.65)"/><use href="#spr-glint" transform="translate(110 88)"/>
+</g>
+<g id="spr-hat-skipper" transform="rotate(-5 150 94)">
+  <path d="M97 89C89 75 65 70 75 54Q94 38 130 34C160 30 220 35 225 58Q229 72 200 90Z" fill="url(#spr-white)"/>
+  <path d="M90 58Q140 32 195 46" stroke="white" stroke-width="7"/>
+  <path d="M90 79Q150 62 208 78L205 99Q152 88 94 100Z" fill="url(#spr-ink)"/>
+  <path d="M93 81Q150 65 205 80" stroke="url(#spr-gold)" stroke-width="5"/>
+  <path d="M94 97Q144 80 203 95 186 117 117 107Z" fill="#213052"/><use href="#spr-jewel" transform="translate(151 76) scale(1.4)"/>
+</g>
+<g id="spr-hat-bunny" transform="rotate(5 150 94)">
+  <path d="M114 63C81 4 127-15 138 58L165 59C169-19 218 2 188 67Z" fill="url(#spr-white)"/>
+  <path d="M124 50Q103 5 126 45M177 48Q189 1 182 47" stroke="#ff939e" stroke-width="9"/>
+  <path d="M88 98Q84 44 149 44 213 44 212 99Z" fill="url(#spr-rose)"/>
+  <path d="M84 96Q79 80 108 82 128 74 148 79 179 71 186 82 224 76 215 101Q157 93 89 106Z" fill="url(#spr-white)"/>
+  <circle cx="94" cy="83" r="11" fill="#ef5172"/><circle cx="204" cy="83" r="11" fill="#ef5172"/>
+</g>
+<g id="spr-hat-straw" transform="rotate(-5 150 91)">
+  <ellipse cx="150" cy="95" rx="109" ry="19" fill="#db8b43"/>
+  <path d="M44 96Q55 85 90 80C92 15 203 15 210 80Q248 83 257 95C178 88 105 105 44 96Z" fill="url(#spr-gold)"/>
+  <path d="M106 57Q139 29 184 49M54 93Q78 90 97 86" stroke="#fff3b7" stroke-width="4" stroke-dasharray="9 5"/>
+  <path d="M90 68Q148 60 207 65L211 82Q140 77 87 88Z" fill="url(#spr-rose)"/>
+  <use href="#spr-flower" transform="translate(193 68) scale(1.45)"/>
+</g>
+<g id="spr-hat-chef">
+  <path d="M93 100 89 75C51 55 81 16 110 33Q124 12 144 25C162 3 193 20 195 32 236 24 239 68 211 76L206 100Z" fill="url(#spr-white)"/>
+  <path d="M98 64Q72 56 94 41M118 40Q128 27 139 33" stroke="white" stroke-width="6"/>
+  <path d="M110 57 121 77M150 53V77M189 52 180 77" stroke="#c4c7dc" stroke-width="4"/>
+  <path d="M89 81Q150 66 211 81L208 101Q150 91 92 101Z" fill="#fff5e1"/>
+  <path d="M94 92Q150 81 205 92" stroke="#e94a51" stroke-width="8"/><use href="#spr-star" transform="translate(151 87)"/>
+</g>
+<g id="spr-hat-silk" transform="rotate(8 150 90)">
+  <path d="M102 87 94 26Q144 9 204 23L198 89Z" fill="url(#spr-ink)"/>
+  <path d="M112 29 115 68 131 65 128 25" fill="#876191" opacity=".65" stroke="none"/>
+  <path d="M94 27Q148 11 205 24" stroke="url(#spr-gold)" stroke-width="6"/>
+  <path d="M99 63Q150 52 202 62L200 86H101Z" fill="url(#spr-rose)"/>
+  <path d="M66 92Q139 67 234 88 226 109 150 98 77 113 66 92Z" fill="url(#spr-ink)"/>
+  <path d="M181 77Q186 38 220 22 215 60 181 77Z" fill="#8cead9"/><path d="M186 73Q206 46 233 49 216 76 186 73Z" fill="#fff6cb"/>
+  <use href="#spr-jewel" transform="translate(181 78) scale(1.4)"/>
+</g>
+<g id="spr-hat-toadstool" transform="rotate(-6 150 84)">
+  <ellipse cx="150" cy="91" rx="86" ry="15" fill="#ffdbad"/>
+  <path d="M62 91C54 70 98 27 141 27 182 24 229 53 237 81Q241 92 226 93 139 82 74 97Z" fill="url(#spr-rose)"/>
+  <path d="M79 77Q88 55 108 58C125 66 103 82 79 77M129 42Q150 26 167 44 158 62 129 42M178 78Q182 49 212 70 212 84 178 78" fill="#fff3cc" stroke="none"/>
+  <use href="#spr-glint" transform="translate(116 49)"/>
+</g>
+<g id="spr-hat-frost">
+  <path d="M85 97Q91 29 166 32 211 38 215 97Z" fill="url(#spr-ink)"/>
+  <path d="M107 79Q110 51 142 37M140 75Q142 54 154 40M177 77 170 43" stroke="#6096c1" stroke-width="5"/>
+  <path d="M83 98Q72 79 97 77 103 68 122 73 134 61 147 70 163 63 175 72 191 67 200 76C228 68 226 110 204 103Q192 107 182 100 166 103 151 98 134 104 118 100 107 106 96 103Z" fill="url(#spr-white)"/>
+  <circle cx="166" cy="28" r="20" fill="url(#spr-white)"/><use href="#spr-star" transform="translate(130 65)"/>
+</g>
+
+<g id="spr-wings-base" stroke="#596384">
+  <path d="M123 186C79 169 46 161 13 119Q6 144 25 162L16 160Q17 178 43 186L35 187Q48 205 75 198C84 210 104 197 123 193Z" fill="url(#spr-white)"/>
+  <path d="M15 143Q24 164 55 171L36 172Q47 184 69 184L54 188Q63 194 86 190L79 195Q101 195 115 190C93 215 83 200 74 196Q48 200 39 188L52 186Q27 183 18 163L32 167Z" stroke="none" fill="#97cdec"/>
+  <path d="M23 143Q33 162 61 169M27 169Q39 180 54 181" stroke="#fff" stroke-width="4"/>
+  <path d="M25 145Q33 156 46 162" stroke="#ffbf47"/><use href="#spr-glint" transform="translate(40 161) scale(.73)"/>
+</g>
+<g id="spr-wings-dawn" transform="translate(22 34) scale(.81)" stroke="#9d4754">
+  
+    <g transform="rotate(0 112 184)">
+      <path d="M113 185Q35 203 13 105 62 124 113 185Z" fill="url(#spr-rose)"/>
+      <path d="M15 109Q42 121 64 144L45 140 58 155Q30 150 15 109Z" fill="url(#spr-gold)" stroke="none"/>
+      <path d="M20 117Q38 158 93 181" stroke="#fff2ac"/>
+    </g>
+  
+    <g transform="rotate(-13 112 184)">
+      <path d="M113 185Q35 203 13 105 62 124 113 185Z" fill="url(#spr-rose)"/>
+      <path d="M15 109Q42 121 64 144L45 140 58 155Q30 150 15 109Z" fill="url(#spr-gold)" stroke="none"/>
+      <path d="M20 117Q38 158 93 181" stroke="#fff2ac"/>
+    </g>
+  
+    <g transform="rotate(-26 112 184)">
+      <path d="M113 185Q35 203 13 105 62 124 113 185Z" fill="url(#spr-rose)"/>
+      <path d="M15 109Q42 121 64 144L45 140 58 155Q30 150 15 109Z" fill="url(#spr-gold)" stroke="none"/>
+      <path d="M20 117Q38 158 93 181" stroke="#fff2ac"/>
+    </g>
+  
+    <g transform="rotate(-39 112 184)">
+      <path d="M113 185Q35 203 13 105 62 124 113 185Z" fill="url(#spr-rose)"/>
+      <path d="M15 109Q42 121 64 144L45 140 58 155Q30 150 15 109Z" fill="url(#spr-gold)" stroke="none"/>
+      <path d="M20 117Q38 158 93 181" stroke="#fff2ac"/>
+    </g>
+  
+    <g transform="rotate(-52 112 184)">
+      <path d="M113 185Q35 203 13 105 62 124 113 185Z" fill="url(#spr-rose)"/>
+      <path d="M15 109Q42 121 64 144L45 140 58 155Q30 150 15 109Z" fill="url(#spr-gold)" stroke="none"/>
+      <path d="M20 117Q38 158 93 181" stroke="#fff2ac"/>
+    </g>
+  
+</g>
+<g id="spr-wings-lagoon" stroke="#424481">
+  <path d="M110 184C76 184 9 165 11 116Q13 95 43 110L100 164Z" fill="url(#spr-jade)"/>
+  <path d="M110 176C56 152 3 199 40 211L49 211Q41 232 62 231 85 226 110 176Z" fill="#8391fa"/>
+  <path d="M23 117Q18 146 77 165 49 128 23 117ZM35 199Q37 177 84 177L58 203Z" fill="#a0fbe4"/>
+  <use href="#spr-glint" transform="translate(35 138)"/><circle cx="64" cy="212" r="5" fill="#9cfce7"/>
+</g>
+<g id="spr-wings-fern" transform="translate(16 29) scale(.85)" stroke="#216360">
+  
+    <g transform="rotate(0 105 183)">
+      <path d="M105 184Q20 178 27 98C69 108 89 132 105 184Z" fill="#69dbb6"/>
+      <path d="M31 106Q50 152 97 180L82 159Q53 139 31 106Z" fill="#e9ffb4" stroke="none"/>
+    </g>
+  
+    <g transform="rotate(-29 105 183)">
+      <path d="M105 184Q20 178 27 98C69 108 89 132 105 184Z" fill="#b2ec88"/>
+      <path d="M31 106Q50 152 97 180L82 159Q53 139 31 106Z" fill="#e9ffb4" stroke="none"/>
+    </g>
+  
+    <g transform="rotate(-58 105 183)">
+      <path d="M105 184Q20 178 27 98C69 108 89 132 105 184Z" fill="#56d09b"/>
+      <path d="M31 106Q50 152 97 180L82 159Q53 139 31 106Z" fill="#e9ffb4" stroke="none"/>
+    </g>
+  
+</g>
+<g id="spr-wings-bat">
+  <path d="M106 181Q83 116 34 103L40 119Q13 134 7 185 35 167 48 202 72 180 93 212Z" fill="#603d86"/>
+  <path d="M12 177Q29 133 47 129 44 157 48 193 32 167 12 177ZM57 187Q49 154 55 130 85 139 94 201 73 177 57 187" fill="#c380ce" stroke="none"/>
+  <use href="#spr-star" transform="translate(47 124) scale(.64)"/>
+</g>
+<g id="spr-wings-kite">
+  <path d="M108 184 55 99 9 126 30 196Z" fill="#5ca8de"/>
+  <path d="M108 184 9 126 55 99Z" fill="url(#spr-rose)"/>
+  <path d="M9 126 55 99 31 196Z" fill="#fff2c6"/><path d="M11 127 104 184M31 196Q15 207 25 223" stroke="#cf7334"/>
+  <use href="#spr-star" transform="translate(25 222) scale(.77)"/>
+</g>
+<g id="spr-wings-crystal" transform="translate(16 26) scale(.86)" stroke="#4561a2" stroke-width="1.8">
+  
+    <g transform="rotate(0 100 179)">
+      <path d="M100 179 35 149 20 104 64 124Z" fill="#80a7fd"/>
+      <path d="M20 104 47 136 100 179 64 124Z" fill="#d6ffff"/>
+      <path d="M20 104 35 149 47 136Z" fill="#70e8f4"/>
+    </g>
+  
+    <g transform="rotate(-17 100 179)">
+      <path d="M100 179 35 149 20 104 64 124Z" fill="#80a7fd"/>
+      <path d="M20 104 47 136 100 179 64 124Z" fill="#d6ffff"/>
+      <path d="M20 104 35 149 47 136Z" fill="#70e8f4"/>
+    </g>
+  
+    <g transform="rotate(-34 100 179)">
+      <path d="M100 179 35 149 20 104 64 124Z" fill="#80a7fd"/>
+      <path d="M20 104 47 136 100 179 64 124Z" fill="#d6ffff"/>
+      <path d="M20 104 35 149 47 136Z" fill="#70e8f4"/>
+    </g>
+  
+    <g transform="rotate(-51 100 179)">
+      <path d="M100 179 35 149 20 104 64 124Z" fill="#80a7fd"/>
+      <path d="M20 104 47 136 100 179 64 124Z" fill="#d6ffff"/>
+      <path d="M20 104 35 149 47 136Z" fill="#70e8f4"/>
+    </g>
+  
+    <g transform="rotate(-68 100 179)">
+      <path d="M100 179 35 149 20 104 64 124Z" fill="#80a7fd"/>
+      <path d="M20 104 47 136 100 179 64 124Z" fill="#d6ffff"/>
+      <path d="M20 104 35 149 47 136Z" fill="#70e8f4"/>
+    </g>
+  
+  <use href="#spr-glint" transform="translate(25 151)"/>
+</g>
+<g id="spr-wings-koi" stroke="#973f45">
+  <path d="M111 188Q74 128 16 113C51 153 2 170 22 195Q33 180 46 186L33 219Q70 201 111 188Z" fill="url(#spr-rose)"/>
+  <path d="M28 125Q46 140 30 166 58 149 72 165 70 143 28 125ZM40 213Q50 203 49 179 60 190 96 186Z" fill="#fff5d8" stroke="none"/>
+  <path d="M88 174Q53 163 25 182M84 160Q68 141 50 137" stroke="#ffcc6d"/>
+</g>
+<g id="spr-wings-brass" transform="translate(17 31) scale(.82)" stroke="#613a45">
+  
+    <g transform="rotate(0 92 174)"><path d="M89 183 19 149 11 123 92 152Z" fill="url(#spr-gold)"/><path d="M19 132 21 142 78 167 78 157Z" fill="url(#spr-ink)"/></g>
+  
+    <g transform="rotate(-16 92 174)"><path d="M89 183 19 149 11 123 92 152Z" fill="url(#spr-gold)"/><path d="M19 132 21 142 78 167 78 157Z" fill="url(#spr-ink)"/></g>
+  
+    <g transform="rotate(-32 92 174)"><path d="M89 183 19 149 11 123 92 152Z" fill="url(#spr-gold)"/><path d="M19 132 21 142 78 167 78 157Z" fill="url(#spr-ink)"/></g>
+  
+    <g transform="rotate(-48 92 174)"><path d="M89 183 19 149 11 123 92 152Z" fill="url(#spr-gold)"/><path d="M19 132 21 142 78 167 78 157Z" fill="url(#spr-ink)"/></g>
+  
+  <circle cx="60" cy="172" r="20" fill="url(#spr-gold)"/><circle cx="60" cy="172" r="12" fill="url(#spr-jade)"/>
+  <use href="#spr-glint" transform="translate(56 167) scale(.83)"/>
+</g>
+<g id="spr-wings-sakura" transform="translate(13 23) scale(.87)" stroke="#a34965" stroke-width="1.9">
+  
+    <g transform="rotate(0 101 181)">
+      <path d="M102 182C66 174 5 131 29 113L41 119 37 105Q65 87 102 182Z" fill="#ffc3cf"/>
+      <path d="M94 174Q63 154 43 124" stroke="#fff2d8" stroke-width="3"/>
+    </g>
+  
+    <g transform="rotate(-20 101 181)">
+      <path d="M102 182C66 174 5 131 29 113L41 119 37 105Q65 87 102 182Z" fill="#ff99be"/>
+      <path d="M94 174Q63 154 43 124" stroke="#fff2d8" stroke-width="3"/>
+    </g>
+  
+    <g transform="rotate(-40 101 181)">
+      <path d="M102 182C66 174 5 131 29 113L41 119 37 105Q65 87 102 182Z" fill="#ffc3cf"/>
+      <path d="M94 174Q63 154 43 124" stroke="#fff2d8" stroke-width="3"/>
+    </g>
+  
+    <g transform="rotate(-60 101 181)">
+      <path d="M102 182C66 174 5 131 29 113L41 119 37 105Q65 87 102 182Z" fill="#ff99be"/>
+      <path d="M94 174Q63 154 43 124" stroke="#fff2d8" stroke-width="3"/>
+    </g>
+  
+    <g transform="rotate(-80 101 181)">
+      <path d="M102 182C66 174 5 131 29 113L41 119 37 105Q65 87 102 182Z" fill="#ffc3cf"/>
+      <path d="M94 174Q63 154 43 124" stroke="#fff2d8" stroke-width="3"/>
+    </g>
+  
+</g>
+
+
+<g id="spr-sleeve-base">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="url(#spr-white)"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#203a61"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-base">
+  
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="url(#spr-jade)"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#203a61"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+    <path d="M148 175 131 190 128 184 119 184 137 172Z" fill="url(#spr-rose)" stroke-width="1.8"/>
+    <use href="#spr-glint" transform="translate(128 205) scale(.7)"/><use href="#spr-glint" transform="translate(137 200) scale(.4)"/>
+  
+</g>
+
+<g id="spr-sleeve-berry">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="#e64068"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#fff4cf"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-berry">
+  
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="#e64068"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#fff4cf"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+    <use href="#spr-flower" transform="translate(118 208.2) scale(.43)"/><use href="#spr-flower" transform="translate(133 211.8) scale(.43)"/><use href="#spr-flower" transform="translate(148 213) scale(.43)"/><use href="#spr-flower" transform="translate(163 211.8) scale(.43)"/><use href="#spr-flower" transform="translate(178 208.2) scale(.43)"/>
+  
+</g>
+
+<g id="spr-sleeve-moon">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="#6d54c6"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#92f4fa"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-moon">
+  
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="#6d54c6"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#92f4fa"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+    <use href="#spr-jewel" transform="translate(118 208.2) scale(.43)"/><use href="#spr-jewel" transform="translate(133 211.8) scale(.43)"/><use href="#spr-jewel" transform="translate(148 213) scale(.43)"/><use href="#spr-jewel" transform="translate(163 211.8) scale(.43)"/><use href="#spr-jewel" transform="translate(178 208.2) scale(.43)"/>
+  
+</g>
+
+<g id="spr-sleeve-mariner">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="#3567aa"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#fff5dc"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-mariner">
+  
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="#3567aa"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#fff5dc"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+    <path d="M115 207Q150 218 186 207" stroke="#fff9eb" stroke-width="4"/><path d="M150 173 139 195 150 191 162 195Z" fill="#f7494f"/>
+  
+</g>
+
+<g id="spr-sleeve-apron">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="url(#spr-white)"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#a9df6b"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-apron">
+  
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="#24895f"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#a9df6b"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+    <path d="M133 181H163L176 216Q150 225 119 214Z" fill="#fff6e1"/><path d="M135 197H159V207Q147 215 135 207Z" fill="#d17b4b"/><use href="#spr-star" transform="translate(147 202) scale(.46)"/>
+  
+</g>
+
+<g id="spr-sleeve-mantle">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="#ac3341"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#ff7560"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-mantle">
+  <path d="M129 161 88 217Q103 210 107 231L151 215 195 230 213 211 173 161Z" fill="url(#spr-rose)"/>
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="#ac3341"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#ff7560"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+</g>
+
+<g id="spr-sleeve-fleece">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="#7dbbf2"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#fff5df"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-fleece">
+  
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="#7dbbf2"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#fff5df"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+    <path d="M108 212Q150 227 191 213M119 174Q150 185 179 174" stroke="#fff5de" stroke-dasharray="1 9" stroke-width="13"/>
+  
+</g>
+
+<g id="spr-sleeve-parade">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="#2c456e"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#f05157"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-parade">
+  
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="#2c456e"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#f05157"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+    <path d="M134 178Q149 188 165 178M130 196Q149 206 168 196M124 203Q149 214 172 203" stroke="#ffda77" stroke-width="4"/>
+  
+</g>
+
+<g id="spr-sleeve-rain">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="#ffbe39"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#117f88"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-rain">
+  
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="#ffbe39"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#117f88"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+    <path d="M121 195H137V209H121ZM157 195H173V209H157Z" fill="#157687"/><path d="M148 198V216" stroke="#402e56" stroke-width="4" stroke-dasharray="1 6"/>
+  
+</g>
+
+<g id="spr-sleeve-petal">
+  <path d="M163 168Q169 157 182 164L201 166 201 186Q174 192 164 183C160 180 160 173 163 168Z" fill="#f485ab"/>
+  <path d="M166 181Q176 185 193 178L196 185Q172 191 166 181Z" fill="#672552" opacity=".23" stroke="none"/>
+  <path d="M169 169Q173 165 179 167" stroke="#fff9da" stroke-width="3" opacity=".62"/>
+  <path d="M191 165Q197 170 193 186L203 188Q210 178 202 164Z" fill="#5dbe86"/>
+  <path d="M201 166Q205 174 202 185" stroke="#ffce69" stroke-width="3.3"/>
+</g>
+<g id="spr-coat-petal">
+  
+  <path d="M113 204 105 216Q108 224 120 222 128 231 140 225 151 234 161 225 175 230 181 222 196 225 196 214L177 196Z" fill="url(#spr-white)"/>
+  <path d="M121 160Q151 153 179 160L171 185Q182 202 198 212 155 233 102 212 121 195 128 185Z" fill="#f485ab"/>
+  <path d="M109 212 128 187 123 210 140 191 137 217 163 215 154 192 186 214Q152 227 109 212" opacity=".25" fill="#361d50" stroke="none"/>
+  <path d="M107 212Q150 228 194 212" stroke="url(#spr-gold)" stroke-width="4"/>
+  <path d="M112 174 123 158H177L189 174Q172 186 150 175 131 186 112 174Z" fill="#5dbe86"/>
+  <path d="M118 172Q135 181 151 170 164 181 182 172" stroke="#ffdd71" stroke-width="2.5"/>
+  <path d="M127 184Q150 189 173 184L175 191Q149 196 125 191Z" fill="#753e40" stroke-width="1.5"/>
+  <rect x="145" y="186" width="12" height="8" rx="2" fill="url(#spr-gold)" stroke-width="1.4"/>
+  
+    <path d="M128 190Q148 198 170 190L194 218Q181 227 170 218 161 233 148 220 134 233 121 219 109 226 101 218Z" fill="#ffc7d4"/>
+    <path d="M136 194 122 219Q142 236 149 218V195M158 195 169 219Q183 227 191 218L168 195" fill="#fff1de" stroke="#db6c89"/>
+  
+</g>
+
+
+  </defs>
+  <g class="spr-flight">
+    <g class="flutter"><use id="spr-feathers" data-layer="wings" href="#spr-wings-base"/></g>
+    <g transform="translate(300 0) scale(-1 1)"><g class="flutter"><use href="#spr-feathers"/></g></g>
+    <g class="tress"><use href="#spr-curl"/></g><g transform="translate(300 0) scale(-1 1)"><g class="tress other"><use href="#spr-curl"/></g></g>
+    <g class="spr-boot"><use href="#spr-boot"/></g><g class="spr-boot other"><use href="#spr-boot" transform="translate(300 0) scale(-1 1)"/></g>
+    <g class="spr-letter"><use href="#spr-sleeve" transform="translate(300 0) scale(-1 1)"/></g>
+    <use data-layer="coat" href="#spr-coat-base"/>
+    <path d="M124 164Q140 185 180 198" stroke="#6e3841" stroke-width="7"/><path d="M124 163Q140 184 180 197" stroke="#d78249" stroke-width="3"/>
+    <g transform="translate(184 202) rotate(15)">
+      <rect x="-16" y="-12" width="32" height="25" rx="6" fill="#a54c3b"/>
+      <path d="M-15-9Q-15-13-11-13H11Q17-13 16-7L15-1Q0 6-16-1Z" fill="#ef9251"/>
+      <use href="#spr-star" transform="scale(.53)"/>
+    </g>
+    <g class="spr-head">
+      <path d="M108 157Q85 147 91 113C97 54 202 54 209 111Q216 143 194 160L181 155 119 157Z" fill="#d57452"/>
+      <use href="#spr-ear"/><use href="#spr-ear" transform="translate(300) scale(-1 1)"/>
+      <path d="M99 127C99 88 123 81 150 81S201 89 201 127Q201 164 151 167 99 164 99 127Z" fill="url(#spr-skin)" stroke="#893e45"/>
+      <g stroke="none">
+        <ellipse cx="116" cy="147" rx="15" ry="8.3" fill="url(#spr-blush)"/><ellipse cx="184" cy="147" rx="15" ry="8.3" fill="url(#spr-blush)"/>
+        <path d="M112 147h4m68 0h4" stroke="#fff3ce" stroke-width="2.8"/>
+        <path d="M118 115Q126 109 133 114M167 114Q174 109 182 115" stroke="#ad5b4b" stroke-width="2.6"/>
+      </g>
+      <g class="spr-eyes">
+        <use href="#spr-lid"/><use href="#spr-lid" transform="translate(300) scale(-1 1)"/>
+        <g class="pupil"><use href="#spr-iris"/><use href="#spr-iris" x="46"/></g>
+        <use href="#spr-lash"/><use href="#spr-lash" transform="translate(300) scale(-1 1)"/>
+      </g>
+      <path d="M143 150Q150 154 157 150C156 161 144 161 143 150Z" fill="#9e414f" stroke="#7e3544" stroke-width="1.9"/>
+      <path d="M146 156Q150 153 154 156 151 161 146 156Z" fill="#ff9693" stroke="none"/>
+      <use href="#spr-lock"/><use href="#spr-lock" transform="translate(300) scale(-1 1)"/>
+      <path d="M99 120C94 77 118 67 152 68Q206 68 203 121Q193 117 187 107L187 114Q175 111 168 103L169 114Q157 113 151 104Q148 116 135 119L139 108Q130 116 119 118L123 106Q114 119 99 120Z" fill="#f18b6d" opacity=".44" stroke="none"/>
+      <path d="M96 117C91 75 119 61 152 62Q207 63 204 118Q190 113 185 102L186 111Q173 108 166 97L169 112Q154 108 151 99Q146 112 132 116L138 102Q132 111 117 115L122 101Q112 115 96 117Z" fill="url(#spr-blonde)" stroke="#ab5945" stroke-width="1.9"/>
+      <path d="M109 104Q117 97 120 90M131 99 136 92M162 95Q164 102 165 102M184 94Q190 104 195 105" stroke="#fffbe3" stroke-width="4"/>
+      <use data-layer="hat" href="#spr-hat-base"/>
+    </g>
+    <use href="#spr-jewel" transform="translate(150 175) scale(.78)"/>
+    <g class="spr-letter">
+      <use href="#spr-envelope" transform="translate(88 178) rotate(-14)"/>
+      <path d="M104 190C98 184 99 178 103 178Q106 178 110 183C118 183 119 194 109 195Q103 196 104 190Z" fill="url(#spr-skin)"/>
+    </g>
+    <g class="spr-wave">
+      <path d="M200 174Q192 163 199 162L206 167 207 155C208 151 214 151 214 156L214 160 218 154Q224 152 223 159L221 163Q230 158 228 166 224 181 211 184L204 183Z" fill="url(#spr-skin)"/>
+      <path d="M204 169Q211 170 211 176" stroke="#df8168" stroke-width="1.5"/>
+      <use id="spr-sleeve" data-layer="sleeve" href="#spr-sleeve-base"/>
+    </g>
   </g>
 </svg>
 </button>

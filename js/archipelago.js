@@ -127,7 +127,7 @@ export function shapes(face) {
       jewel(side*.721,-.128,.554,.166,gold); jewel(side*.721,-.13,.604,.094,tide)
     }
     if (part) {
-      rig(11) // Back-only details stay behind the coat on the layered title screen.
+      rig(11)
       // From the chase camera the back of the hat, mail bag and silk tails tell the story.
       for (let i=-3;i<=3;i++) {
         const x=i*.182, z=-.83+x*x*.62
@@ -435,14 +435,13 @@ export function shapes(face) {
   return {loft, ball, pillar, rod, box, jewel, courier, hat, wings, coat, sails, tower}
 }
 
-export function model(name, bones) {
+export function model(name) {
   const vertices = []
   let seed = 143
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
   const pick = xs => xs[Math.floor(random()*xs.length)]
 
   function face(c, a, b, d, e) {
-    if(bones && !bones.has(bone))return
     const n = unit(cross(sub(b,a), sub(d,a)))
     const sun = -.46*n[0] + .71*n[1] + .52*n[2]
     const tone = c === 0xffd1b3 ? (sun < -.12 ? .906 : 1.045)
@@ -453,10 +452,9 @@ export function model(name, bones) {
     if (e) vertices.push(...a,...color,...d,...color,...e,...color)
   }
 
-  let bone=0
   const models=shapes(face)
   if(typeof name==='function') {
-    name(models,id=>{bone=id})
+    name(models)
     return vertices
   }
   const {loft, ball, pillar, rod, box, jewel, courier, sails, tower} = models

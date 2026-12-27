@@ -102,30 +102,31 @@ body:has(#start) .port-menu:not(.open) { display:none; }
 .orchard-petals b:nth-child(4) { left:29%; top:-8%; animation-delay:-4.8s; }
 .orchard-petals b:nth-child(5) { left:15%; top:42%; animation-delay:-1.8s; }
 .far-island { width:25%; left:2%; top:12%; opacity:.83; filter:blur(.5px); animation:drift 10s ease-in-out infinite alternate-reverse; }
-.messenger { position:absolute; pointer-events:auto; width:39%; aspect-ratio:1; left:-2%; bottom:10%; filter:drop-shadow(0 12px 10px #18395242); }
-.little-sprout { position:absolute; inset:0; width:100%; height:100%; overflow:visible; transition:transform .32s; }
+.messenger { position:absolute; pointer-events:auto; width:39%; aspect-ratio:1; left:-2%; bottom:10%; filter:drop-shadow(0 10px 8px #18395247); }
+.little-sprout { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 1.5px 0 #fff8dcab); transition:transform .32s; }
 .messenger:is(:hover,:focus-visible) .little-sprout { transform:scale(1.06); }
-.spr-flight { animation:spr-fly 4.5s ease-in-out infinite; transform-origin:150px 150px; }
-.spr-head { animation:spr-nod 5.4s ease-in-out infinite; transform-origin:150px 162px; }
-.spr-eyes { animation:spr-blink 5.8s linear infinite; transform-origin:150px 137px; }
+.spr-flight { animation:spr-fly 4.6s ease-in-out infinite; transform-origin:150px 150px; }
+.spr-head { animation:spr-nod 5.4s ease-in-out infinite; transform-origin:150px 161px; }
+.spr-eyes { animation:spr-blink 5.8s linear infinite; transform-origin:150px 134px; }
 .pupil { transform:translate(var(--look-x,0px),var(--look-y,0px)); transition:transform .16s ease-out; }
-.flutter { animation:spr-flap .56s ease-in-out infinite alternate; transform-origin:119px 192px; }
-.tress { animation:spr-curl 2.25s ease-in-out infinite alternate; transform-origin:150px 119px; }
-.spr-boot { animation:spr-kick 1.45s ease-in-out infinite alternate; transform-origin:139px 203px; }
-.spr-boot.other { transform-origin:161px 203px; animation-direction:alternate-reverse; }
-.spr-wave { animation:spr-greet 5.4s ease-in-out infinite; transform-origin:165px 171px; }
-.spr-letter { animation:spr-post 4.5s ease-in-out infinite; transform-origin:165px 171px; }
-.messenger:is(:hover,:focus-visible) .spr-wave { animation:spr-hello .38s ease-in-out infinite alternate; }
-.messenger:is(:hover,:focus-visible) .flutter { animation-duration:.34s; }
-@keyframes spr-fly { 0%,100% { transform:translate(-3px,5px) rotate(-3deg); } 50% { transform:translate(4px,-9px) rotate(2deg); } }
-@keyframes spr-nod { 0%,47%,100% { transform:rotate(-3deg); } 26% { transform:rotate(3deg); } 72% { transform:rotate(5deg) translateY(4px); } }
+.flutter { animation:spr-flap .6s ease-in-out infinite alternate; transform-origin:119px 184px; }
+.tress { animation:spr-curl 2.3s ease-in-out infinite alternate; transform-origin:95px 118px; }
+.tress.other { animation-delay:-.48s; }
+.spr-boot { animation:spr-kick 1.6s ease-in-out infinite alternate; transform-origin:136px 210px; transform:rotate(14deg); }
+.spr-boot.other { transform-origin:164px 210px; animation-direction:alternate-reverse; transform:rotate(-7deg); }
+.spr-wave { animation:spr-greet 5.4s ease-in-out infinite; transform-origin:171px 174px; transform:rotate(-30deg); }
+.spr-letter { animation:spr-post 4.6s ease-in-out infinite; transform-origin:129px 174px; }
+.messenger:is(:hover,:focus-visible) .spr-wave { animation:spr-hello .39s ease-in-out infinite alternate; }
+.messenger:is(:hover,:focus-visible) .flutter { animation-duration:.36s; }
+@keyframes spr-fly { 0%,100% { transform:translate(-3px,2px) rotate(-3deg); } 50% { transform:translate(3px,-10px) rotate(2deg); } }
+@keyframes spr-nod { 0%,47%,100% { transform:rotate(-3deg); } 26% { transform:rotate(4deg); } 72% { transform:rotate(5deg) translateY(2px); } }
 @keyframes spr-blink { 0%,24%,28%,73%,77%,80%,84%,100% { transform:scaleY(1); } 26%,75%,82% { transform:scaleY(.07); } }
-@keyframes spr-flap { from { transform:rotate(-16deg) scaleY(.74); } to { transform:rotate(21deg); } }
-@keyframes spr-curl { to { transform:rotate(9deg) skewX(3deg); } }
-@keyframes spr-kick { from { transform:rotate(-14deg); } to { transform:rotate(22deg); } }
-@keyframes spr-post { 0%,100% { transform:rotate(21deg); } 50% { transform:rotate(6deg) translateY(-2px); } }
-@keyframes spr-greet { 0%,15%,47%,100% { transform:rotate(26deg); } 21%,37% { transform:rotate(-66deg); } 29%,42% { transform:rotate(-34deg); } }
-@keyframes spr-hello { from { transform:rotate(-76deg); } to { transform:rotate(-39deg); } }
+@keyframes spr-flap { from { transform:rotate(-10deg) scaleY(.83); } to { transform:rotate(13deg); } }
+@keyframes spr-curl { from { transform:rotate(-3deg); } to { transform:rotate(8deg); } }
+@keyframes spr-kick { from { transform:rotate(-9deg); } to { transform:rotate(20deg); } }
+@keyframes spr-post { 0%,100% { transform:rotate(-8deg); } 50% { transform:rotate(5deg); } }
+@keyframes spr-greet { 0%,12%,55%,100% { transform:rotate(14deg); } 22%,39% { transform:rotate(-38deg); } 30%,47% { transform:rotate(-15deg); } }
+@keyframes spr-hello { from { transform:rotate(-42deg); } to { transform:rotate(-14deg); } }
 .messenger:disabled { cursor:default; }
 .messenger:disabled::after { display:none; }
 .messenger::after { content:'✦ 拆信'; position:absolute; bottom:0; left:50%; transform:translateX(-50%); white-space:nowrap; background:#17485a; color:#fff4cd; border:1px solid #fff1c1; padding:4px 13px; font-size:13px; border-radius:20px; }
@@ -190,7 +191,7 @@ body:has(#start) .port-menu:not(.open) { display:none; }
   .sky-mail { left:72%; top:12%; width:22%; }
   .sun-disc { top:12%; left:24%; }
   .messenger { width:min(39%,21svh); left:2%; bottom:1%; }
-  .messenger::after { padding:2px 9px; font-size:12px; }
+  .messenger::after { bottom:-5px; padding:2px 9px; font-size:12px; line-height:1.25; }
   .far-island { width:22%; left:4%; top:2%; }
   .town-mark { font-size:11px; }
   #lead-title { font-size:clamp(44px,13vw,60px); margin:2px 0 12px; }

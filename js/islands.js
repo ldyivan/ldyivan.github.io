@@ -1,4 +1,4 @@
-import { wardrobe, outfit, outfitKey, savedOutfit } from './town-wardrobe.js'
+import { outfit, outfitKey, savedOutfit } from './town-wardrobe.js'
 
 // The title and journal work without WebGL. Load the world only on departure.
 (() => {
@@ -84,14 +84,12 @@ import { wardrobe, outfit, outfitKey, savedOutfit } from './town-wardrobe.js'
   }
   // Mouse movement changes two depth planes. No continuous frame loop on the blog.
   const courier=cover.querySelector('.messenger')
-  // Same atlas layout as draw-islands: one body row, then four strips of ten.
+  // The illustrated layers use the same piece IDs as the fitting room.
   function dress() {
-    const index=slot=>wardrobe[slot].findIndex(([id])=>id===outfit[slot])
-    const coat=index('coat')
-    const cells={hat:7+index('hat'),wings:17+index('wings'),coat:27+coat,sleeve:37+coat}
     for(const layer of courier.querySelectorAll('[data-layer]')) {
-      const i=cells[layer.dataset.layer]
-      layer.setAttribute('viewBox',`${i%7*300} ${Math.floor(i/7)*300} 300 300`)
+      const slot=layer.dataset.layer
+      const id=slot==='sleeve' ? outfit.coat : outfit[slot]
+      layer.setAttribute('href',`#spr-${slot}-${id}`)
     }
   }
   function restoreOutfit() {Object.assign(outfit,savedOutfit());dress()}
