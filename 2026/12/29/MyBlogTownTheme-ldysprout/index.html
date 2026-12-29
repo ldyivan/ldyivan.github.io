@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  try {
+    const mode = localStorage.getItem('theme');
+    if (mode === 'dark' || (!mode && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  } catch (_) {}
+</script>
+  <title>(把博客和游戏相结合？)我的博客里住进了一个小人，她叫小芽 | 吖远zzyの博客</title>
+  
+  <!-- 百度统计 -->
+  
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e5e807572db1850c0a0d56eb357adc47";
+      var s = document.getElementsByTagName("script")[0]; 
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  
+  
+  
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+  
+  <link rel="icon" href="/favicon.ico">
+  
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    
+      <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+  
+  
+<link rel="stylesheet" href="/css/sprout.css">
+
+  
+<link rel="stylesheet" href="/css/quests.css">
+
+  
+<link rel="stylesheet" href="/css/season.css">
+
+  
+<link rel="stylesheet" href="/css/reader.css">
+
+  
+
+  <!-- RSS -->
+  
+  
+  <!-- SEO Meta Tags -->
+  
+    <meta name="description" content="我把博客和游戏揉在了一起，让逛博客像逛一个小镇。">
+  
+
+  
+    <meta name="keywords" content="Hexo主题,游戏化博客,LDYSprout,星芽小镇,3D动漫风">
+  
+
+  <!-- Canonical URL -->
+  
+    <link rel="canonical" href="https://www.hzv5.cn/2026/12/29/MyBlogTownTheme-ldysprout/">
+  
+
+  <!-- Open Graph Tags -->
+  
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="(把博客和游戏相结合？)我的博客里住进了一个小人，她叫小芽 | 吖远zzyの博客">
+    <meta property="og:url" content="https://www.hzv5.cn/2026/12/29/MyBlogTownTheme-ldysprout/">
+    <meta property="og:site_name" content="吖远zzyの博客">
+    
+      <meta property="og:description" content="我把博客和游戏揉在了一起，让逛博客像逛一个小镇。">
+    
+    
+      <meta property="og:image" content="/img/logo.png">
+    
+  
+
+  <!-- Twitter Card -->
+  
+    <meta name="twitter:card" content="summary_large_image">
+    
+    
+  
+
+  <!-- Schema.org Markup -->
+  
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://www.hzv5.cn/2026/12/29/MyBlogTownTheme-ldysprout/"
+        },
+        "headline": "(把博客和游戏相结合？)我的博客里住进了一个小人，她叫小芽",
+        
+            "datePublished": "2026-12-29T13:10:00.000Z",
+        
+        
+            "dateModified": "2026-12-29T04:55:18.678Z",
+        
+        "author": {
+            "@type": "Person",
+            "name": "吖远zzy"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "吖远zzy",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "/img/logo.png"
+            }
+        },
+        
+        "description": "我把博客和游戏揉在了一起，让逛博客像逛一个小镇。"
+    }
+    </script>
+  
+
+  <!-- Verification Tags -->
+  
+    
+    
+    
+  
+
+  <!-- Author Tag -->
+  <meta name="author" content="吖远zzy">
+
+  <!-- Mobile Theme Color -->
+  <meta name="theme-color" content="#2196f3">
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="吖远zzyの博客" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="吖远zzyの博客" type="application/rss+xml">
+</head>
+<body data-root="/">
+  
+<header class="port-header">
+  <div class="port-bar">
+    <a href="/" class="port-brand">
+      <img src="/sky/compass.svg" alt width="41" height="41">
+      <span>吖远zzyの博客</span>
+    </a>
+    <nav class="port-menu" id="site-menu" aria-label="站点导航">
+  <div class="menu-heading" aria-hidden="true"><img src="/sky/compass.svg" width="28" height="28" alt>快捷菜单</div>
+  
+    <a data-menu="home" href="/">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#home"/></svg>
+
+
+      <span>首页</span>
+    </a>
+  
+    <a data-menu="archives" href="/archives">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#archive"/></svg>
+
+
+      <span>归档</span>
+    </a>
+  
+    <a data-menu="categories" href="/categories">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#folder-open"/></svg>
+
+
+      <span>分类</span>
+    </a>
+  
+    <a data-menu="random" href="/random">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#random"/></svg>
+
+
+      <span>手气</span>
+    </a>
+  
+    <a data-menu="photos" href="/photos">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#photo-video"/></svg>
+
+
+      <span>相册</span>
+    </a>
+  
+    <a data-menu="friends" href="/friends">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#link"/></svg>
+
+
+      <span>友链</span>
+    </a>
+  
+    <a data-menu="guestbook" href="/guestbook">
+      
+
+  <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+
+
+      <span>留言</span>
+    </a>
+  
+    <a data-menu="about" href="/about">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#user"/></svg>
+
+
+      <span>关于</span>
+    </a>
+  
+</nav>
+
+    <div class="port-tools">
+      
+        <button class="tool-key keeper-key" data-open-keeper aria-label="博主资料与收藏" aria-haspopup="dialog" hidden>
+          <img src="/img/logo.png" alt onerror="this.hidden=true">
+        </button>
+      
+      
+        <button class="tool-key search-toggle" aria-label="搜索文章" aria-haspopup="dialog">
+          <svg><use href="/sky/ui.svg#search"/></svg>
+        </button>
+      
+      
+        <button class="tool-key dark-mode-toggle" aria-label="切换昼夜">
+          <svg><use class="moon" href="/sky/ui.svg#moon"/><use class="sun" href="/sky/ui.svg#sun"/></svg>
+        </button>
+      
+      <button class="tool-key menu-toggle" aria-label="导航菜单" aria-controls="site-menu" aria-expanded="false" id="menu-toggle">
+        <svg><use href="/sky/ui.svg#bars"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 搜索遮罩层 -->
+<div class="search-overlay"></div>
+
+  
+    <div class="inland">
+      <div class="journal-layout">
+        <main class="content-inner"><!-- 阅读进度条 -->
+<div class="reading-progress-bar" id="reading-progress-bar"></div>
+
+
+  <!-- 文章目录 -->
+  <div class="article-toc collapsed" id="article-toc">
+    <div class="toc-title">
+      <i class="fas fa-list"></i>
+      <span>目录</span>
+    </div>
+    <div class="toc-content">
+      <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%98%E8%B5%B7"><span class="toc-number">1.</span> <span class="toc-text">缘起</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%BC%80%E5%A7%8B%EF%BC%8C%E6%88%91%E6%83%B3%E5%81%9A%E4%B8%80%E4%B8%AA%E5%83%8F%E7%B4%A0%E5%B0%8F%E5%B2%9B"><span class="toc-number">2.</span> <span class="toc-text">一开始，我想做一个像素小岛</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%84%B6%E5%90%8E%E6%88%91%E8%AF%B4%EF%BC%9A%E4%B8%8D%E5%AF%B9%EF%BC%8C%E9%87%8D%E6%96%B0%E8%AE%BE%E8%AE%A1%E4%B8%80%E7%89%88"><span class="toc-number">3.</span> <span class="toc-text">然后我说：不对，重新设计一版</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%86%E6%98%AF%E5%B0%8F%E8%8A%BD%E5%A4%AA%E4%B8%91%E4%BA%86"><span class="toc-number">4.</span> <span class="toc-text">但是小芽太丑了</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E6%9D%A5%EF%BC%8C%E6%88%91%E4%BB%AC%E7%9B%96%E4%BA%86%E4%B8%80%E5%BA%A7%E5%B0%8F%E9%95%87"><span class="toc-number">5.</span> <span class="toc-text">后来，我们盖了一座小镇</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%80%E4%BB%A5%EF%BC%8C%E8%BF%99%E5%88%B0%E5%BA%95%E8%BF%98%E6%98%AF%E4%B8%AA%E5%8D%9A%E5%AE%A2%E5%90%97%EF%BC%9F"><span class="toc-number">6.</span> <span class="toc-text">所以，这到底还是个博客吗？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E5%90%8E%E7%9A%84%E6%9C%80%E5%90%8E"><span class="toc-number">7.</span> <span class="toc-text">最后的最后</span></a></li></ol>
+    </div>
+  </div>
+
+
+<article class="article article-type-post" itemscope itemtype="http://schema.org/BlogPosting">
+  <div class="article-inner">
+    <header class="article-header">
+      <h1 class="article-title">
+        <a href="/2026/12/29/MyBlogTownTheme-ldysprout/">(把博客和游戏相结合？)我的博客里住进了一个小人，她叫小芽</a>
+      </h1>
+      <div class="article-meta">
+        
+          <span class="article-views">
+            <i class="fas fa-eye"></i>
+            <span id="busuanzi_value_page_pv">0</span> 次阅读
+          </span>
+        
+        <span class="article-date">
+          <i class="fas fa-calendar-alt"></i>
+          2026-12-29
+        </span>
+        
+          <span class="article-categories" aria-label="分类">
+            
+              <a href="/categories/%E5%8D%9A%E5%AE%A2/"><svg aria-hidden="true"><use href="/sky/ui.svg#folder-open"/></svg>博客</a>
+            
+              <a href="/categories/%E5%8D%9A%E5%AE%A2/%E6%8A%98%E8%85%BE/"><svg aria-hidden="true"><use href="/sky/ui.svg#folder-open"/></svg>折腾</a>
+            
+          </span>
+        
+        
+          <span class="article-wordcount">
+            <i class="fas fa-file-word"></i>
+            
+            1894 字
+            
+              · 5 分钟
+            
+          </span>
+        
+        
+          <span class="article-tags" aria-label="标签">
+            <a class="article-tag-none-link" href="/tags/Hexo/" rel="tag">Hexo</a> <a class="article-tag-none-link" href="/tags/%E5%8D%9A%E5%AE%A2%E4%B8%BB%E9%A2%98/" rel="tag">博客主题</a> <a class="article-tag-none-link" href="/tags/%E6%8A%98%E8%85%BE%E6%97%A5%E8%AE%B0/" rel="tag">折腾日记</a> <a class="article-tag-none-link" href="/tags/%E6%98%9F%E8%8A%BD%E5%B0%8F%E9%95%87/" rel="tag">星芽小镇</a> <a class="article-tag-none-link" href="/tags/%E6%B8%B8%E6%88%8F%E5%8C%96/" rel="tag">游戏化</a>
+          </span>
+        
+      </div>
+      
+        <div class="reading-kit" hidden>
+          <button class="save-page" aria-pressed="false"><img src="/sky/star.svg" width="20" height="20" alt><span>收藏文章</span></button>
+          <button class="font-step" aria-label="减小字号">A−</button><output></output><button class="font-step" aria-label="增大字号">A+</button>
+        </div>
+      
+    </header>
+    <div class="article-content">
+      
+        <h2 id="缘起"><a href="#缘起" class="headerlink" title="缘起"></a>缘起</h2><p>你猜怎么着。</p>
+<p>我的博客以前就是一堆字。字很好看（maybe），但就是……字。你点进来，看，看完，走。像去图书馆还书，安安静静的。</p>
+<p>然后我就想，能不能让逛博客这件事，变得像在玩一样呢？</p>
+<p>不是那种“加个小游戏在博客旁边”的玩。是<strong>博客本身就是游戏</strong>，你一边走一边看，一边看一边玩。</p>
+<p>为了验证这个想法</p>
+<p>于是我就拉着AI一起，开始折腾了。</p>
+<span id="more"></span>
+
+<p>折腾了好久好久。</p>
+<h2 id="一开始，我想做一个像素小岛"><a href="#一开始，我想做一个像素小岛" class="headerlink" title="一开始，我想做一个像素小岛"></a>一开始，我想做一个像素小岛</h2><p><img src="/img/blogTown/cape.webp" alt="博客小镇图片01"></p>
+<p>我第一个想法可简单了：像小时候玩的那种红白机游戏，天是蓝的，云是白的，你控制一个小人儿，在几座小岛上飞来飞去。小岛上放我的文章，你飞到哪篇，就读哪篇。</p>
+<p><img src="/img/blogTown/orchard.webp" alt="博客小镇图片02"></p>
+<p>我还给它起了个名字，叫 <strong>“星芽群岛”</strong>。小岛上空飘着云，岛和岛之间用星星连着。你收集星星，点亮一座灯塔，灯塔亮了以后，会有一只小星灵跟着你飞。</p>
+<p>听起来是不是挺像那么回事的？</p>
+<p>AI 很快就把代码写出来了。像素的小人，像素的岛，像素的云。我打开一看，哇，真的能动。但是……</p>
+<p>怎么说呢。</p>
+<p><strong>看起来不太像“我想象中的那个东西”。</strong></p>
+<h2 id="然后我说：不对，重新设计一版"><a href="#然后我说：不对，重新设计一版" class="headerlink" title="然后我说：不对，重新设计一版"></a>然后我说：不对，重新设计一版</h2><p>我这人有个毛病，心里想的和嘴上说的经常对不上。我一开始说“像素风”，其实脑子里想的是一种更……立体的、软乎乎的、有光影的动漫世界，风吹过来，草在动，天上有云在慢慢飘的那种感觉。</p>
+<p>AI 被我折腾惨了。</p>
+<p>我把像素版做出来，看了看，说不行。它问我想改成什么样，我说：“<strong>类似那种 3D 动漫风。</strong>”</p>
+<p>它沉默了一会儿，然后说，好，那我重新做。</p>
+<p>于是像素小岛被拆掉了。换成了一座真正的 3D 浮岛，用代码一个顶点一个顶点地“捏”出来的。风车、小屋、果园、海角，都是几何体拼的。没有用任何一张现成的贴图，全是代码生成的。</p>
+<p><img src="/img/blogTown/mill.webp" alt="博客小镇图片03"></p>
+<p>那时候我终于觉得：嗯，方向对了。</p>
+<h2 id="但是小芽太丑了"><a href="#但是小芽太丑了" class="headerlink" title="但是小芽太丑了"></a>但是小芽太丑了</h2><p>小芽是住在岛上的那个小人（其实也就是访客的助手一样），我的“旅行魔法师”。她的任务是在群岛之间送信——对，每篇文章就是一封寄往远方的信。</p>
+<p>理想中的小芽：圆脸，大眼睛，帽子有点歪，飞起来的时候衣角会飘。</p>
+<p>实际做出来的小芽：……算了不说了。</p>
+<p>我让 AI 改了好几次。从 3D 模型改成 Q 版插画，又从插画改回 3D 原型。每一次我都说“还是丑”，每一次 AI 都老老实实重来。到最后小芽的 3D 模型还在“捏脸”阶段，头发和衣服的几何体已经搭好了，但那张脸还在调。</p>
+<p><img src="/img/blogTown/courier.webp" alt="博客小镇_小芽图片"></p>
+<p><strong>小芽现在还在努力变好看。</strong> 她是个很努力的小人。</p>
+<h2 id="后来，我们盖了一座小镇"><a href="#后来，我们盖了一座小镇" class="headerlink" title="后来，我们盖了一座小镇"></a>后来，我们盖了一座小镇</h2><p>群岛之后，我又冒出一个想法：光在岛上飞，有点空旷。能不能有一个<strong>可以走进去</strong>的地方？</p>
+<p>于是有了“星芽小镇”。</p>
+<p>小镇不大，但什么都有。一座风铃图书馆，里面的书架上摆着的不是书，是我的文章。你走进去，在书架前站一会儿，它就会给你推荐一篇。旁边是星砂服装店，可以试穿帽子、翅膀和衣服——对，翅膀也能换，有蕨叶翅膀，有蝙蝠翅膀，有锦鲤翅膀。还有居民小屋，里面住着枫叶、米粒、墨团、栗子……后来又来了鹿铃、糯米、浪花、星墨，一共八位村民。</p>
+<p>八位村民，每个人都有自己的作息。白天他们在镇上溜达，下雨天会跑去躲雨，天黑了就回家睡觉。你可以在广场上跟他们聊天，也可以<strong>送他们手作的小礼物</strong>。送对了东西，他们会回礼，还会给你写信。</p>
+<p>我把这个小镇做成了一个“博客优先”的东西：<strong>你一进来，先看到的是文章</strong>。标题、摘要、阅读全文，清清楚楚。只有当你点“探索小镇”的时候，游戏才会真正加载出来。</p>
+<p>因为我不想让一个只想看文章的人，被一堵游戏墙挡住。</p>
+<p>这中间还改了好多好多东西。</p>
+<p>比如家具。后来我的小屋可以自由装修了。沙发可以拖来拖去，想转个方向就转个方向，墙纸有 27 种搭配。花园里可以播种，花开了可以剪下来插进花瓶。知己会来家里做客，走的时候留一封信。</p>
+<p>还有<strong>合影</strong>。对，小镇里可以拍照。选一个村民，选一个姿势，咔嚓。能保存成 PNG 带走。</p>
+<p>这些全是代码写的。没有一个素材是从外面下载的。</p>
+<h2 id="所以，这到底还是个博客吗？"><a href="#所以，这到底还是个博客吗？" class="headerlink" title="所以，这到底还是个博客吗？"></a>所以，这到底还是个博客吗？</h2><p>你可能会问。</p>
+<p><strong>是。</strong> 它首先是一个博客。你点进来，第一眼看到的是我的文章，不是游戏画面。搜索、归档、分类、友链、留言，一样不少。你可以完全不理小镇，看完文章就走，像从前一样。</p>
+<p>但如果你愿意，你可以点一下“探索小镇”。</p>
+<p>然后小芽会出现在你面前，带你走进一个用代码搭起来的世界。你在图书馆里翻到一篇文章，读完，文末会盖一枚印章。印章攒够了，小芽会升级。星砂可以买新衣服，新翅膀。村民会记得你来过。</p>
+<p><strong>看博客，和玩游戏，是同一件事。</strong></p>
+<h2 id="最后的最后"><a href="#最后的最后" class="headerlink" title="最后的最后"></a>最后的最后</h2><p>如果你好奇的话，可以进小镇随便逛一逛，探索一番。</p>
+<p>小芽和整个小镇也都还不是很完美，不论是建模还是交互设计。</p>
+<p><em>（她最近还在调脸。给她一点时间。）</em></p>
+<p>后续如果可能的话，接入AI大模型，可能会更好吧。</p>
+<p>总之，目前来说，想法就是这么个想法，整个框架就是这么个框架，后面的再慢慢调整和完善吧。</p>
+<p>感谢阅读，么么哒<del>~</del></p>
+
+      
+    </div>
+
+    
+      <div class="finish-log" role="status">
+        <img src="/sky/compass.svg" alt width="32" height="32">
+        <strong>本篇完</strong>
+        <span class="finish-level" data-level></span>
+        <a class="play-key" href="/#town">返回小镇</a>
+      </div>
+    
+
+    
+      <!-- 文章底部分享和赞赏 -->
+      <div class="article-footer">
+        <!-- 分享模块 -->
+        
+        <div class="article-share">
+          <div class="share-links">
+            <a href="https://service.weibo.com/share/share.php?url=https://www.hzv5.cn/2026/12/29/MyBlogTownTheme-ldysprout/&title=(把博客和游戏相结合？)我的博客里住进了一个小人，她叫小芽" target="_blank" class="share-link weibo" title="分享到微博" rel="external nofollow noopener noreferrer">
+              <i class="fab fa-weibo"></i>
+            </a>
+            <a href="https://connect.qq.com/widget/shareqq/index.html?url=https://www.hzv5.cn/2026/12/29/MyBlogTownTheme-ldysprout/&title=(把博客和游戏相结合？)我的博客里住进了一个小人，她叫小芽" target="_blank" class="share-link qq" title="分享到QQ" rel="external nofollow noopener noreferrer">
+              <i class="fab fa-qq"></i>
+            </a>
+            <a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https://www.hzv5.cn/2026/12/29/MyBlogTownTheme-ldysprout/&title=(把博客和游戏相结合？)我的博客里住进了一个小人，她叫小芽" target="_blank" class="share-link qzone" title="分享到QQ空间" rel="external nofollow noopener noreferrer">
+              <i class="fas fa-star"></i>
+            </a>
+            <a href="https://twitter.com/intent/tweet?text=(把博客和游戏相结合？)我的博客里住进了一个小人，她叫小芽&url=https://www.hzv5.cn/2026/12/29/MyBlogTownTheme-ldysprout/" target="_blank" class="share-link twitter" title="分享到Twitter" rel="external nofollow noopener noreferrer">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.hzv5.cn/2026/12/29/MyBlogTownTheme-ldysprout/" target="_blank" class="share-link facebook" title="分享到Facebook" rel="external nofollow noopener noreferrer">
+              <i class="fab fa-facebook"></i>
+            </a>
+            <button class="share-link copy" data-clipboard-text="https://www.hzv5.cn/2026/12/29/MyBlogTownTheme-ldysprout/" title="复制链接">
+              <i class="fas fa-link"></i>
+            </button>
+          </div>
+        </div>
+        
+
+        <!-- 赞赏模块 -->
+        
+        <div class="article-reward">
+          <button class="reward-button" id="reward-button">
+            <i class="fas fa-qrcode"></i>
+            <span class="reward-button-text">赞赏</span>
+          </button>
+        </div>
+        
+      </div>
+
+      <div class="article-nav">
+        
+        
+          <div class="article-nav-next">
+            <a href="/2026/11/15/Agent-error-406/" class="next-link">
+              <span class="nav-label">下一篇</span>
+              <span class="nav-title">调用第三方大模型api接口被一个406报错卡了半天，最后发现是Accept头的顺序问题</span>
+            </a>
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        
+      </div>
+
+      <!-- 评论模块 -->
+      
+        
+  <div class="comments" id="comments">
+    
+      <script src="https://utteranc.es/client.js" repo="ldyivan/ldyivan.github.io" issue-term="title" label="comment" theme="github-light" crossorigin="anonymous" async>
+      </script>
+    
+  </div>
+ 
+      
+    
+    
+  </div>
+</article>
+
+<!-- 赞赏弹窗 -->
+<div class="reward-qrcodes" id="reward-qrcodes">
+  <div class="reward-title">感谢您的支持！</div>
+  <button class="reward-close" id="reward-close">
+    <i class="fas fa-times"></i>
+  </button>
+  <div class="reward-qrcode-list">
+    
+    <div class="reward-qrcode-item">
+      <img loading="lazy" src="/img/wechat_code.jpg" alt="微信赞赏码">
+      <span class="reward-name">微信赞赏</span>
+    </div>
+    
+    
+    <div class="reward-qrcode-item">
+      <img loading="lazy" src="/img/alipay_code.jpg" alt="支付宝赞赏码">
+      <span class="reward-name">支付宝赞赏</span>
+    </div>
+    
+  </div>
+</div>
+
+<!-- 遮罩层 -->
+<div class="reward-overlay" id="reward-overlay"></div>
+
+
+
+<script>
+(function(){
+    // 避免重复推送
+    var pushed = localStorage.getItem('baidu_pushed_' + '2026/12/29/MyBlogTownTheme-ldysprout/');
+    if (!pushed) {
+        // 标记已推送
+        localStorage.setItem('baidu_pushed_' + '2026/12/29/MyBlogTownTheme-ldysprout/', '1');
+        // 发送异步请求进行推送
+        fetch('/baidu-push-url?url=2026%2F12%2F29%2FMyBlogTownTheme-ldysprout%2F', {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json'
+            }
+        }).then(function(response) {
+            // 检查响应类型
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new TypeError('返回的不是JSON格式');
+            }
+            return response.json();
+        }).then(function(data) {
+            if (data.success) {
+                console.log('[Baidu Push] 推送成功');
+            } else {
+                console.error('[Baidu Push] 推送失败:', data.message);
+                // 如果推送失败，移除标记以便下次重试
+                localStorage.removeItem('baidu_pushed_' + '2026/12/29/MyBlogTownTheme-ldysprout/');
+            }
+        }).catch(function(error) {
+            // 静默处理错误，避免影响用户体验
+            console.debug('[Baidu Push] 请求未成功完成');
+            // 如果请求失败，移除标记以便下次重试
+            localStorage.removeItem('baidu_pushed_' + '2026/12/29/MyBlogTownTheme-ldysprout/');
+        });
+    }
+})();
+</script>
+
+
+
+<script>
+(function(){
+    // 避免重复推送
+    var pushed = localStorage.getItem('bing_pushed_' + '2026/12/29/MyBlogTownTheme-ldysprout/');
+    if (!pushed) {
+        // 标记已推送
+        localStorage.setItem('bing_pushed_' + '2026/12/29/MyBlogTownTheme-ldysprout/', '1');
+        // 发送异步请求进行推送
+        fetch('/bing-push-url?url=2026%2F12%2F29%2FMyBlogTownTheme-ldysprout%2F', {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json'
+            }
+        }).then(function(response) {
+            // 检查响应类型
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new TypeError('返回的不是JSON格式');
+            }
+            return response.json();
+        }).then(function(data) {
+            if (data.success) {
+                console.log('[Bing Push] 推送成功');
+            } else {
+                console.error('[Bing Push] 推送失败:', data.message);
+                // 如果推送失败，移除标记以便下次重试
+                localStorage.removeItem('bing_pushed_' + '2026/12/29/MyBlogTownTheme-ldysprout/');
+            }
+        }).catch(function(error) {
+            // 静默处理错误，避免影响用户体验
+            console.debug('[Bing Push] 请求未成功完成');
+            // 如果请求失败，移除标记以便下次重试
+            localStorage.removeItem('bing_pushed_' + '2026/12/29/MyBlogTownTheme-ldysprout/');
+        });
+    }
+})();
+</script>
+</main>
+        
+<aside class="log-side">
+  
+    <section class="profile panel">
+      <div class="profile-sky"></div>
+      <a class="portrait" href="/" aria-label="返回博客">
+        
+          <img src="/img/logo.png" loading="lazy" alt onerror="this.hidden=true">
+        
+      </a>
+      <h2>吖远zzy</h2>
+      <p>一个不知名的编程爱好者~</p>
+      
+      <div class="social-links">
+        
+          <a href="https://github.com/ldyivan" data-social="github" aria-label="github" title="github" target="_blank" rel="external nofollow noopener noreferrer">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#github"/></svg>
+
+
+          </a>
+        
+          <a href="https://app.hzv5.cn/cy/" data-social="chengyu" aria-label="chengyu" title="chengyu" target="_blank" rel="external nofollow noopener noreferrer">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>
+
+
+          </a>
+        
+          <a href="https://www.hzv5.cn/dnfshow/" data-social="dnfshow" aria-label="dnfshow" title="dnfshow" target="_blank" rel="noopener">
+            
+
+  <img src="/img/dnf.png" loading="lazy" alt onerror="this.hidden=true">
+
+
+          </a>
+        
+          <a href="https://app.hzv5.cn/qqgj/" data-social="qqguji" aria-label="qqguji" title="qqguji" target="_blank" rel="external nofollow noopener noreferrer">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#comment-dollar"/></svg>
+
+
+          </a>
+        
+          <a href="https://www.hzv5.cn/blogPic/" data-social="blogPic" aria-label="blogPic" title="blogPic" target="_blank" rel="noopener">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#image"/></svg>
+
+
+          </a>
+        
+          <a href="https://www.hzv5.cn/android/" data-social="android" aria-label="android" title="android" target="_blank" rel="noopener">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#user-astronaut"/></svg>
+
+
+          </a>
+        
+          <a href="mailto:i@hzv5.cn" data-social="email" aria-label="email" title="email" target="_blank" rel="external nofollow noopener noreferrer">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#envelope"/></svg>
+
+
+          </a>
+        
+          <a href="/atom.xml" data-social="rss" aria-label="rss" title="rss" target="_blank" rel="noopener">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#rss"/></svg>
+
+
+          </a>
+        
+      </div>
+      
+        <a href="https://api.hzv5.cn/tb.php?q=%E5%8D%8E%E4%B8%BA%E6%89%8B%E6%9C%BA&amp;format=ui&amp;page_size=100&amp;sort=price_asc&amp;has_coupon=true" class="taobao-banner" style="margin:10px 0" target="_blank" rel="external nofollow noopener noreferrer">
+          <img loading="lazy" style="width:100%" src="/img/tb_search.png" alt="限时淘宝商品优惠券搜索" onerror="this.parentNode.hidden=true">
+        </a>
+      
+    </section>
+  
+</aside>
+
+      </div>
+    </div>
+  
+  <footer class="port-footer">
+
+    <div class="beian">
+      
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="external nofollow noopener noreferrer">
+          粤ICP备17005281号-1
+        </a>
+      
+      
+        <a href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44130202001331" target="_blank" rel="external nofollow noopener noreferrer">
+          <img width="15" height="16" loading="lazy" src="/sky/beian.png" alt="公安备案图标">
+          粤公网安备44130202001331号
+        </a>
+      
+    </div>
+  
+  <!-- 版权信息 -->
+  
+    <div class="copyright">
+      <span>© 2018 - 2026</span>
+      <a href="/" target="_blank">
+        <span>吖远zzy</span>
+      </a>
+      
+        <span>All rights reserved.</span>
+      
+    </div>
+  
+  <!-- Powered by 信息 -->
+  <div class="powered-by">
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="external nofollow noopener noreferrer">Hexo</a></span>
+    <span>Theme by - <a href="https://github.com/ldyivan/hexo-theme-ldysprout" target="_blank" rel="external nofollow noopener noreferrer">LdySprout</a></span>
+  </div>
+  <!-- 不蒜子统计 -->
+  
+    <div class="busuanzi-count">
+      <div class="site-stats">
+        
+          <span class="site-uv">
+            <span id="busuanzi_value_site_uv">0</span> 人
+          </span>
+         |
+        
+          <span class="site-pv">
+            <span id="busuanzi_value_site_pv">0</span> 次
+          </span>
+        
+      </div>
+    </div>
+  
+</footer>
+
+  
+  <script defer src="/js/calendar.js"></script>
+  <script defer src="/js/season.js" data-overrides="{}"></script>
+
+<script defer src="/js/theme.js"></script>
+<script defer src="/js/passport.js"></script>
+<script defer src="/js/travel.js"></script>
+<script defer src="/js/quests.js"></script>
+<dialog class="keeper-drawer" aria-label="旅行背包">
+  <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  <div class="keeper-slot"></div>
+  <section class="saved-posts">
+    <h2>星标收藏</h2>
+    <div class="saved-list"></div>
+  </section>
+</dialog>
+
+
+  <dialog class="game-dialog" id="search-popup" aria-labelledby="search-title" data-path="/search.xml">
+  <header class="window-head">
+    <svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#atlas"/></svg>
+    <h2 id="search-title">搜索文章</h2>
+    <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  </header>
+  <form class="search-form" role="search">
+    <input type="search" aria-label="搜索关键词" placeholder="搜索文章..." required autofocus>
+    <button class="play-key">搜索</button>
+  </form>
+  <div class="search-results" aria-live="polite"></div>
+</dialog>
+
+  <script defer src="/js/search.js"></script>
+
+
+  <script defer src="/js/reader.js"></script>
+  <script defer src="/js/share-reward.js"></script>
+  
+    <script data-fancybox-src="/lib/fancybox/fancybox.umd.js" data-css="/lib/fancybox/fancybox.css"></script>
+  
+
+<div class="quick-actions reading-dock" role="group" aria-label="快捷工具">
+  
+    <button class="tool-key back-to-top" aria-label="返回顶部" hidden><svg aria-hidden="true"><use href="/sky/ui.svg#up"/></svg></button>
+  
+  
+    <button class="tool-key toc-toggle" aria-label="显示目录" aria-expanded="false" aria-controls="article-toc"><svg><use href="/sky/ui.svg#list"/></svg></button>
+  
+</div>
+
+<!-- Disqus -->
+
+
+</body>
+</html>
