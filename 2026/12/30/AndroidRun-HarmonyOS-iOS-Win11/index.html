@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  try {
+    const mode = localStorage.getItem('theme');
+    if (mode === 'dark' || (!mode && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  } catch (_) {}
+</script>
+  <title>一台安卓手机上跑4个系统？（Android、iOS、鸿蒙、Windows）这几个开源项目也太酷了吧！ | 吖远zzyの博客</title>
+  
+  <!-- 百度统计 -->
+  
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e5e807572db1850c0a0d56eb357adc47";
+      var s = document.getElementsByTagName("script")[0]; 
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  
+  
+  
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+  
+  <link rel="icon" href="/favicon.ico">
+  
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    
+      <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+  
+  
+<link rel="stylesheet" href="/css/sprout.css">
+
+  
+<link rel="stylesheet" href="/css/quests.css">
+
+  
+<link rel="stylesheet" href="/css/season.css">
+
+  
+<link rel="stylesheet" href="/css/reader.css">
+
+  
+
+  <!-- RSS -->
+  
+  
+  <!-- SEO Meta Tags -->
+  
+    <meta name="description" content="前言（不搭后语）自从有了AI，现在是真的越来越“离谱”了
+以前我一直觉得，手机是什么系统，就只能用什么系统（最多跑跑其他系统的虚拟机）。安卓手机就是安卓，iPhone就是iPhone，Windows电脑就是Windows，对不对？就像你买了一盒水彩笔，盒子里是红色，你总不能硬说它是蓝色吧？（色盲的同志请忽略🌚）
+但是！最近看到有几个开源项目，让安卓手机可以跑 iOS、跑鸿蒙、甚至跑 Window">
+  
+
+  
+    <meta name="keywords" content="吖远zzy,编程爱好者,前端开发,Vue.js,React,Node.js,JavaScript,TypeScript,Web开发,全栈开发,编程教程,技术博客,软件开发,程序员,开发者,coding">
+  
+
+  <!-- Canonical URL -->
+  
+    <link rel="canonical" href="https://www.hzv5.cn/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/">
+  
+
+  <!-- Open Graph Tags -->
+  
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="一台安卓手机上跑4个系统？（Android、iOS、鸿蒙、Windows）这几个开源项目也太酷了吧！ | 吖远zzyの博客">
+    <meta property="og:url" content="https://www.hzv5.cn/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/">
+    <meta property="og:site_name" content="吖远zzyの博客">
+    
+      <meta property="og:description" content="前言（不搭后语）自从有了AI，现在是真的越来越“离谱”了
+以前我一直觉得，手机是什么系统，就只能用什么系统（最多跑跑其他系统的虚拟机）。安卓手机就是安卓，iPhone就是iPhone，Windows电脑就是Windows，对不对？就像你买了一盒水彩笔，盒子里是红色，你总不能硬说它是蓝色吧？（色盲的同志请忽略🌚）
+但是！最近看到有几个开源项目，让安卓手机可以跑 iOS、跑鸿蒙、甚至跑 Window">
+    
+    
+      <meta property="og:image" content="/img/logo.png">
+    
+  
+
+  <!-- Twitter Card -->
+  
+    <meta name="twitter:card" content="summary_large_image">
+    
+    
+  
+
+  <!-- Schema.org Markup -->
+  
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://www.hzv5.cn/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/"
+        },
+        "headline": "一台安卓手机上跑4个系统？（Android、iOS、鸿蒙、Windows）这几个开源项目也太酷了吧！",
+        
+            "datePublished": "2026-12-30T03:58:40.000Z",
+        
+        
+            "dateModified": "2026-12-30T02:09:46.818Z",
+        
+        "author": {
+            "@type": "Person",
+            "name": "吖远zzy"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "吖远zzy",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "/img/logo.png"
+            }
+        },
+        
+        "description": "前言（不搭后语）自从有了AI，现在是真的越来越“离谱”了
+以前我一直觉得，手机是什么系统，就只能用什么系统（最多跑跑其他系统的虚拟机）。安卓手机就是安卓，iPhone就是iPhone，Windows电脑就是Windows，对不对？就像你买了一盒水彩笔，盒子里是红色，你总不能硬说它是蓝色吧？（色盲的同志请忽略🌚）
+但是！最近看到有几个开源项目，让安卓手机可以跑 iOS、跑鸿蒙、甚至跑 Window"
+    }
+    </script>
+  
+
+  <!-- Verification Tags -->
+  
+    
+    
+    
+  
+
+  <!-- Author Tag -->
+  <meta name="author" content="吖远zzy">
+
+  <!-- Mobile Theme Color -->
+  <meta name="theme-color" content="#2196f3">
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="吖远zzyの博客" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="吖远zzyの博客" type="application/rss+xml">
+</head>
+<body data-root="/">
+  
+<header class="port-header">
+  <div class="port-bar">
+    <a href="/" class="port-brand">
+      <img src="/sky/compass.svg" alt width="41" height="41">
+      <span>吖远zzyの博客</span>
+    </a>
+    <nav class="port-menu" id="site-menu" aria-label="站点导航">
+  <div class="menu-heading" aria-hidden="true"><img src="/sky/compass.svg" width="28" height="28" alt>快捷菜单</div>
+  
+    <a data-menu="home" href="/">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#home"/></svg>
+
+
+      <span>首页</span>
+    </a>
+  
+    <a data-menu="archives" href="/archives">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#archive"/></svg>
+
+
+      <span>归档</span>
+    </a>
+  
+    <a data-menu="categories" href="/categories">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#folder-open"/></svg>
+
+
+      <span>分类</span>
+    </a>
+  
+    <a data-menu="random" href="/random">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#random"/></svg>
+
+
+      <span>手气</span>
+    </a>
+  
+    <a data-menu="photos" href="/photos">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#photo-video"/></svg>
+
+
+      <span>相册</span>
+    </a>
+  
+    <a data-menu="friends" href="/friends">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#link"/></svg>
+
+
+      <span>友链</span>
+    </a>
+  
+    <a data-menu="guestbook" href="/guestbook">
+      
+
+  <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+
+
+      <span>留言</span>
+    </a>
+  
+    <a data-menu="about" href="/about">
+      
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#user"/></svg>
+
+
+      <span>关于</span>
+    </a>
+  
+</nav>
+
+    <div class="port-tools">
+      
+        <button class="tool-key keeper-key" data-open-keeper aria-label="博主资料与收藏" aria-haspopup="dialog" hidden>
+          <img src="/img/logo.png" alt onerror="this.hidden=true">
+        </button>
+      
+      
+        <button class="tool-key search-toggle" aria-label="搜索文章" aria-haspopup="dialog">
+          <svg><use href="/sky/ui.svg#search"/></svg>
+        </button>
+      
+      
+        <button class="tool-key dark-mode-toggle" aria-label="切换昼夜">
+          <svg><use class="moon" href="/sky/ui.svg#moon"/><use class="sun" href="/sky/ui.svg#sun"/></svg>
+        </button>
+      
+      <button class="tool-key menu-toggle" aria-label="导航菜单" aria-controls="site-menu" aria-expanded="false" id="menu-toggle">
+        <svg><use href="/sky/ui.svg#bars"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 搜索遮罩层 -->
+<div class="search-overlay"></div>
+
+  
+    <div class="inland">
+      <div class="journal-layout">
+        <main class="content-inner"><!-- 阅读进度条 -->
+<div class="reading-progress-bar" id="reading-progress-bar"></div>
+
+
+  <!-- 文章目录 -->
+  <div class="article-toc collapsed" id="article-toc">
+    <div class="toc-title">
+      <i class="fas fa-list"></i>
+      <span>目录</span>
+    </div>
+    <div class="toc-content">
+      <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E8%A8%80%EF%BC%88%E4%B8%8D%E6%90%AD%E5%90%8E%E8%AF%AD%EF%BC%89"><span class="toc-number">1.</span> <span class="toc-text">前言（不搭后语）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E4%B8%AA%EF%BC%9AiDroid"><span class="toc-number">2.</span> <span class="toc-text">第一个：iDroid</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%83%E6%98%AF%E4%BB%80%E4%B9%88%E5%91%80%EF%BC%9F"><span class="toc-number">2.1.</span> <span class="toc-text">它是什么呀？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%80%8E%E4%B9%88%E7%8E%A9%EF%BC%9F"><span class="toc-number">2.2.</span> <span class="toc-text">怎么玩？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A6%81%E5%A4%9A%E5%B0%91%E5%86%85%E5%AD%98%EF%BC%9F"><span class="toc-number">2.3.</span> <span class="toc-text">要多少内存？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A6%81%E6%B3%A8%E6%84%8F%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="toc-number">2.4.</span> <span class="toc-text">要注意什么？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E4%B8%AA%EF%BC%9ADroidmony"><span class="toc-number">3.</span> <span class="toc-text">第二个：Droidmony</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%83%E6%98%AF%E4%BB%80%E4%B9%88%E5%91%80%EF%BC%9F-1"><span class="toc-number">3.1.</span> <span class="toc-text">它是什么呀？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%80%8E%E4%B9%88%E7%8E%A9%EF%BC%9F-1"><span class="toc-number">3.2.</span> <span class="toc-text">怎么玩？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A6%81%E5%A4%9A%E5%B0%91%E5%86%85%E5%AD%98%EF%BC%9F-1"><span class="toc-number">3.3.</span> <span class="toc-text">要多少内存？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A6%81%E6%B3%A8%E6%84%8F%E4%BB%80%E4%B9%88%EF%BC%9F-1"><span class="toc-number">3.4.</span> <span class="toc-text">要注意什么？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E4%B8%AA%EF%BC%9A%E8%B7%91Windows%E6%9C%89%E4%B8%A4%E4%B8%AA%E9%A1%B9%E7%9B%AE"><span class="toc-number">4.</span> <span class="toc-text">第三个：跑Windows有两个项目</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%89%8B-A%EF%BC%9APocketNT-%E5%8F%AA%E8%B7%91WIN%E7%A8%8B%E5%BA%8F"><span class="toc-number">4.1.</span> <span class="toc-text">选手 A：PocketNT - 只跑WIN程序</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%80%8E%E4%B9%88%E8%A3%85%EF%BC%9F"><span class="toc-number">4.1.1.</span> <span class="toc-text">怎么装？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A6%81%E5%A4%9A%E5%B0%91%E5%86%85%E5%AD%98%EF%BC%9F-2"><span class="toc-number">4.1.2.</span> <span class="toc-text">要多少内存？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A6%81%E6%B3%A8%E6%84%8F%E4%BB%80%E4%B9%88%EF%BC%9F-2"><span class="toc-number">4.1.3.</span> <span class="toc-text">要注意什么？</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%89%8B-B%EF%BC%9AAndWindow-%E8%83%BD%E8%B7%91%E5%AE%8C%E6%95%B4Win11"><span class="toc-number">4.2.</span> <span class="toc-text">选手 B：AndWindow - 能跑完整Win11</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A6%81%E5%A4%9A%E5%B0%91%E5%86%85%E5%AD%98%EF%BC%9F-3"><span class="toc-number">4.2.1.</span> <span class="toc-text">要多少内存？</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%BC%A0%E8%A1%A8%E7%9C%8B%E6%87%82%E8%BF%99%E5%87%A0%E4%B8%AA%E2%80%9C%E9%80%89%E6%89%8B%E2%80%9D"><span class="toc-number">5.</span> <span class="toc-text">一张表看懂这几个“选手”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-number">6.</span> <span class="toc-text">总结</span></a></li></ol>
+    </div>
+  </div>
+
+
+<article class="article article-type-post" itemscope itemtype="http://schema.org/BlogPosting">
+  <div class="article-inner">
+    <header class="article-header">
+      <h1 class="article-title">
+        <a href="/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/">一台安卓手机上跑4个系统？（Android、iOS、鸿蒙、Windows）这几个开源项目也太酷了吧！</a>
+      </h1>
+      <div class="article-meta">
+        
+          <span class="article-views">
+            <i class="fas fa-eye"></i>
+            <span id="busuanzi_value_page_pv">0</span> 次阅读
+          </span>
+        
+        <span class="article-date">
+          <i class="fas fa-calendar-alt"></i>
+          2026-12-30
+        </span>
+        
+          <span class="article-categories" aria-label="分类">
+            
+              <a href="/categories/%E6%8A%98%E8%85%BE%E7%AC%94%E8%AE%B0/"><svg aria-hidden="true"><use href="/sky/ui.svg#folder-open"/></svg>折腾笔记</a>
+            
+          </span>
+        
+        
+          <span class="article-wordcount">
+            <i class="fas fa-file-word"></i>
+            
+            3342 字
+            
+              · 9 分钟
+            
+          </span>
+        
+        
+          <span class="article-tags" aria-label="标签">
+            <a class="article-tag-none-link" href="/tags/HarmonyOS/" rel="tag">HarmonyOS</a> <a class="article-tag-none-link" href="/tags/Windows/" rel="tag">Windows</a> <a class="article-tag-none-link" href="/tags/iOS/" rel="tag">iOS</a> <a class="article-tag-none-link" href="/tags/%E5%AE%89%E5%8D%93/" rel="tag">安卓</a> <a class="article-tag-none-link" href="/tags/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE/" rel="tag">开源项目</a>
+          </span>
+        
+      </div>
+      
+        <div class="reading-kit" hidden>
+          <button class="save-page" aria-pressed="false"><img src="/sky/star.svg" width="20" height="20" alt><span>收藏文章</span></button>
+          <button class="font-step" aria-label="减小字号">A−</button><output></output><button class="font-step" aria-label="增大字号">A+</button>
+        </div>
+      
+    </header>
+    <div class="article-content">
+      
+        <h2 id="前言（不搭后语）"><a href="#前言（不搭后语）" class="headerlink" title="前言（不搭后语）"></a>前言（不搭后语）</h2><p>自从有了AI，现在是真的越来越“离谱”了</p>
+<p>以前我一直觉得，手机是什么系统，就只能用什么系统（最多跑跑其他系统的虚拟机）。安卓手机就是安卓，iPhone就是iPhone，Windows电脑就是Windows，对不对？就像你买了一盒水彩笔，盒子里是红色，你总不能硬说它是蓝色吧？（色盲的同志请忽略🌚）</p>
+<p>但是！最近看到有几个开源项目，让<strong>安卓手机可以跑 iOS、跑鸿蒙、甚至跑 Windows</strong>。而且不用刷机，不用 Root，装一个 App 就行了。</p>
+<p>这也太酷了吧！</p>
+<p>下面一个一个看看它们分别是什么项目，以及运行原理是什么。</p>
+<span id="more"></span>
+
+<h2 id="第一个：iDroid"><a href="#第一个：iDroid" class="headerlink" title="第一个：iDroid"></a>第一个：iDroid</h2><h3 id="它是什么呀？"><a href="#它是什么呀？" class="headerlink" title="它是什么呀？"></a>它是什么呀？</h3><p>iDroid是一个开源项目，做的事情简单说就是：<strong>打开一个App，你就进入iOS了</strong>。</p>
+<p>它不是一个“假iOS”，不是画个苹果桌面骗你玩的那种。它是真的把苹果官方的iOS系统，完整地跑在安卓手机上。</p>
+<p>怎么做到的呢？我打个比方。苹果的iOS里有一个“管家”叫XNU内核，专门管各种事情。iDroid就自己做了一个“替身管家”，叫<code>ikernel</code>，把原来那个管家要干的活儿全接过来。因为安卓手机和iPhone的芯片都是ARM架构，说的是同一种“语言”，所以iOS的程序可以直接在手机CPU上跑，不用“翻译”。</p>
+<h3 id="怎么玩？"><a href="#怎么玩？" class="headerlink" title="怎么玩？"></a>怎么玩？</h3><p>整个过程<strong>不需要电脑，不需要Root，手机上就能完成</strong>。</p>
+<ol>
+<li>去 GitHub 下载iDroid的APK，安装包只有二十多MB，很小。</li>
+<li>打开App，它会检查你的手机能不能跑。</li>
+<li>按照指引，解除安卓的“子进程限制”，允许它在后台运行。</li>
+<li>App会从<strong>苹果官方服务器</strong>下载iOS固件，大约<strong>11 GB</strong>。</li>
+<li>等它装好，你就看到一个真正的iOS主屏幕了。</li>
+</ol>
+<h3 id="要多少内存？"><a href="#要多少内存？" class="headerlink" title="要多少内存？"></a>要多少内存？</h3><p>这也是我最关心的，因为我的手机内存不大。</p>
+<p>iDroid现在<strong>最低要求6GB内存，推荐8GB及以上</strong>。6GB的手机能跑，但可能会卡；8GB以上才比较舒服。</p>
+<p>存储空间也要留意：iOS固件约11GB，加上系统本身，项目建议<strong>预留50GB 可用空间</strong>。</p>
+<h3 id="要注意什么？"><a href="#要注意什么？" class="headerlink" title="要注意什么？"></a>要注意什么？</h3><p>iDroid的作者是KernelSU的作者weishu，项目在GitHub上已经有两万多颗星，很受欢迎。但它<strong>还在快速迭代中</strong>，作者都说“会有粗糙的边缘和缺失的功能”。所以它现在更像一个“能跑起来的酷东西”，不是让你把主力手机换成iOS的成品。</p>
+<h2 id="第二个：Droidmony"><a href="#第二个：Droidmony" class="headerlink" title="第二个：Droidmony"></a>第二个：Droidmony</h2><h3 id="它是什么呀？-1"><a href="#它是什么呀？-1" class="headerlink" title="它是什么呀？"></a>它是什么呀？</h3><p><img src="/img/AHIW/social.png" alt="安卓手机运行鸿蒙系统"></p>
+<p>Droidmony和iDroid是“亲兄弟”。iDroid让安卓跑iOS，Droidmony就让安卓跑<strong>华为的HarmonyOS 7</strong>，也就是鸿蒙系统。</p>
+<p>原理也差不多：鸿蒙的每一个程序，都当作普通的Linux进程，直接在手机CPU跑。鸿蒙需要但安卓不给的功能，由Droidmony自己的“运行时”来补上。它还能跑<strong>手机版鸿蒙</strong>和<strong>桌面版鸿蒙</strong>。</p>
+<h3 id="怎么玩？-1"><a href="#怎么玩？-1" class="headerlink" title="怎么玩？"></a>怎么玩？</h3><p>同样不需要电脑、不需要Root：</p>
+<ol>
+<li>下载Droidmony的APK，约20MB。</li>
+<li>打开后，按照向导<strong>解除电池优化和后台进程限制</strong>。鸿蒙要同时跑一百多个进程，不解除限制它起不来。</li>
+<li>创建一个“容器”，App会从<strong>华为官方服务器</strong>下载鸿蒙固件。手机版约7GB，桌面版约12GB。</li>
+<li>创建容器需要<strong>约13GB可用空间</strong>，桌面版容器要22GB。</li>
+</ol>
+<p><img src="/img/AHIW/mali-g925.jpg" alt="安卓手机运行harmonyOS"></p>
+<h3 id="要多少内存？-1"><a href="#要多少内存？-1" class="headerlink" title="要多少内存？"></a>要多少内存？</h3><p>鸿蒙运行时本身会占用 <strong>3到4GB</strong> 的运行内存，同时跑大约125到150个进程。所以 <strong>8GB内存的手机体验会比较稳</strong>，低内存机型可能卡得很明显。</p>
+<p>有一个细节：容器管理页面显示，在实机上内存占用达到过 <strong>6.9GB</strong>。所以如果你要试，最好准备一台内存大一点的手机。</p>
+<h3 id="要注意什么？-1"><a href="#要注意什么？-1" class="headerlink" title="要注意什么？"></a>要注意什么？</h3><p>Droidmony 对<strong>显卡</strong>的要求比处理器更挑剔。<strong>骁龙（Adreno GPU）的机型支持最好</strong>；天玑9400+目前是“试验性可跑”；其他Mali显卡的机型暂时不支持。另外，它<strong>不能打电话发短信，蓝牙、NFC、定位也暂时不行</strong>。当作“玩鸿蒙”的玩具可以，当主力系统还差得远。</p>
+<h2 id="第三个：跑Windows有两个项目"><a href="#第三个：跑Windows有两个项目" class="headerlink" title="第三个：跑Windows有两个项目"></a>第三个：跑Windows有两个项目</h2><p>Windows 这边的情况稍微复杂一点，因为“跑 Windows”有两种不同的意思：一种是<strong>跑 Windows 的程序</strong>，一种是<strong>跑完整的 Windows 系统</strong>。我分开讲。</p>
+<h3 id="选手-A：PocketNT-只跑WIN程序"><a href="#选手-A：PocketNT-只跑WIN程序" class="headerlink" title="选手 A：PocketNT - 只跑WIN程序"></a>选手 A：PocketNT - 只跑WIN程序</h3><p>PocketNT做的事情是：<strong>让Windows的程序，比如Edge、Firefox、VS Code、LibreOffice，直接在安卓手机上跑起来</strong>，不需要虚拟机，也不需要“翻译”。</p>
+<p>它的原理和iDroid有点像：Windows程序要跟“NT内核”说话，PocketNT就自己在安卓App里扮演这个管家，把Windows程序的请求接过来处理掉。</p>
+<h4 id="怎么装？"><a href="#怎么装？" class="headerlink" title="怎么装？"></a>怎么装？</h4><p>非常简单。下载 APK，只有 2.74 MB，打开后选择语言，点“Download and install”，App 会从微软服务器下载约 <strong>6.4 GB</strong> 的 Windows 镜像，装完就能进桌面了。</p>
+<h4 id="要多少内存？-2"><a href="#要多少内存？-2" class="headerlink" title="要多少内存？"></a>要多少内存？</h4><p>PocketNT 对内存的要求，官方没有给出一个“最低<strong>GB”的硬性数字，但它做了很聪明的内存优化：桌面本身的占用减少了约 **30MB</strong>，公共DLL的物理页在全机只存一份，13个桌面进程的共享镜像占用从620MB 降到了约<strong>255MB</strong>。不过，你仍然需要<strong>约13GB可用存储空间</strong>来放Windows镜像。</p>
+<h4 id="要注意什么？-2"><a href="#要注意什么？-2" class="headerlink" title="要注意什么？"></a>要注意什么？</h4><p>第一，<strong>需要自备一个有效的 Windows11许可证</strong>，系统不代缴。第二，<strong>32位x86程序不支持</strong>，x64程序可以靠微软自带的Prism翻译器运行，ARM64程序则是原生跑。第三，<strong>16KB内存页的机型暂时跑不了</strong>，App启动时会自动检测并提示。</p>
+<h3 id="选手-B：AndWindow-能跑完整Win11"><a href="#选手-B：AndWindow-能跑完整Win11" class="headerlink" title="选手 B：AndWindow - 能跑完整Win11"></a>选手 B：AndWindow - 能跑完整Win11</h3><p>如果你想要的不是“跑几个Windows程序”，而是“在安卓手机上看到一整个 Windows11桌面”，AndWindow 是另一个选择。</p>
+<p>它用的是<strong>虚拟机</strong>路线：在安卓App里跑一个QEMU虚拟机，把Windows11 ARM装进去，以“窗口”的形式显示在手机屏幕上。</p>
+<p><img src="/img/AHIW/windows.webp" alt="安卓手机运行Windows"></p>
+<p><strong>但我要老实说：它很慢。</strong> 项目自己在GitHub上写得很直白：手机不让 App使用处理器的虚拟化功能，所以每一条Windows指令都要<strong>软件翻译</strong>。安装要花<strong>好几个小时</strong>，桌面只适合“看一看、玩一玩、跑点轻量工具”，<strong>不适合打游戏或日常工作</strong>。</p>
+<h4 id="要多少内存？-3"><a href="#要多少内存？-3" class="headerlink" title="要多少内存？"></a>要多少内存？</h4><p><img src="/img/AHIW/hero.webp" alt="安卓手机运行Windows11"></p>
+<p><strong>至少8GB，推荐12GB以上</strong>。存储空间需要<strong>35GB</strong>，ISO约7.3GB，Windows装完后会超过20GB。你还需要自备Windows许可证。</p>
+<p>所以AndWindow更像是一个“技术演示”，让你亲眼看看Windows11在安卓手机上长什么样。真正想要“能用”的Windows体验，PocketNT是更实际的方向。</p>
+<h2 id="一张表看懂这几个“选手”"><a href="#一张表看懂这几个“选手”" class="headerlink" title="一张表看懂这几个“选手”"></a>一张表看懂这几个“选手”</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>跑什么</th>
+<th>原理</th>
+<th>内存要求</th>
+<th>存储需求</th>
+<th>需要 Root？</th>
+<th>成熟度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>iDroid</strong></td>
+<td>iOS 完整系统</td>
+<td>用户态“替身内核” ikernel</td>
+<td>最低 6 GB，推荐 8 GB+</td>
+<td>约 50 GB，固件 11 GB</td>
+<td>不需要</td>
+<td>快速迭代中，有粗糙边缘</td>
+</tr>
+<tr>
+<td><strong>Droidmony</strong></td>
+<td>HarmonyOS 7 完整系统</td>
+<td>运行时接管内核工作</td>
+<td>运行时占 3–4 GB，推荐 8 GB+</td>
+<td>约 13 GB 手机版 / 22 GB 桌面版</td>
+<td>不需要</td>
+<td>非常年轻</td>
+</tr>
+<tr>
+<td><strong>PocketNT</strong></td>
+<td>Windows 11 程序</td>
+<td>用户态 NT 内核</td>
+<td>无硬性下限，实际吃内存</td>
+<td>约 13 GB</td>
+<td>不需要</td>
+<td>非常年轻，兼容范围仍在补全</td>
+</tr>
+<tr>
+<td><strong>AndWindow</strong></td>
+<td>完整 Windows 11 ARM</td>
+<td>QEMU 虚拟机</td>
+<td>至少 8 GB，推荐 12 GB+</td>
+<td>约 35 GB</td>
+<td>不需要</td>
+<td>技术演示，很慢</td>
+</tr>
+</tbody></table>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>写完上面这些，我自己都觉得好神奇。一个安卓手机，装几个App就能“借住”进 iOS、鸿蒙和Windows的世界。而且这些项目<strong>全是开源、免费、不需要Root</strong>的，AI时代确实不一样，这些开源作者们也真的在做一些很酷的事情。</p>
+<p>不过，目前<strong>这些项目都还非常年轻</strong>。iDroid 2026年12月初才上线，Droidmony 12月底才建仓，PocketNT也才发布不到一个月。它们能让你“看到未来”，但还不是“明天就能扔掉安卓”的成品。</p>
+<p>如果你有一台<strong>内存大一点、存储空间够、不是主力机</strong>的安卓旧手机，装一个玩玩，看看真正的iOS或鸿蒙跑在自己的手机上是什么感觉。那种“哇”的时刻，绝对值回票价。</p>
+<p>如果你只有一台手机，而且是每天要用的那台，那就先别急。等它们再长大一点，等“粗糙的边缘”被磨平一点，再上车也不迟。</p>
+<p>好啦，感谢阅读~</p>
+<p>么么哒~</p>
+
+      
+    </div>
+
+    
+      <div class="finish-log" role="status">
+        <img src="/sky/compass.svg" alt width="32" height="32">
+        <strong>本篇完</strong>
+        <span class="finish-level" data-level></span>
+        <a class="play-key" href="/#town">返回小镇</a>
+      </div>
+    
+
+    
+      <!-- 文章底部分享和赞赏 -->
+      <div class="article-footer">
+        <!-- 分享模块 -->
+        
+        <div class="article-share">
+          <div class="share-links">
+            <a href="https://service.weibo.com/share/share.php?url=https://www.hzv5.cn/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/&title=一台安卓手机上跑4个系统？（Android、iOS、鸿蒙、Windows）这几个开源项目也太酷了吧！" target="_blank" class="share-link weibo" title="分享到微博" rel="external nofollow noopener noreferrer">
+              <i class="fab fa-weibo"></i>
+            </a>
+            <a href="https://connect.qq.com/widget/shareqq/index.html?url=https://www.hzv5.cn/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/&title=一台安卓手机上跑4个系统？（Android、iOS、鸿蒙、Windows）这几个开源项目也太酷了吧！" target="_blank" class="share-link qq" title="分享到QQ" rel="external nofollow noopener noreferrer">
+              <i class="fab fa-qq"></i>
+            </a>
+            <a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https://www.hzv5.cn/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/&title=一台安卓手机上跑4个系统？（Android、iOS、鸿蒙、Windows）这几个开源项目也太酷了吧！" target="_blank" class="share-link qzone" title="分享到QQ空间" rel="external nofollow noopener noreferrer">
+              <i class="fas fa-star"></i>
+            </a>
+            <a href="https://twitter.com/intent/tweet?text=一台安卓手机上跑4个系统？（Android、iOS、鸿蒙、Windows）这几个开源项目也太酷了吧！&url=https://www.hzv5.cn/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/" target="_blank" class="share-link twitter" title="分享到Twitter" rel="external nofollow noopener noreferrer">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.hzv5.cn/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/" target="_blank" class="share-link facebook" title="分享到Facebook" rel="external nofollow noopener noreferrer">
+              <i class="fab fa-facebook"></i>
+            </a>
+            <button class="share-link copy" data-clipboard-text="https://www.hzv5.cn/2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/" title="复制链接">
+              <i class="fas fa-link"></i>
+            </button>
+          </div>
+        </div>
+        
+
+        <!-- 赞赏模块 -->
+        
+        <div class="article-reward">
+          <button class="reward-button" id="reward-button">
+            <i class="fas fa-qrcode"></i>
+            <span class="reward-button-text">赞赏</span>
+          </button>
+        </div>
+        
+      </div>
+
+      <div class="article-nav">
+        
+        
+          <div class="article-nav-next">
+            <a href="/2026/12/29/MyBlogTownTheme-ldysprout/" class="next-link">
+              <span class="nav-label">下一篇</span>
+              <span class="nav-title">(把博客和游戏相结合？)我的博客里住进了一个小人，她叫小芽</span>
+            </a>
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        
+      </div>
+
+      <!-- 评论模块 -->
+      
+        
+  <div class="comments" id="comments">
+    
+      <script src="https://utteranc.es/client.js" repo="ldyivan/ldyivan.github.io" issue-term="title" label="comment" theme="github-light" crossorigin="anonymous" async>
+      </script>
+    
+  </div>
+ 
+      
+    
+    
+  </div>
+</article>
+
+<!-- 赞赏弹窗 -->
+<div class="reward-qrcodes" id="reward-qrcodes">
+  <div class="reward-title">感谢您的支持！</div>
+  <button class="reward-close" id="reward-close">
+    <i class="fas fa-times"></i>
+  </button>
+  <div class="reward-qrcode-list">
+    
+    <div class="reward-qrcode-item">
+      <img loading="lazy" src="/img/wechat_code.jpg" alt="微信赞赏码">
+      <span class="reward-name">微信赞赏</span>
+    </div>
+    
+    
+    <div class="reward-qrcode-item">
+      <img loading="lazy" src="/img/alipay_code.jpg" alt="支付宝赞赏码">
+      <span class="reward-name">支付宝赞赏</span>
+    </div>
+    
+  </div>
+</div>
+
+<!-- 遮罩层 -->
+<div class="reward-overlay" id="reward-overlay"></div>
+
+
+
+<script>
+(function(){
+    // 避免重复推送
+    var pushed = localStorage.getItem('baidu_pushed_' + '2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/');
+    if (!pushed) {
+        // 标记已推送
+        localStorage.setItem('baidu_pushed_' + '2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/', '1');
+        // 发送异步请求进行推送
+        fetch('/baidu-push-url?url=2026%2F12%2F30%2FAndroidRun-HarmonyOS-iOS-Win11%2F', {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json'
+            }
+        }).then(function(response) {
+            // 检查响应类型
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new TypeError('返回的不是JSON格式');
+            }
+            return response.json();
+        }).then(function(data) {
+            if (data.success) {
+                console.log('[Baidu Push] 推送成功');
+            } else {
+                console.error('[Baidu Push] 推送失败:', data.message);
+                // 如果推送失败，移除标记以便下次重试
+                localStorage.removeItem('baidu_pushed_' + '2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/');
+            }
+        }).catch(function(error) {
+            // 静默处理错误，避免影响用户体验
+            console.debug('[Baidu Push] 请求未成功完成');
+            // 如果请求失败，移除标记以便下次重试
+            localStorage.removeItem('baidu_pushed_' + '2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/');
+        });
+    }
+})();
+</script>
+
+
+
+<script>
+(function(){
+    // 避免重复推送
+    var pushed = localStorage.getItem('bing_pushed_' + '2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/');
+    if (!pushed) {
+        // 标记已推送
+        localStorage.setItem('bing_pushed_' + '2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/', '1');
+        // 发送异步请求进行推送
+        fetch('/bing-push-url?url=2026%2F12%2F30%2FAndroidRun-HarmonyOS-iOS-Win11%2F', {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json'
+            }
+        }).then(function(response) {
+            // 检查响应类型
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new TypeError('返回的不是JSON格式');
+            }
+            return response.json();
+        }).then(function(data) {
+            if (data.success) {
+                console.log('[Bing Push] 推送成功');
+            } else {
+                console.error('[Bing Push] 推送失败:', data.message);
+                // 如果推送失败，移除标记以便下次重试
+                localStorage.removeItem('bing_pushed_' + '2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/');
+            }
+        }).catch(function(error) {
+            // 静默处理错误，避免影响用户体验
+            console.debug('[Bing Push] 请求未成功完成');
+            // 如果请求失败，移除标记以便下次重试
+            localStorage.removeItem('bing_pushed_' + '2026/12/30/AndroidRun-HarmonyOS-iOS-Win11/');
+        });
+    }
+})();
+</script>
+</main>
+        
+<aside class="log-side">
+  
+    <section class="profile panel">
+      <div class="profile-sky"></div>
+      <a class="portrait" href="/" aria-label="返回博客">
+        
+          <img src="/img/logo.png" loading="lazy" alt onerror="this.hidden=true">
+        
+      </a>
+      <h2>吖远zzy</h2>
+      <p>一个不知名的编程爱好者~</p>
+      
+      <div class="social-links">
+        
+          <a href="https://github.com/ldyivan" data-social="github" aria-label="github" title="github" target="_blank" rel="external nofollow noopener noreferrer">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#github"/></svg>
+
+
+          </a>
+        
+          <a href="https://app.hzv5.cn/cy/" data-social="chengyu" aria-label="chengyu" title="chengyu" target="_blank" rel="external nofollow noopener noreferrer">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#book"/></svg>
+
+
+          </a>
+        
+          <a href="https://www.hzv5.cn/dnfshow/" data-social="dnfshow" aria-label="dnfshow" title="dnfshow" target="_blank" rel="noopener">
+            
+
+  <img src="/img/dnf.png" loading="lazy" alt onerror="this.hidden=true">
+
+
+          </a>
+        
+          <a href="https://app.hzv5.cn/qqgj/" data-social="qqguji" aria-label="qqguji" title="qqguji" target="_blank" rel="external nofollow noopener noreferrer">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#comment-dollar"/></svg>
+
+
+          </a>
+        
+          <a href="https://www.hzv5.cn/blogPic/" data-social="blogPic" aria-label="blogPic" title="blogPic" target="_blank" rel="noopener">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#image"/></svg>
+
+
+          </a>
+        
+          <a href="https://www.hzv5.cn/android/" data-social="android" aria-label="android" title="android" target="_blank" rel="noopener">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#user-astronaut"/></svg>
+
+
+          </a>
+        
+          <a href="mailto:i@hzv5.cn" data-social="email" aria-label="email" title="email" target="_blank" rel="external nofollow noopener noreferrer">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#envelope"/></svg>
+
+
+          </a>
+        
+          <a href="/atom.xml" data-social="rss" aria-label="rss" title="rss" target="_blank" rel="noopener">
+            
+
+  <svg aria-hidden="true"><use href="/sky/ui.svg#rss"/></svg>
+
+
+          </a>
+        
+      </div>
+      
+        <a href="https://api.hzv5.cn/tb.php?q=%E5%8D%8E%E4%B8%BA%E6%89%8B%E6%9C%BA&amp;format=ui&amp;page_size=100&amp;sort=price_asc&amp;has_coupon=true" class="taobao-banner" style="margin:10px 0" target="_blank" rel="external nofollow noopener noreferrer">
+          <img loading="lazy" style="width:100%" src="/img/tb_search.png" alt="限时淘宝商品优惠券搜索" onerror="this.parentNode.hidden=true">
+        </a>
+      
+    </section>
+  
+</aside>
+
+      </div>
+    </div>
+  
+  <footer class="port-footer">
+
+    <div class="beian">
+      
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="external nofollow noopener noreferrer">
+          粤ICP备17005281号-1
+        </a>
+      
+      
+        <a href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44130202001331" target="_blank" rel="external nofollow noopener noreferrer">
+          <img width="15" height="16" loading="lazy" src="/sky/beian.png" alt="公安备案图标">
+          粤公网安备44130202001331号
+        </a>
+      
+    </div>
+  
+  <!-- 版权信息 -->
+  
+    <div class="copyright">
+      <span>© 2018 - 2026</span>
+      <a href="/" target="_blank">
+        <span>吖远zzy</span>
+      </a>
+      
+        <span>All rights reserved.</span>
+      
+    </div>
+  
+  <!-- Powered by 信息 -->
+  <div class="powered-by">
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="external nofollow noopener noreferrer">Hexo</a></span>
+    <span>Theme by - <a href="https://github.com/ldyivan/hexo-theme-ldysprout" target="_blank" rel="external nofollow noopener noreferrer">LdySprout</a></span>
+  </div>
+  <!-- 不蒜子统计 -->
+  
+    <div class="busuanzi-count">
+      <div class="site-stats">
+        
+          <span class="site-uv">
+            <span id="busuanzi_value_site_uv">0</span> 人
+          </span>
+         |
+        
+          <span class="site-pv">
+            <span id="busuanzi_value_site_pv">0</span> 次
+          </span>
+        
+      </div>
+    </div>
+  
+</footer>
+
+  
+  <script defer src="/js/calendar.js"></script>
+  <script defer src="/js/season.js" data-overrides="{}"></script>
+
+<script defer src="/js/theme.js"></script>
+<script defer src="/js/passport.js"></script>
+<script defer src="/js/travel.js"></script>
+<script defer src="/js/quests.js"></script>
+<dialog class="keeper-drawer" aria-label="旅行背包">
+  <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  <div class="keeper-slot"></div>
+  <section class="saved-posts">
+    <h2>星标收藏</h2>
+    <div class="saved-list"></div>
+  </section>
+</dialog>
+
+
+  <dialog class="game-dialog" id="search-popup" aria-labelledby="search-title" data-path="/search.xml">
+  <header class="window-head">
+    <svg class="relic" aria-hidden="true"><use href="/sky/ui.svg#atlas"/></svg>
+    <h2 id="search-title">搜索文章</h2>
+    <form method="dialog"><button class="close-key" aria-label="关闭">×</button></form>
+  </header>
+  <form class="search-form" role="search">
+    <input type="search" aria-label="搜索关键词" placeholder="搜索文章..." required autofocus>
+    <button class="play-key">搜索</button>
+  </form>
+  <div class="search-results" aria-live="polite"></div>
+</dialog>
+
+  <script defer src="/js/search.js"></script>
+
+
+  <script defer src="/js/reader.js"></script>
+  <script defer src="/js/share-reward.js"></script>
+  
+    <script data-fancybox-src="/lib/fancybox/fancybox.umd.js" data-css="/lib/fancybox/fancybox.css"></script>
+  
+
+<div class="quick-actions reading-dock" role="group" aria-label="快捷工具">
+  
+    <button class="tool-key back-to-top" aria-label="返回顶部" hidden><svg aria-hidden="true"><use href="/sky/ui.svg#up"/></svg></button>
+  
+  
+    <button class="tool-key toc-toggle" aria-label="显示目录" aria-expanded="false" aria-controls="article-toc"><svg><use href="/sky/ui.svg#list"/></svg></button>
+  
+</div>
+
+<!-- Disqus -->
+
+
+</body>
+</html>
